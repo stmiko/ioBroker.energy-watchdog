@@ -1,0 +1,93 @@
+{
+	"common": {
+		"name": "energy-watchdog",
+		"version": "0.0.1",
+		"news": {
+			"0.0.1": {
+				"en": "initial release",
+				"de": "Erstveröffentlichung",
+				"ru": "Начальная версия",
+				"pt": "lançamento inicial",
+				"nl": "Eerste uitgave",
+				"fr": "Première version",
+				"it": "Versione iniziale",
+				"es": "Versión inicial",
+				"pl": "Pierwsze wydanie",
+				"uk": "Початкова версія",
+				"zh-cn": "首次出版"
+			}
+		},
+		"titleLang": {
+			"en": "energy-watchdog",
+			"de": "Energiewächter",
+			"ru": "энергетический сторожевой пес",
+			"pt": "cão de guarda de energia",
+			"nl": "energie-waakhond",
+			"fr": "chien de garde énergétique",
+			"it": "garante dell'energia",
+			"es": "perro guardián de la energía",
+			"pl": "strażnik energii",
+			"uk": "енергетичний сторож",
+			"zh-cn": "能源看门狗"
+		},
+		"desc": {
+			"en": "Detects standby consumption, failures and unusual power usage of metered devices",
+			"de": "Erkennt den Standby-Verbrauch, Ausfälle und den ungewöhnlichen Stromverbrauch von Messgeräten",
+			"ru": "Обнаруживает потребление энергии в режиме ожидания, сбои и необычное энергопотребление измеряемых устройств.",
+			"pt": "Detecta consumo de espera, falhas e uso incomum de energia de dispositivos medidos",
+			"nl": "Detecteert stand-byverbruik, storingen en ongebruikelijk stroomverbruik van gemeten apparaten",
+			"fr": "Détecte la consommation en veille, les pannes et la consommation d'énergie inhabituelle des appareils de mesure",
+			"it": "Rileva il consumo in standby, i guasti e il consumo energetico insolito dei dispositivi misurati",
+			"es": "Detecta consumo en espera, fallas y uso inusual de energía de dispositivos medidos",
+			"pl": "Wykrywa zużycie energii w trybie gotowości, awarie i nietypowe zużycie energii przez mierzone urządzenia",
+			"uk": "Виявляє споживання електроенергії в режимі очікування, збої та незвичайне споживання електроенергії приладами обліку",
+			"zh-cn": "检测计量设备的待机功耗、故障和异常用电情况"
+		},
+		"authors": [
+			"stmiko <12513368+stmiko@users.noreply.github.com>"
+		],
+		"keywords": [
+			"energy",
+			"power",
+			"monitoring",
+			"standby",
+			"homematic"
+		],
+		"licenseInformation": {
+			"type": "free",
+			"license": "MIT"
+		},
+		"platform": "Javascript/Node.js",
+		"icon": "energy-watchdog.png",
+		"enabled": true,
+		"extIcon": "https://raw.githubusercontent.com/stmiko/ioBroker.energy-watchdog/main/admin/energy-watchdog.png",
+		"readme": "https://github.com/stmiko/ioBroker.energy-watchdog/blob/main/README.md",
+		"loglevel": "info",
+		"tier": 3,
+		"nogit": true,
+		"mode": "daemon",
+		"type": "energy",
+		"compact": true,
+		"connectionType": "local",
+		"dataSource": "push",
+		"adminUI": {
+			"config": "json"
+		},
+		"dependencies": [
+			{
+				"js-controller": ">=6.0.11"
+			}
+		],
+		"globalDependencies": [
+			{
+				"admin": ">=7.6.20"
+			}
+		]
+	},
+	"native": {
+		"option1": true,
+		"option2": "42"
+	},
+	"objects": [],
+	"instanceObjects": []
+}
