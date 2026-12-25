@@ -1,5 +1,17 @@
 {
-	"energy-watchdog adapter settings": "Adapter settings for energy-watchdog",
-	"option1": "option1",
-	"option2": "option2"
+	"General": "General",
+	"Price per kWh": "Price per kWh",
+	"Currency": "Currency",
+	"Report missing values after": "Report missing values after",
+	"0 = off": "0 = off",
+	"Devices": "Devices",
+	"Active": "Active",
+	"Name": "Name",
+	"Data point with the power in W": "Data point with the power in W",
+	"Detect standby": "Detect standby",
+	"Off below": "Off below",
+	"Standby up to": "Standby up to",
+	"Report after": "Report after",
+	"Detect failure": "Detect failure",
+	"Not running below": "Not running below"
 }

@@ -1,11 +1,18 @@
 // This file extends the AdapterConfig type from "@iobroker/types"
+import type { DeviceConfig } from './deviceMonitor';
 
 // Augment the globally declared type ioBroker.AdapterConfig
 declare global {
 	namespace ioBroker {
 		interface AdapterConfig {
-			option1: boolean;
-			option2: string;
+			/** Price of one kWh in the configured currency */
+			pricePerKwh: number;
+			/** Currency shown with the costs */
+			currency: string;
+			/** Hours without a new value after which a device is reported as silent (0 = off) */
+			noDataHours: number;
+			/** Monitored devices */
+			devices: DeviceConfig[];
 		}
 	}
 }

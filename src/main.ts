@@ -2,14 +2,30 @@
  * Created with @iobroker/create-adapter v4.3.0
  */
 
-// The adapter-core module gives you access to the core ioBroker functions
-// you need to create an adapter
 import * as utils from '@iobroker/adapter-core';
+import { costPerYear, DeviceMonitor, nameToId, type DeviceConfig, type DeviceStatus } from './lib/deviceMonitor';
 
-// Load your modules here, e.g.:
-// import * as fs from 'fs';
+/** Rules are checked at this interval, because time passes even without new values */
+const CHECK_INTERVAL = 30_000;
+
+/** Factors to convert the unit of a data point to W */
+const UNIT_FACTORS: Record<string, number> = { mW: 0.001, W: 1, kW: 1000 };
+
+interface MonitoredDevice {
+	/** Object ID of the device within this instance */
+	id: string;
+	name: string;
+	powerId: string;
+	/** Factor to convert values to W */
+	factor: number;
+	monitor: DeviceMonitor;
+	/** Last reported status, undefined before the first evaluation */
+	status?: DeviceStatus;
+}
 
 class EnergyWatchdog extends utils.Adapter {
+	private devices: MonitoredDevice[] = [];
+
 	public constructor(options: Partial<utils.AdapterOptions> = {}) {
 		super({
 			...options,
@@ -17,8 +33,6 @@ class EnergyWatchdog extends utils.Adapter {
 		});
 		this.on('ready', this.onReady.bind(this));
 		this.on('stateChange', this.onStateChange.bind(this));
-		// this.on('objectChange', this.onObjectChange.bind(this));
-		// this.on('message', this.onMessage.bind(this));
 		this.on('unload', this.onUnload.bind(this));
 	}
 
@@ -26,97 +40,130 @@ class EnergyWatchdog extends utils.Adapter {
 	 * Is called when databases are connected and adapter received configuration.
 	 */
 	private async onReady(): Promise<void> {
-		// Initialize your adapter here
+		const configured = (this.config.devices ?? []).filter(device => device.enabled);
+		const ids = new Set<string>();
 
-		// The adapters config (in the instance object everything under the attribute "native") is accessible via
-		// this.config:
-		this.log.debug(`config option1: ${this.config.option1}`);
-		this.log.debug(`config option2: ${this.config.option2}`);
+		for (const entry of configured) {
+			const id = nameToId(entry.name ?? '');
+			if (!id || !entry.powerId) {
+				this.log.warn(`Device "${entry.name}" is skipped: name or power data point is missing`);
+				continue;
+			}
+			if (ids.has(id)) {
+				this.log.warn(`Device "${entry.name}" is skipped: the name is used more than once`);
+				continue;
+			}
+			// Reserve the ID in any case, so that the objects are kept if the source is only missing temporarily
+			ids.add(id);
+			await this.addDevice(`devices.${id}`, entry);
+		}
 
-		/*
-		For every state in the system there has to be also an object of type state
-		Here a simple template for a boolean variable named "testVariable"
-		Because every adapter instance uses its own unique namespace variable names can't collide with other adapters variables
+		await this.removeOldDevices(ids);
 
-		IMPORTANT: State roles should be chosen carefully based on the state's purpose.
-		           Please refer to the state roles documentation for guidance:
-		           https://www.iobroker.net/#en/documentation/dev/stateroles.md
-		*/
-		await this.setObjectNotExistsAsync('testVariable', {
-			type: 'state',
-			common: {
-				name: 'testVariable',
-				type: 'boolean',
-				role: 'indicator',
-				read: true,
-				write: true,
-			},
-			native: {},
-		});
+		for (const powerId of new Set(this.devices.map(device => device.powerId))) {
+			await this.subscribeForeignStatesAsync(powerId);
+		}
 
-		// In order to get state updates, you need to subscribe to them. The following line adds a subscription for our variable we have created above.
-		this.subscribeStates('testVariable');
-		// You can also add a subscription for multiple states. The following line watches all states starting with "lights."
-		// this.subscribeStates('lights.*');
-		// Or, if you really must, you can also watch all states. Don't do this if you don't need to. Otherwise this will cause a lot of unnecessary load on the system:
-		// this.subscribeStates('*');
-
-		/*
-			setState examples
-			you will notice that each setState will cause the stateChange event to fire (because of above subscribeStates cmd)
-		*/
-		// the variable testVariable is set to true as command (ack=false)
-		await this.setState('testVariable', true);
-
-		// same thing, but the value is flagged "ack"
-		// ack should be always set to true if the value is received from or acknowledged from the target system
-		await this.setState('testVariable', { val: true, ack: true });
-
-		// same thing, but the state is deleted after 30s (getState will return null afterwards)
-		await this.setState('testVariable', { val: true, ack: true, expire: 30 });
-
-		// examples for the checkPassword/checkGroup functions
-		const pwdResult = await this.checkPasswordAsync('admin', 'iobroker');
-		this.log.info(`check user admin pw iobroker: ${JSON.stringify(pwdResult)}`);
-
-		const groupResult = await this.checkGroupAsync('admin', 'admin');
-		this.log.info(`check group user admin group admin: ${JSON.stringify(groupResult)}`);
+		this.log.info(`Monitoring ${this.devices.length} of ${configured.length} active device(s)`);
+		await this.evaluateAll();
+		this.setInterval(() => this.runSafely(this.evaluateAll()), CHECK_INTERVAL);
 	}
 
 	/**
-	 * Is called when adapter shuts down - callback has to be called under any circumstances!
+	 * Creates the objects of a device and reads its current value.
 	 *
-	 * @param callback - Callback function
+	 * @param id - Object ID within this instance
+	 * @param entry - Settings of the device
 	 */
-	private onUnload(callback: () => void): void {
-		try {
-			// Here you must clear all timeouts or intervals that may still be active
-			// clearTimeout(timeout1);
-			// clearTimeout(timeout2);
-			// ...
-			// clearInterval(interval1);
+	private async addDevice(id: string, entry: DeviceConfig): Promise<void> {
+		const source = await this.getForeignObjectAsync(entry.powerId);
+		if (source?.type !== 'state') {
+			this.log.warn(`Device "${entry.name}" is skipped: data point "${entry.powerId}" does not exist`);
+			return;
+		}
 
-			callback();
-		} catch (error) {
-			this.log.error(`Error during unloading: ${(error as Error).message}`);
-			callback();
+		const unit = source.common.unit;
+		if (unit && UNIT_FACTORS[unit] === undefined) {
+			this.log.warn(
+				`Data point "${entry.powerId}" has the unit "${unit}" instead of W. Is this really the power?`,
+			);
+		}
+
+		await this.createObjects(id, entry.name);
+
+		const config: DeviceConfig = {
+			...entry,
+			standbyMin: toNumber(entry.standbyMin, 0.5),
+			standbyMax: toNumber(entry.standbyMax, 15),
+			standbyMinutes: toNumber(entry.standbyMinutes, 120),
+			failureBelow: toNumber(entry.failureBelow, 5),
+			failureMinutes: toNumber(entry.failureMinutes, 180),
+		};
+		const device: MonitoredDevice = {
+			id,
+			name: entry.name,
+			powerId: entry.powerId,
+			factor: UNIT_FACTORS[unit ?? 'W'] ?? 1,
+			monitor: new DeviceMonitor(config, toNumber(this.config.noDataHours, 24), Date.now()),
+		};
+		this.devices.push(device);
+
+		const state = await this.getForeignStateAsync(entry.powerId);
+		if (state) {
+			// "lc" is the last change: the device has had this value since then, even before the adapter was started
+			await this.takeValue(device, state, state.lc);
 		}
 	}
 
-	// If you need to react to object changes, uncomment the following block and the corresponding line in the constructor.
-	// You also need to subscribe to the objects with `this.subscribeObjects`, similar to `this.subscribeStates`.
-	// /**
-	//  * Is called if a subscribed object changes
-	//  */
-	// private onObjectChange(id: string, obj: ioBroker.Object | null | undefined): void {
-	// 	if (obj) {
-	// 		// The object was changed
-	// 		this.log.info(`object ${id} changed: ${JSON.stringify(obj)}`);
-	// 	} else {
-	// 		// The object was deleted
-	// 		this.log.info(`object ${id} deleted`);
-	// 	}
-	// }
+	private async createObjects(id: string, name: string): Promise<void> {
+		await this.extendObject(id, { type: 'device', common: { name }, native: {} });
+
+		const indicator = (de: string, en: string): ioBroker.StateCommon => ({
+			name: { de, en },
+			type: 'boolean',
+			role: 'indicator.alarm',
+			read: true,
+			write: false,
+			def: false,
+		});
+		const value = (de: string, en: string, role: string, unit: string): ioBroker.StateCommon => ({
+			name: { de, en },
+			type: 'number',
+			role,
+			unit,
+			read: true,
+			write: false,
+			def: 0,
+		});
+
+		const currency = this.config.currency || '€';
+		const states: Record<string, ioBroker.StateCommon> = {
+			power: value('Aktuelle Leistung', 'Current power', 'value.power', 'W'),
+			standby: indicator('Zu lange im Standby', 'In standby for too long'),
+			failure: indicator('Ausfall', 'Failure'),
+			noData: indicator('Keine neuen Messwerte', 'No new values'),
+			standbyPower: value('Leistung im Standby', 'Standby power', 'value.power', 'W'),
+			standbyCostPerYear: value('Standby-Kosten pro Jahr', 'Standby costs per year', 'value', currency),
+		};
+		for (const [key, common] of Object.entries(states)) {
+			await this.extendObject(`${id}.${key}`, { type: 'state', common, native: {} });
+		}
+	}
+
+	/**
+	 * Deletes the objects of devices that are no longer configured.
+	 *
+	 * @param ids - IDs of all configured devices
+	 */
+	private async removeOldDevices(ids: Set<string>): Promise<void> {
+		const prefix = `${this.namespace}.devices.`;
+		for (const device of await this.getDevicesAsync()) {
+			if (device._id.startsWith(prefix) && !ids.has(device._id.slice(prefix.length))) {
+				this.log.info(`Deleting objects of removed device ${device._id}`);
+				await this.delForeignObjectAsync(device._id, { recursive: true });
+			}
+		}
+	}
 
 	/**
 	 * Is called if a subscribed state changes
@@ -126,38 +173,97 @@ class EnergyWatchdog extends utils.Adapter {
 	 */
 	private onStateChange(id: string, state: ioBroker.State | null | undefined): void {
 		if (state) {
-			// The state was changed
-			this.log.info(`state ${id} changed: ${state.val} (ack = ${state.ack})`);
-
-			if (state.ack === false) {
-				// This is a command from the user (e.g., from the UI or other adapter)
-				// and should be processed by the adapter
-				this.log.info(`User command received for ${id}: ${state.val}`);
-
-				// TODO: Add your control logic here
-			}
-		} else {
-			// The object was deleted or the state value has expired
-			this.log.info(`state ${id} deleted`);
+			this.runSafely(this.handleValue(id, state));
 		}
 	}
-	// If you need to accept messages in your adapter, uncomment the following block and the corresponding line in the constructor.
-	// /**
-	//  * Some message was sent to this instance over message box. Used by email, pushover, text2speech, ...
-	//  * Using this method requires "common.messagebox" property to be set to true in io-package.json
-	//  */
-	//
-	// private onMessage(obj: ioBroker.Message): void {
-	// 	if (typeof obj === 'object' && obj.message) {
-	// 		if (obj.command === 'send') {
-	// 			// e.g. send email or pushover or whatever
-	// 			this.log.info('send command');
-	// 			// Send response in callback if required
-	// 			if (obj.callback) this.sendTo(obj.from, obj.command, 'Message received', obj.callback);
-	// 		}
-	// 	}
-	// }
+
+	private async handleValue(id: string, state: ioBroker.State): Promise<void> {
+		for (const device of this.devices.filter(entry => entry.powerId === id)) {
+			await this.takeValue(device, state);
+		}
+		await this.evaluateAll();
+	}
+
+	private async takeValue(device: MonitoredDevice, state: ioBroker.State, since?: number): Promise<void> {
+		const raw = typeof state.val === 'string' ? parseFloat(state.val) : state.val;
+		if (typeof raw !== 'number' || !Number.isFinite(raw)) {
+			this.log.debug(`Ignoring value "${state.val}" of ${device.powerId}: not a number`);
+			return;
+		}
+		const power = raw * device.factor;
+		device.monitor.update(power, state.ts, since);
+		await this.setStateChangedAsync(`${device.id}.power`, power, true);
+	}
+
+	/** Applies the rules to all devices and writes the results */
+	private async evaluateAll(): Promise<void> {
+		const now = Date.now();
+		const messages: string[] = [];
+
+		for (const device of this.devices) {
+			const status = device.monitor.evaluate(now);
+			const previous = device.status;
+			device.status = status;
+
+			const cost = costPerYear(status.standbyPower, toNumber(this.config.pricePerKwh, 0));
+			const currency = this.config.currency || '€';
+			const texts = {
+				standby: `${device.name}: in standby with ${status.standbyPower} W (${cost} ${currency} per year)`,
+				failure: `${device.name}: possible failure, device is not running`,
+				noData: `${device.name}: no new values`,
+			};
+
+			for (const key of ['standby', 'failure', 'noData'] as const) {
+				if (status[key]) {
+					messages.push(texts[key]);
+				}
+				// Only log transitions, not every check
+				if (status[key] && !previous?.[key]) {
+					this.log.warn(texts[key]);
+				} else if (!status[key] && previous?.[key]) {
+					this.log.info(`${device.name}: ${key} warning cleared`);
+				}
+				await this.setStateChangedAsync(`${device.id}.${key}`, status[key], true);
+			}
+			await this.setStateChangedAsync(`${device.id}.standbyPower`, status.standbyPower, true);
+			await this.setStateChangedAsync(`${device.id}.standbyCostPerYear`, cost, true);
+		}
+
+		await this.setStateChangedAsync('info.activeWarnings', messages.length, true);
+		await this.setStateChangedAsync('info.messages', messages.join('\n'), true);
+	}
+
+	private runSafely(task: Promise<void>): void {
+		task.catch((error: unknown) => {
+			this.log.error(`Unexpected error: ${error instanceof Error ? error.message : String(error)}`);
+		});
+	}
+
+	/**
+	 * Is called when adapter shuts down - callback has to be called under any circumstances!
+	 * The interval was created with this.setInterval and is therefore cleared by adapter-core.
+	 *
+	 * @param callback - Callback function
+	 */
+	private onUnload(callback: () => void): void {
+		callback();
+	}
 }
+
+/**
+ * Returns the value as number or the fallback if it is empty or invalid.
+ *
+ * @param value - Value from the settings
+ * @param fallback - Default value
+ */
+function toNumber(value: unknown, fallback: number): number {
+	if (value === null || value === undefined || value === '') {
+		return fallback;
+	}
+	const number = Number(value);
+	return Number.isFinite(number) ? number : fallback;
+}
+
 if (require.main !== module) {
 	// Export the constructor in compact mode
 	module.exports = (options: Partial<utils.AdapterOptions> | undefined) => new EnergyWatchdog(options);
