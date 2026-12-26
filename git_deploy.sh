@@ -4,11 +4,11 @@
 # Prüft den Adapter, committet die Änderungen und pusht sie zu GitHub.
 # Erstellt auf Wunsch ein Release: GitHub veröffentlicht es dann auf npm.
 #
-# Aufruf ohne Menü: scripts/git_deploy.sh release [patch|minor|major]
+# Aufruf ohne Menü: ./git_deploy.sh release [patch|minor|major]
 
 VERSION="1.1.0"
 
-PROJECT_DIR="${PROJECT_DIR:-$(dirname "$(dirname "$(readlink -f "$0")")")}"
+PROJECT_DIR="${PROJECT_DIR:-$(dirname "$(readlink -f "$0")")}"
 BRANCH="main"
 SSH_KEY="$HOME/.ssh/id_ed25519"
 PACKAGE="iobroker.energy-watchdog"
