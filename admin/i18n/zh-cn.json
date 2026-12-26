@@ -30,5 +30,20 @@
 	"In standby for too long": "待机时间过长",
 	"Possible failure": "可能出现故障",
 	"Unusually high consumption": "异常高的用电量",
-	"No new values": "无新数值"
+	"No new values": "无新数值",
+	"General": "常规",
+	"Price per kWh": "每千瓦时价格",
+	"Currency": "货币",
+	"Report missing values after": "无数值多久后报告",
+	"0 = off": "0 = 关闭",
+	"Devices": "设备",
+	"Active": "启用",
+	"Name": "名称",
+	"Data point with the power in W": "功率数据点（单位 W）",
+	"Detect standby": "检测待机",
+	"Off below": "低于此值视为关闭",
+	"Standby up to": "待机上限",
+	"Report after": "多久后报告",
+	"Detect failure": "检测故障",
+	"Not running below": "低于此值视为未运行"
 }

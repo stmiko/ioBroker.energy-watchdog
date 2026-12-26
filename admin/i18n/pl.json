@@ -30,5 +30,20 @@
 	"In standby for too long": "Zbyt długo w trybie czuwania",
 	"Possible failure": "Możliwa awaria",
 	"Unusually high consumption": "Nietypowo wysokie zużycie",
-	"No new values": "Brak nowych wartości"
+	"No new values": "Brak nowych wartości",
+	"General": "Ogólne",
+	"Price per kWh": "Cena za kWh",
+	"Currency": "Waluta",
+	"Report missing values after": "Zgłaszaj brak wartości po",
+	"0 = off": "0 = wyłączone",
+	"Devices": "Urządzenia",
+	"Active": "Aktywne",
+	"Name": "Nazwa",
+	"Data point with the power in W": "Punkt danych z mocą w W",
+	"Detect standby": "Wykrywaj tryb czuwania",
+	"Off below": "Wyłączone poniżej",
+	"Standby up to": "Tryb czuwania do",
+	"Report after": "Zgłaszaj po",
+	"Detect failure": "Wykrywaj awarię",
+	"Not running below": "Nie działa poniżej"
 }

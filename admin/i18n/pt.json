@@ -30,5 +30,20 @@
 	"In standby for too long": "Em espera há demasiado tempo",
 	"Possible failure": "Possível falha",
 	"Unusually high consumption": "Consumo invulgarmente elevado",
-	"No new values": "Sem novos valores"
+	"No new values": "Sem novos valores",
+	"General": "Geral",
+	"Price per kWh": "Preço por kWh",
+	"Currency": "Moeda",
+	"Report missing values after": "Comunicar valores em falta após",
+	"0 = off": "0 = desligado",
+	"Devices": "Dispositivos",
+	"Active": "Ativo",
+	"Name": "Nome",
+	"Data point with the power in W": "Ponto de dados com a potência em W",
+	"Detect standby": "Detetar modo de espera",
+	"Off below": "Desligado abaixo de",
+	"Standby up to": "Modo de espera até",
+	"Report after": "Comunicar após",
+	"Detect failure": "Detetar falha",
+	"Not running below": "Não está a funcionar abaixo de"
 }

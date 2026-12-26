@@ -30,5 +30,20 @@
 	"In standby for too long": "Занадто довго в режимі очікування",
 	"Possible failure": "Можливий збій",
 	"Unusually high consumption": "Незвично високе споживання",
-	"No new values": "Немає нових значень"
+	"No new values": "Немає нових значень",
+	"General": "Загальні",
+	"Price per kWh": "Ціна за кВт·год",
+	"Currency": "Валюта",
+	"Report missing values after": "Повідомляти про відсутність значень через",
+	"0 = off": "0 = вимкнено",
+	"Devices": "Пристрої",
+	"Active": "Активно",
+	"Name": "Назва",
+	"Data point with the power in W": "Точка даних із потужністю у Вт",
+	"Detect standby": "Виявляти режим очікування",
+	"Off below": "Вимкнено нижче",
+	"Standby up to": "Режим очікування до",
+	"Report after": "Повідомляти через",
+	"Detect failure": "Виявляти збій",
+	"Not running below": "Не працює нижче"
 }

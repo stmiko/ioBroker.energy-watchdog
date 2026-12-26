@@ -37,6 +37,7 @@ Voltage, current and switch are searched in the same device as the power. If the
 -->
 
 ### **WORK IN PROGRESS**
+* (stmiko) Completed the translations of the settings page
 * (stmiko) Added an overview with voltage, current, power curve and on/off switch of each device (requires admin 7.7.28)
 * (stmiko) Added a list of all power meters found: select the devices, save, done
 * (stmiko) Added detection of unusually high consumption: warns when the power stays above a limit for too long

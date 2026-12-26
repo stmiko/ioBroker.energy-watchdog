@@ -30,5 +30,20 @@
 	"In standby for too long": "Слишком долго в режиме ожидания",
 	"Possible failure": "Возможен сбой",
 	"Unusually high consumption": "Необычно высокое потребление",
-	"No new values": "Нет новых значений"
+	"No new values": "Нет новых значений",
+	"General": "Общие",
+	"Price per kWh": "Цена за кВт·ч",
+	"Currency": "Валюта",
+	"Report missing values after": "Сообщать об отсутствии значений через",
+	"0 = off": "0 = выкл.",
+	"Devices": "Устройства",
+	"Active": "Активно",
+	"Name": "Название",
+	"Data point with the power in W": "Точка данных с мощностью в Вт",
+	"Detect standby": "Обнаруживать режим ожидания",
+	"Off below": "Выключено ниже",
+	"Standby up to": "Режим ожидания до",
+	"Report after": "Сообщать через",
+	"Detect failure": "Обнаруживать сбой",
+	"Not running below": "Не работает ниже"
 }

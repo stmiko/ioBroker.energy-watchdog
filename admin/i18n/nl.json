@@ -30,5 +30,20 @@
 	"In standby for too long": "Te lang in stand-by",
 	"Possible failure": "Mogelijke storing",
 	"Unusually high consumption": "Ongewoon hoog verbruik",
-	"No new values": "Geen nieuwe waarden"
+	"No new values": "Geen nieuwe waarden",
+	"General": "Algemeen",
+	"Price per kWh": "Prijs per kWh",
+	"Currency": "Valuta",
+	"Report missing values after": "Ontbrekende waarden melden na",
+	"0 = off": "0 = uit",
+	"Devices": "Apparaten",
+	"Active": "Actief",
+	"Name": "Naam",
+	"Data point with the power in W": "Datapunt met het vermogen in W",
+	"Detect standby": "Stand-by detecteren",
+	"Off below": "Uit onder",
+	"Standby up to": "Stand-by tot",
+	"Report after": "Melden na",
+	"Detect failure": "Storing detecteren",
+	"Not running below": "Niet in werking onder"
 }
