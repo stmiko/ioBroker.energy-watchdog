@@ -35,6 +35,9 @@ Voltage, current and switch are searched in the same device as the power. If the
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+* (stmiko) Updated the contact address
+
 ### 0.0.2 (2026-12-26)
 * (stmiko) Completed the translations of the settings page
 * (stmiko) Added an overview with voltage, current, power curve and on/off switch of each device (requires admin 7.7.28)
@@ -45,7 +48,7 @@ Voltage, current and switch are searched in the same device as the power. If the
 ## License
 MIT License
 
-Copyright (c) 2026 stmiko <12513368+stmiko@users.noreply.github.com>
+Copyright (c) 2026 stmiko <gaschwenski@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

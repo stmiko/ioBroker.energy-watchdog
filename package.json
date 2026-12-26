@@ -4,7 +4,7 @@
   "description": "Detects standby consumption, failures and unusual power usage of metered devices",
   "author": {
     "name": "stmiko",
-    "email": "12513368+stmiko@users.noreply.github.com"
+    "email": "gaschwenski@gmail.com"
   },
   "contributors": [],
   "homepage": "https://github.com/stmiko/ioBroker.energy-watchdog",
