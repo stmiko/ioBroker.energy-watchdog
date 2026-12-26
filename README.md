@@ -35,8 +35,7 @@ Voltage, current and switch are searched in the same device as the power. If the
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-
-### **WORK IN PROGRESS**
+### 0.0.2 (2026-12-26)
 * (stmiko) Completed the translations of the settings page
 * (stmiko) Added an overview with voltage, current, power curve and on/off switch of each device (requires admin 7.7.28)
 * (stmiko) Added a list of all power meters found: select the devices, save, done
