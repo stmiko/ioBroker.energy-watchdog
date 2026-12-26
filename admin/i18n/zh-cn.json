@@ -1,7 +1,4 @@
 {
-	"energy-watchdog adapter settings": "energy-watchdog的适配器设置",
-	"option1": "选项1",
-	"option2": "选项2",
 	"Detect unusually high consumption": "检测异常高的用电量",
 	"Unusual above": "异常阈值（高于）",
 	"Devices to monitor": "要监控的设备",
