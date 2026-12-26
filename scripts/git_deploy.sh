@@ -1,0 +1,364 @@
+#!/bin/bash
+
+# --- ioBroker.energy-watchdog Git Deployment Skript ---
+# Prüft den Adapter, committet die Änderungen und pusht sie zu GitHub.
+# Erstellt auf Wunsch ein Release: GitHub veröffentlicht es dann auf npm.
+#
+# Aufruf ohne Menü: scripts/git_deploy.sh release [patch|minor|major]
+
+VERSION="1.1.0"
+
+PROJECT_DIR="${PROJECT_DIR:-$(dirname "$(dirname "$(readlink -f "$0")")")}"
+BRANCH="main"
+SSH_KEY="$HOME/.ssh/id_ed25519"
+PACKAGE="iobroker.energy-watchdog"
+GITHUB_REPO="stmiko/ioBroker.energy-watchdog"
+WIP_HEADING="### **WORK IN PROGRESS**"
+
+GREEN='\033[0;32m'
+CYAN='\033[0;36m'
+YELLOW='\033[1;33m'
+RED='\033[0;31m'
+NC='\033[0m' # No Color
+
+LOG_DIR=$(mktemp -d) || exit 1
+SSH_AGENT_STARTED=false
+
+cleanup() {
+    [ "$SSH_AGENT_STARTED" = true ] && ssh-agent -k > /dev/null 2>&1
+    rm -rf "$LOG_DIR"
+}
+trap cleanup EXIT
+
+fail() {
+    echo -e "\n${RED}❌ $1${NC}"
+    exit 1
+}
+
+has_remote() {
+    git remote get-url origin > /dev/null 2>&1
+}
+
+# SSH-Key nur laden, wenn der Remote SSH nutzt und noch kein Agent mit Key läuft
+load_ssh_key() {
+    case "$(git remote get-url origin)" in
+        git@*|ssh://*) ;;
+        *) return 0 ;;
+    esac
+    if [ ! -f "$SSH_KEY" ] || ssh-add -l > /dev/null 2>&1; then
+        return 0
+    fi
+    echo -e "\n${YELLOW}🔑 SSH-Key wird geladen...${NC}"
+    eval "$(ssh-agent -s)" > /dev/null
+    SSH_AGENT_STARTED=true
+    ssh-add "$SSH_KEY" || fail "SSH-Key konnte nicht geladen werden."
+}
+
+remote_branch_exists() {
+    git rev-parse --verify -q "origin/$BRANCH" > /dev/null
+}
+
+# Führt "npm <Argumente>" aus und zeigt die Ausgabe nur bei einem Fehler
+run_step() {
+    local name="$1"
+    shift
+    if npm "$@" > "$LOG_DIR/$name.log" 2>&1; then
+        echo -e "${GREEN}✅ $name${NC}"
+    else
+        echo -e "${RED}❌ $name${NC}"
+        return 1
+    fi
+}
+
+run_checks() {
+    local with_tests="$1" failed=false pid name
+    local pids=()
+
+    echo -e "\n${YELLOW}🔨 Baue und prüfe den Adapter...${NC}"
+    if ! run_step build run build; then
+        tail -n 60 "$LOG_DIR/build.log"
+        return 1
+    fi
+
+    # Unabhängig voneinander, deshalb gleichzeitig
+    run_step check run check & pids+=($!)
+    run_step lint run lint & pids+=($!)
+    if [ "$with_tests" = true ]; then
+        run_step test test & pids+=($!)
+        run_step integration run test:integration & pids+=($!)
+    fi
+    for pid in "${pids[@]}"; do
+        wait "$pid" || failed=true
+    done
+
+    if [ "$failed" = true ]; then
+        for name in check lint test integration; do
+            if [ -s "$LOG_DIR/$name.log" ]; then
+                echo -e "\n${CYAN}--- Ausgabe: $name ---${NC}"
+                tail -n 60 "$LOG_DIR/$name.log"
+            fi
+        done
+        return 1
+    fi
+}
+
+# Lädt den SSH-Key und stellt sicher, dass auf GitHub nichts Neueres liegt
+sync_remote() {
+    load_ssh_key
+    git fetch origin || fail "GitHub ist nicht erreichbar oder die Anmeldung fehlt."
+    if remote_branch_exists && ! git merge-base --is-ancestor "origin/$BRANCH" HEAD; then
+        fail "Auf GitHub gibt es neuere Commits. Bitte zuerst 'git pull' ausführen."
+    fi
+}
+
+deploy() {
+    local with_tests="$1" answer message
+
+    if has_remote; then
+        sync_remote
+    else
+        echo -e "\n${YELLOW}⚠️  Kein GitHub-Remote eingerichtet: Es wird nur lokal committet.${NC}"
+    fi
+
+    run_checks "$with_tests" || fail "Prüfungen fehlgeschlagen. Es wurde nichts committet oder gepusht."
+
+    if [ -n "$(git status --porcelain)" ]; then
+        echo -e "\n${YELLOW}Diese Dateien werden committet:${NC}"
+        git status -s
+        read -r -p "Alle übernehmen? (j/N): " answer
+        [[ "${answer,,}" =~ ^(j|ja|y|yes)$ ]] || fail "Abbruch durch Benutzer."
+        read -r -p "✍️  Commit-Nachricht (Englisch): " message
+        [ -n "$message" ] || fail "Die Commit-Nachricht darf nicht leer sein."
+        git add -A || fail "git add ist fehlgeschlagen."
+        git commit -m "$message" || fail "Der Commit ist fehlgeschlagen."
+    else
+        echo -e "\n${GREEN}Keine neuen Änderungen zum Committen.${NC}"
+    fi
+
+    if ! has_remote; then
+        echo -e "\n${YELLOW}Lokal gespeichert, NICHT gepusht (kein Remote).${NC}"
+        exit 0
+    fi
+    git push -u origin "$BRANCH" || fail "Der Push ist fehlgeschlagen. Der Commit ist lokal gespeichert."
+    echo -e "\n${GREEN}✅ Zu GitHub gepusht. Die CI prüft jetzt den Stand.${NC}"
+    exit 0
+}
+
+# Einträge für die nächste Version aus dem Changelog in README.md
+wip_entries() {
+    awk -v heading="$WIP_HEADING" '
+        $0 == heading { found = 1; next }
+        /^##/ { found = 0 }
+        found && /^\* / { print }
+    ' README.md
+}
+
+# Trägt eine Zeile für die nächste Version in den Changelog ein
+add_changelog_entry() {
+    ENTRY="* ($(git config user.name)) $1" HEADING="$WIP_HEADING" node -e '
+        const fs = require("node:fs");
+        const { ENTRY, HEADING } = process.env;
+        const lines = fs.readFileSync("README.md", "utf8").split("\n");
+        const heading = lines.indexOf(HEADING);
+        if (heading >= 0) {
+            lines.splice(heading + 1, 0, ENTRY);
+        } else {
+            const changelog = lines.indexOf("## Changelog");
+            const latest = lines.findIndex((line, index) => index > changelog && line.startsWith("### "));
+            if (changelog < 0 || latest < 0) {
+                process.exit(1);
+            }
+            lines.splice(latest, 0, HEADING, ENTRY, "");
+        }
+        fs.writeFileSync("README.md", lines.join("\n"));
+    '
+}
+
+package_version() {
+    node -p 'JSON.parse(require("node:fs").readFileSync("package.json", "utf8")).version'
+}
+
+next_version() {
+    BUMP="$1" CURRENT="$(package_version)" node -p '
+        const [major, minor, patch] = process.env.CURRENT.split(".").map(Number);
+        ({ major: [major + 1, 0, 0], minor: [major, minor + 1, 0], patch: [major, minor, patch + 1] })[
+            process.env.BUMP
+        ].join(".")
+    '
+}
+
+# Ergebnis des Release-Laufs auf GitHub, leer solange er läuft oder nicht abgefragt werden kann
+ci_result() {
+    curl -sf -m 15 "https://api.github.com/repos/$GITHUB_REPO/actions/runs?branch=v$1&per_page=1" |
+        node -p 'JSON.parse(require("node:fs").readFileSync(0, "utf8")).workflow_runs[0]?.conclusion ?? ""' 2> /dev/null
+}
+
+wait_for_npm() {
+    local version="$1" minute result
+    local actions="https://github.com/$GITHUB_REPO/actions"
+
+    echo -e "\n${YELLOW}⏳ GitHub testet und veröffentlicht v$version, das dauert etwa 10 Minuten.${NC}"
+    echo "   $actions"
+    echo "   Strg+C beendet nur das Warten, das Release läuft auf GitHub weiter."
+    for ((minute = 0; minute < 30; minute++)); do
+        if curl -sf -m 15 -o /dev/null "https://registry.npmjs.org/$PACKAGE/$version"; then
+            echo -e "\n\n${GREEN}✅ $PACKAGE $version ist auf npm.${NC}"
+            echo -e "\nAuf dem Produktivsystem installieren:"
+            echo -e "${CYAN}   iob url $PACKAGE@$version${NC}\n"
+            return 0
+        fi
+        result=$(ci_result "$version")
+        if [ -n "$result" ] && [ "$result" != "success" ]; then
+            echo ""
+            fail "Der Lauf auf GitHub ist fehlgeschlagen ($result), v$version ist nicht auf npm: $actions"
+        fi
+        echo -n "."
+        sleep 60
+    done
+    echo ""
+    fail "v$version ist nach 30 Minuten nicht auf npm. Bitte den Lauf prüfen: $actions"
+}
+
+# Fragt zuerst alles ab und läuft danach ohne weitere Eingaben durch
+release() {
+    local bump="$1" entries entry="" message="" changes version answer
+
+    has_remote || fail "Kein GitHub-Remote eingerichtet, Release nicht möglich."
+    sync_remote
+
+    if [ -z "$bump" ]; then
+        echo -e "\nAktuelle Version: $(package_version)"
+        echo "  patch = $(next_version patch) (Fehlerbehebungen, Kleinigkeiten)"
+        echo "  minor = $(next_version minor) (neue Funktionen)"
+        echo "  major = $(next_version major) (Änderungen, die Anpassungen beim Benutzer erfordern)"
+        read -r -p "Art des Releases (Standard: patch): " bump
+        bump="${bump:-patch}"
+    fi
+    [[ "$bump" =~ ^(patch|minor|major)$ ]] || fail "Unbekannte Art des Releases: $bump"
+    version=$(next_version "$bump")
+    [ -z "$(git ls-remote --tags origin "refs/tags/v$version")" ] || fail "Das Tag v$version gibt es auf GitHub schon."
+
+    entries=$(wip_entries)
+    if [ -z "$entries" ]; then
+        echo -e "\n${YELLOW}Im Changelog steht noch nichts für die neue Version.${NC}"
+        read -r -p "✍️  Was ist neu? (Englisch, eine Zeile): " entry
+        [ -n "$entry" ] || fail "Ohne Changelog-Eintrag ist kein Release möglich."
+        entries="* ($(git config user.name)) $entry"
+    fi
+
+    changes=$(git status --porcelain)
+    if [ -n "$changes" ]; then
+        echo -e "\n${YELLOW}Diese Dateien werden vorher committet:${NC}"
+        git status -s
+        read -r -p "✍️  Commit-Nachricht (Englisch): " message
+        [ -n "$message" ] || fail "Die Commit-Nachricht darf nicht leer sein."
+    fi
+
+    echo -e "\n${CYAN}--- Release v$version ---${NC}"
+    echo "$entries"
+    echo -e "${YELLOW}Die Version wird öffentlich auf npm und kann nicht zurückgenommen werden.${NC}"
+    read -r -p "Jetzt testen und veröffentlichen? (j/N): " answer
+    [[ "${answer,,}" =~ ^(j|ja|y|yes)$ ]] || fail "Abbruch durch Benutzer, nichts geändert."
+
+    run_checks true || fail "Prüfungen fehlgeschlagen. Es wurde nichts committet oder veröffentlicht."
+    [ "$(git status --porcelain)" = "$changes" ] ||
+        fail "Während der Prüfungen haben sich Dateien geändert. Bitte neu starten."
+
+    if [ -n "$entry" ]; then
+        add_changelog_entry "$entry" || fail "Der Changelog in README.md konnte nicht ergänzt werden."
+    fi
+    if [ -n "$(git status --porcelain)" ]; then
+        git add -A || fail "git add ist fehlgeschlagen."
+        git commit -m "${message:-Update changelog}" || fail "Der Commit ist fehlgeschlagen."
+    fi
+
+    # Die Änderungen wurden oben schon bestätigt, deshalb ohne die Rückfrage des Plugins "manual-review"
+    CONFIG="$LOG_DIR/release.json" node -e '
+        const fs = require("node:fs");
+        const config = JSON.parse(fs.readFileSync(".releaseconfig.json", "utf8"));
+        config.plugins = config.plugins.filter(plugin => plugin !== "manual-review");
+        fs.writeFileSync(process.env.CONFIG, JSON.stringify(config));
+    ' || fail "Die Datei .releaseconfig.json kann nicht gelesen werden."
+    npm run release -- "$bump" --yes --config "$LOG_DIR/release.json" ||
+        fail "Das Release ist fehlgeschlagen. Vor einem neuen Versuch 'git status' und 'git log' prüfen."
+    # Erst mit dem Tag auf GitHub ist das Release wirklich ausgelöst
+    [ -n "$(git ls-remote --tags origin "refs/tags/v$version")" ] ||
+        fail "Das Tag v$version fehlt auf GitHub. Bitte 'git status' und 'git log' prüfen."
+
+    wait_for_npm "$version"
+    exit 0
+}
+
+show_diff() {
+    local file
+    echo -e "\n${YELLOW}--- Nicht committete Änderungen ---${NC}"
+    if [ -n "$(git status --porcelain)" ]; then git status -s; else echo "Keine."; fi
+
+    echo -e "\n${YELLOW}--- Noch nicht gepushte Commits ---${NC}"
+    if has_remote; then
+        load_ssh_key
+        git fetch origin || echo -e "${RED}GitHub nicht erreichbar, der Vergleich kann veraltet sein.${NC}"
+    fi
+    if remote_branch_exists; then
+        git --no-pager log --oneline "origin/$BRANCH..HEAD"
+    else
+        echo "Auf GitHub gibt es noch keinen Stand zum Vergleichen."
+    fi
+
+    read -r -p "Datei im Detail ansehen (Pfad, leer = nein): " file
+    [ -z "$file" ] || git --no-pager diff HEAD -- "$file"
+    echo ""
+}
+
+hard_reset() {
+    local confirm stamp
+    has_remote || { echo -e "${RED}Kein GitHub-Remote eingerichtet, Reset nicht möglich.${NC}\n"; return; }
+    load_ssh_key
+    git fetch origin || fail "GitHub ist nicht erreichbar."
+    remote_branch_exists || fail "Auf GitHub gibt es keinen Zweig '$BRANCH'."
+
+    echo -e "\n${RED}⚠️  ACHTUNG: HARTER RESET ⚠️${NC}"
+    echo -e "${YELLOW}Der Projektordner wird auf den Stand von GitHub zurückgesetzt.${NC}"
+    echo "Der jetzige Stand wird vorher gesichert (Backup-Zweig und git stash)."
+    read -r -p "Zum Bestätigen 'ja' schreiben: " confirm
+    [ "$confirm" = "ja" ] || { echo -e "${GREEN}Abgebrochen, nichts geändert.${NC}\n"; return; }
+
+    stamp=$(date +%Y%m%d-%H%M%S)
+    git branch "backup/$stamp" || fail "Backup-Zweig konnte nicht angelegt werden."
+    if [ -n "$(git status --porcelain)" ]; then
+        git stash push -u -m "git_deploy $stamp" || fail "Sicherung fehlgeschlagen, nichts zurückgesetzt."
+    fi
+    git reset --hard "origin/$BRANCH" || fail "Der Reset ist fehlgeschlagen."
+    echo -e "${GREEN}✅ Zurückgesetzt. Sicherung: Zweig backup/$stamp, Änderungen in 'git stash list'.${NC}\n"
+}
+
+cd "$PROJECT_DIR" || fail "Projektordner nicht gefunden: $PROJECT_DIR"
+[ "$(git branch --show-current)" = "$BRANCH" ] || fail "Der Zweig '$BRANCH' ist nicht ausgecheckt."
+
+case "$1" in
+    "") ;;
+    release) release "$2" ;;
+    *) fail "Unbekannter Aufruf. Möglich ist: $0 release [patch|minor|major]" ;;
+esac
+
+while true; do
+    echo -e "${CYAN}==========================================${NC}"
+    echo -e "${CYAN}   ENERGY-WATCHDOG GIT DEPLOYMENT v${VERSION}${NC}"
+    echo -e "${CYAN}==========================================${NC}"
+    echo "1) Deployment: alle Tests, Commit, Push zu GitHub"
+    echo "2) Deployment ohne Tests (nur Build, Typprüfung, Lint)"
+    echo "3) Unterschiede überprüfen (lokal vs GitHub)"
+    echo "4) Notfall: Hard Reset auf GitHub-Stand"
+    echo "5) Release: alle Tests, neue Version, Veröffentlichung auf npm"
+    echo "6) Abbrechen"
+    echo ""
+    read -r -p "Wähle eine Option (1-6, Standard: 1): " OPTION || exit 0
+    case "${OPTION:-1}" in
+        1) deploy true ;;
+        2) deploy false ;;
+        3) show_diff ;;
+        4) hard_reset ;;
+        5) release "" ;;
+        *) echo "Abbruch."; exit 0 ;;
+    esac
+done
