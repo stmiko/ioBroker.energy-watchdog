@@ -16,6 +16,9 @@ function config(overrides: Partial<DeviceConfig> = {}): DeviceConfig {
 		checkFailure: true,
 		failureBelow: 5,
 		failureMinutes: 180,
+		checkHighPower: true,
+		highPowerAbove: 2000,
+		highPowerMinutes: 30,
 		...overrides,
 	};
 }
@@ -85,6 +88,39 @@ describe('DeviceMonitor => failure', () => {
 		const m = new DeviceMonitor(config({ checkFailure: false }), 0, T0);
 		m.update(0, T0);
 		assert.equal(m.evaluate(T0 + 999 * MIN).failure, false);
+	});
+});
+
+describe('DeviceMonitor => high power', () => {
+	it('reports high power only after the configured time and clears it again', () => {
+		const m = new DeviceMonitor(config(), 0, T0);
+		m.update(2500, T0);
+		m.update(2200, T0 + 20 * MIN);
+		assert.equal(m.evaluate(T0 + 29 * MIN).highPower, false);
+		assert.equal(m.evaluate(T0 + 30 * MIN).highPower, true);
+		m.update(2000, T0 + 31 * MIN);
+		assert.equal(m.evaluate(T0 + 31 * MIN).highPower, false);
+	});
+
+	it('starts again after the power dropped to the limit', () => {
+		const m = new DeviceMonitor(config(), 0, T0);
+		m.update(2500, T0);
+		m.update(100, T0 + 20 * MIN);
+		m.update(2500, T0 + 25 * MIN);
+		assert.equal(m.evaluate(T0 + 54 * MIN).highPower, false);
+		assert.equal(m.evaluate(T0 + 55 * MIN).highPower, true);
+	});
+
+	it('uses the time of the last change after a restart', () => {
+		const m = new DeviceMonitor(config(), 0, T0);
+		m.update(2500, T0 - MIN, T0 - 40 * MIN);
+		assert.equal(m.evaluate(T0).highPower, true);
+	});
+
+	it('ignores the rule when it is switched off', () => {
+		const m = new DeviceMonitor(config({ checkHighPower: false }), 0, T0);
+		m.update(2500, T0);
+		assert.equal(m.evaluate(T0 + 999 * MIN).highPower, false);
 	});
 });
 

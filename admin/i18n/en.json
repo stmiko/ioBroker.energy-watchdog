@@ -13,5 +13,7 @@
 	"Standby up to": "Standby up to",
 	"Report after": "Report after",
 	"Detect failure": "Detect failure",
-	"Not running below": "Not running below"
+	"Not running below": "Not running below",
+	"Detect unusually high consumption": "Detect unusually high consumption",
+	"Unusual above": "Unusual above"
 }

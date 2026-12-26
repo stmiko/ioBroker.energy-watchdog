@@ -119,6 +119,7 @@ Please refer to the [`dev-server` documentation](https://github.com/ioBroker/dev
 -->
 
 ### **WORK IN PROGRESS**
+* (stmiko) Added detection of unusually high consumption: warns when the power stays above a limit for too long
 * (stmiko) initial release
 
 ## License

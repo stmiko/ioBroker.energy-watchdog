@@ -1,5 +1,7 @@
 {
 	"energy-watchdog adapter settings": "Налаштування адаптера для energy-watchdog",
 	"option1": "варіант1",
-	"option2": "варіант2"
+	"option2": "варіант2",
+	"Detect unusually high consumption": "Виявляти незвично високе споживання",
+	"Unusual above": "Незвично вище"
 }

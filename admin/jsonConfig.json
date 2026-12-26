@@ -199,6 +199,47 @@
 					"md": 4,
 					"lg": 4,
 					"xl": 4
+				},
+				{
+					"type": "checkbox",
+					"attr": "checkHighPower",
+					"label": "Detect unusually high consumption",
+					"default": false,
+					"newLine": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 12,
+					"lg": 12,
+					"xl": 12
+				},
+				{
+					"type": "number",
+					"attr": "highPowerAbove",
+					"label": "Unusual above",
+					"default": 2000,
+					"unit": "W",
+					"min": 0,
+					"step": 1,
+					"hidden": "!data.checkHighPower",
+					"xs": 12,
+					"sm": 4,
+					"md": 4,
+					"lg": 4,
+					"xl": 4
+				},
+				{
+					"type": "number",
+					"attr": "highPowerMinutes",
+					"label": "Report after",
+					"default": 60,
+					"unit": "min",
+					"min": 1,
+					"hidden": "!data.checkHighPower",
+					"xs": 12,
+					"sm": 4,
+					"md": 4,
+					"lg": 4,
+					"xl": 4
 				}
 			]
 		}

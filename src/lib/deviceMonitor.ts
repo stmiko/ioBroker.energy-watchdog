@@ -25,6 +25,12 @@ export interface DeviceConfig {
 	failureBelow: number;
 	/** Minutes without running until it is reported */
 	failureMinutes: number;
+	/** Rule for unusually high power is active */
+	checkHighPower: boolean;
+	/** Above this power (W) the consumption counts as unusual */
+	highPowerAbove: number;
+	/** Minutes above the limit until it is reported */
+	highPowerMinutes: number;
 }
 
 /** Result of an evaluation */
@@ -33,6 +39,8 @@ export interface DeviceStatus {
 	standby: boolean;
 	/** Device has not been running for too long */
 	failure: boolean;
+	/** Power has been unusually high for too long */
+	highPower: boolean;
 	/** No new value for too long */
 	noData: boolean;
 	/** Average power (W) of the current standby phase, 0 outside of standby */
@@ -78,6 +86,7 @@ export class DeviceMonitor {
 	private lastUpdate: number;
 	private standbySince: number | undefined;
 	private failureSince: number | undefined;
+	private highPowerSince: number | undefined;
 	/** Energy of the current standby phase in W * ms */
 	private standbyEnergy = 0;
 
@@ -107,7 +116,7 @@ export class DeviceMonitor {
 			this.standbyEnergy += this.power * Math.max(0, timestamp - this.lastUpdate);
 		}
 
-		const { standbyMin, standbyMax, failureBelow } = this.config;
+		const { standbyMin, standbyMax, failureBelow, highPowerAbove } = this.config;
 
 		if (power >= standbyMin && power <= standbyMax) {
 			if (this.standbySince === undefined) {
@@ -125,6 +134,12 @@ export class DeviceMonitor {
 			this.failureSince = undefined;
 		}
 
+		if (power > highPowerAbove) {
+			this.highPowerSince ??= since;
+		} else {
+			this.highPowerSince = undefined;
+		}
+
 		this.power = power;
 		this.lastUpdate = timestamp;
 	}
@@ -135,15 +150,20 @@ export class DeviceMonitor {
 	 * @param now - Current time
 	 */
 	public evaluate(now: number): DeviceStatus {
-		const { checkStandby, standbyMinutes, checkFailure, failureMinutes } = this.config;
+		const { checkStandby, standbyMinutes, checkFailure, failureMinutes, checkHighPower, highPowerMinutes } =
+			this.config;
 
 		const standby =
 			checkStandby && this.standbySince !== undefined && now - this.standbySince >= standbyMinutes * MINUTE;
 		const failure =
 			checkFailure && this.failureSince !== undefined && now - this.failureSince >= failureMinutes * MINUTE;
+		const highPower =
+			checkHighPower &&
+			this.highPowerSince !== undefined &&
+			now - this.highPowerSince >= highPowerMinutes * MINUTE;
 		const noData = this.noDataHours > 0 && now - this.lastUpdate >= this.noDataHours * HOUR;
 
-		return { standby, failure, noData, standbyPower: standby ? this.averageStandbyPower(now) : 0 };
+		return { standby, failure, highPower, noData, standbyPower: standby ? this.averageStandbyPower(now) : 0 };
 	}
 
 	private averageStandbyPower(now: number): number {

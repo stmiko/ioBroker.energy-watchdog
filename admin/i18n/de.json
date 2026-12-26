@@ -13,5 +13,7 @@
 	"Standby up to": "Standby bis",
 	"Report after": "Melden nach",
 	"Detect failure": "Ausfall erkennen",
-	"Not running below": "Läuft nicht unter"
+	"Not running below": "Läuft nicht unter",
+	"Detect unusually high consumption": "Ungewöhnlich hohen Verbrauch erkennen",
+	"Unusual above": "Ungewöhnlich über"
 }

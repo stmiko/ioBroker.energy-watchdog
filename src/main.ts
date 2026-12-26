@@ -19,6 +19,8 @@ interface MonitoredDevice {
 	/** Factor to convert values to W */
 	factor: number;
 	monitor: DeviceMonitor;
+	/** Limit in W above which the consumption counts as unusual */
+	highPowerAbove: number;
 	/** Last reported status, undefined before the first evaluation */
 	status?: DeviceStatus;
 }
@@ -98,6 +100,10 @@ class EnergyWatchdog extends utils.Adapter {
 			standbyMinutes: toNumber(entry.standbyMinutes, 120),
 			failureBelow: toNumber(entry.failureBelow, 5),
 			failureMinutes: toNumber(entry.failureMinutes, 180),
+			// Missing in devices that were saved before this rule existed
+			checkHighPower: entry.checkHighPower ?? false,
+			highPowerAbove: toNumber(entry.highPowerAbove, 2000),
+			highPowerMinutes: toNumber(entry.highPowerMinutes, 60),
 		};
 		const device: MonitoredDevice = {
 			id,
@@ -105,6 +111,7 @@ class EnergyWatchdog extends utils.Adapter {
 			powerId: entry.powerId,
 			factor: UNIT_FACTORS[unit ?? 'W'] ?? 1,
 			monitor: new DeviceMonitor(config, toNumber(this.config.noDataHours, 24), Date.now()),
+			highPowerAbove: config.highPowerAbove,
 		};
 		this.devices.push(device);
 
@@ -141,6 +148,7 @@ class EnergyWatchdog extends utils.Adapter {
 			power: value('Aktuelle Leistung', 'Current power', 'value.power', 'W'),
 			standby: indicator('Zu lange im Standby', 'In standby for too long'),
 			failure: indicator('Ausfall', 'Failure'),
+			highPower: indicator('Ungewöhnlich hoher Verbrauch', 'Unusually high consumption'),
 			noData: indicator('Keine neuen Messwerte', 'No new values'),
 			standbyPower: value('Leistung im Standby', 'Standby power', 'value.power', 'W'),
 			standbyCostPerYear: value('Standby-Kosten pro Jahr', 'Standby costs per year', 'value', currency),
@@ -210,10 +218,11 @@ class EnergyWatchdog extends utils.Adapter {
 			const texts = {
 				standby: `${device.name}: in standby with ${status.standbyPower} W (${cost} ${currency} per year)`,
 				failure: `${device.name}: possible failure, device is not running`,
+				highPower: `${device.name}: unusually high consumption, above ${device.highPowerAbove} W for too long`,
 				noData: `${device.name}: no new values`,
 			};
 
-			for (const key of ['standby', 'failure', 'noData'] as const) {
+			for (const key of ['standby', 'failure', 'highPower', 'noData'] as const) {
 				if (status[key]) {
 					messages.push(texts[key]);
 				}
