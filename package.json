@@ -65,7 +65,7 @@
     "test:integration": "mocha test/integration --exit",
     "test": "npm run test:unit && npm run test:package",
     "check": "tsc --noEmit",
-    "lint": "eslint -c eslint.config.mjs .",
+    "lint": "eslint -c eslint.config.mjs --max-warnings 0 .",
     "translate": "translate-adapter",
     "release": "release-script",
     "dev-server": "dev-server"

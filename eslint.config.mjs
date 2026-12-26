@@ -5,21 +5,17 @@ import config from '@iobroker/eslint-config';
 export default [
 	...config,
 	{
-		// specify files to exclude from linting here
-		ignores: [
-			'.dev-server/',
-			'.vscode/',
-			'*.test.js',
-			'test/**/*.js',
-			'*.config.mjs',
-			'build',
-			'dist',
-			'admin/words.js',
-			'admin/admin.d.ts',
-			'admin/blockly.js',
-			'**/adapter-config.d.ts',
-			'widgets/**/*.js'
-		],
+		// Every code file of the project is checked. Only generated folders are left out.
+		ignores: ['.dev-server/', 'build/'],
+	},
+	{
+		// Comments cannot switch off rules
+		linterOptions: { noInlineConfig: true },
+	},
+	{
+		// Functions provided by the test runner
+		files: ['test/**/*.js'],
+		languageOptions: { globals: { it: 'readonly' } },
 	},
 	{
 		// you may disable some 'jsdoc' warnings - but using jsdoc is highly recommended
