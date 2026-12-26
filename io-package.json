@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "energy-watchdog",
-    "version": "0.0.2",
+    "version": "0.0.3",
     "news": {
+      "0.0.3": {
+        "en": "Updated the contact address",
+        "de": "Kontaktadresse geändert",
+        "ru": "Обновлен контактный адрес",
+        "pt": "Atualizou o contato",
+        "nl": "Het contactadres is bijgewerkt",
+        "fr": "Adresse de contact mise à jour",
+        "it": "Aggiornato il recapito",
+        "es": "Actualizó la dirección de contacto",
+        "pl": "Zaktualizowano adres kontaktowy",
+        "uk": "Оновлено контактну адресу",
+        "zh-cn": "更新了联系地址"
+      },
       "0.0.2": {
         "en": "Completed the translations of the settings page\nAdded an overview with voltage, current, power curve and on/off switch of each device (requires admin 7.7.28)\nAdded a list of all power meters found: select the devices, save, done\nAdded detection of unusually high consumption: warns when the power stays above a limit for too long\ninitial release",
         "de": "Die Einstellungsseite wurde übersetzt\nÜbersicht mit Spannung, Strom, Leistungskurve und Ein-/Ausschalter aller Geräte hinzugefügt (Admin 7.7.28)\nGefundene Powermeter hinzugefügt: Geräte wählen, speichern, fertig\nHoher Stromverbrauch erkannt: warnt, wenn der Strom zu lange über dem Limit bleibt\nerste Version",
