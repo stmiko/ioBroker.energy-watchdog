@@ -1,0 +1,361 @@
+'use strict';
+
+/*
+ * Overview of the monitored devices, shown in a tab of the settings.
+ * The values come from the adapter, commands are written with the rights of the user who is logged in to admin.
+ */
+(() => {
+	const VALUES_INTERVAL = 3_000;
+	const HISTORY_INTERVAL = 60_000;
+	const HOUR = 3_600_000;
+	const RANGES = [1, 6, 24];
+	const WARNINGS = {
+		standby: 'In standby for too long',
+		failure: 'Possible failure',
+		highPower: 'Unusually high consumption',
+		noData: 'No new values',
+	};
+	const MARGIN = { left: 48, right: 8, top: 10, bottom: 20 };
+
+	const instance = `energy-watchdog.${Number(new URLSearchParams(location.search).get('instance')) || 0}`;
+	const toolbar = document.getElementById('toolbar');
+	const message = document.getElementById('message');
+	const list = document.getElementById('devices');
+
+	/** Cards by device ID */
+	const cards = new Map();
+	let texts = {};
+	let language;
+	let range = 24;
+	let loading = false;
+
+	const theme = localStorage.getItem('App.themeName') === 'auto' ? null : localStorage.getItem('App.theme');
+	const isDark = theme ? theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+	document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+
+	// The page is served as <admin>/adapter/energy-watchdog/overview.html, also behind a proxy with a sub path
+	const socket = io.connect(new URL('../../', location.href).href.split('?')[0], { name: 'energy-watchdog' });
+
+	function t(key, value) {
+		return (texts[key] || key).replace('%s', () => value);
+	}
+
+	function element(tag, className, text) {
+		const node = document.createElement(tag);
+		if (className) {
+			node.className = className;
+		}
+		if (text !== undefined) {
+			node.textContent = text;
+		}
+		return node;
+	}
+
+	function svg(tag, attributes, text) {
+		const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+		for (const [name, value] of Object.entries(attributes)) {
+			node.setAttribute(name, value);
+		}
+		if (text !== undefined) {
+			node.textContent = text;
+		}
+		return node;
+	}
+
+	function format(value, unit, digits) {
+		return value === null
+			? '–'
+			: `${value.toLocaleString(language, { minimumFractionDigits: digits, maximumFractionDigits: digits })} ${unit}`;
+	}
+
+	function formatPower(value) {
+		return format(value, 'W', value !== null && Math.abs(value) < 100 ? 1 : 0);
+	}
+
+	function showMessage(text) {
+		message.textContent = text;
+		message.hidden = !text;
+	}
+
+	function send(command, data) {
+		return new Promise((resolve, reject) => {
+			socket.emit('sendTo', instance, command, data, answer => {
+				if (answer && typeof answer === 'object' && !answer.error) {
+					resolve(answer);
+				} else {
+					reject(new Error(String(answer?.error ?? answer)));
+				}
+			});
+		});
+	}
+
+	async function loadTexts(newLanguage) {
+		try {
+			const response = await fetch(`i18n/${encodeURIComponent(newLanguage)}.json`);
+			texts = response.ok ? await response.json() : {};
+		} catch {
+			// The keys are the English texts
+			texts = {};
+		}
+		language = newLanguage;
+		document.documentElement.lang = language;
+		toolbar.setAttribute('aria-label', t('Period'));
+	}
+
+	// Returns a round number that is not lower than the value, for the upper end of the axis
+	function roundUp(value) {
+		const power = 10 ** Math.floor(Math.log10(value));
+		return [1, 2, 4, 5, 10].map(factor => factor * power).find(limit => limit >= value);
+	}
+
+	function drawChart(card) {
+		const { chart, points } = card;
+		const now = Date.now();
+		const start = now - range * HOUR;
+		// The last point before the period is still valid at its beginning
+		const first = Math.max(
+			0,
+			points.findLastIndex(point => point[0] <= start),
+		);
+		const visible = points.slice(first).map(([ts, power]) => [Math.max(ts, start), power]);
+		if (!visible.length) {
+			chart.replaceChildren(element('p', 'empty', t('No values recorded yet')));
+			return;
+		}
+
+		const width = chart.clientWidth;
+		const height = chart.clientHeight;
+		if (!width) {
+			return;
+		}
+		const powers = visible.map(point => point[1]);
+		const highest = Math.max(...powers);
+		const top = roundUp(Math.max(highest, 1));
+		// Negative values are possible, e.g. with a solar system
+		const lowest = Math.min(...powers);
+		const bottom = lowest < 0 ? -roundUp(Math.max(-lowest, 1)) : 0;
+		const right = width - MARGIN.right;
+		const base = height - MARGIN.bottom;
+		const x = ts => MARGIN.left + ((ts - start) / (now - start)) * (right - MARGIN.left);
+		const y = power => base - ((power - bottom) / (top - bottom)) * (base - MARGIN.top);
+
+		const label = `${t('Power')}, ${range} h: ${formatPower(lowest)} – ${formatPower(highest)}`;
+		const root = svg('svg', { viewBox: `0 0 ${width} ${height}`, role: 'img', 'aria-label': label });
+		for (const value of bottom < 0 ? [bottom, 0, top] : [0, top / 2, top]) {
+			root.append(
+				svg('line', { class: 'grid', x1: MARGIN.left, x2: right, y1: y(value), y2: y(value) }),
+				svg(
+					'text',
+					{ x: MARGIN.left - 6, y: y(value) + 4, 'text-anchor': 'end' },
+					`${value.toLocaleString(language)} W`,
+				),
+			);
+		}
+		const formatTime = ts => new Date(ts).toLocaleTimeString(language, { hour: '2-digit', minute: '2-digit' });
+		for (const [part, anchor] of [
+			[0, 'start'],
+			[0.5, 'middle'],
+			[1, 'end'],
+		]) {
+			const ts = start + part * (now - start);
+			root.append(svg('text', { x: x(ts), y: height - 4, 'text-anchor': anchor }, formatTime(ts)));
+		}
+
+		// A value is valid until the next one, so the curve has steps
+		let path = `M${x(visible[0][0])},${y(visible[0][1])}`;
+		for (const [ts, power] of visible.slice(1)) {
+			path += `H${x(ts)}V${y(power)}`;
+		}
+		root.append(svg('path', { class: 'curve', d: `${path}H${x(now)}` }));
+
+		const cursor = svg('line', { class: 'cursor', y1: MARGIN.top, y2: base });
+		const dot = svg('circle', { class: 'dot', r: 5 });
+		const hover = svg('g', { visibility: 'hidden' });
+		hover.append(cursor, dot);
+		root.append(hover);
+		const tooltip = element('div', 'tooltip');
+		tooltip.hidden = true;
+
+		root.addEventListener('pointermove', event => {
+			const position = event.clientX - root.getBoundingClientRect().left;
+			const ts = start + ((position - MARGIN.left) / (right - MARGIN.left)) * (now - start);
+			const point = visible.findLast(entry => entry[0] <= ts);
+			if (!point || ts > now) {
+				hideTooltip();
+				return;
+			}
+			hover.setAttribute('visibility', 'visible');
+			cursor.setAttribute('x1', position);
+			cursor.setAttribute('x2', position);
+			dot.setAttribute('cx', position);
+			dot.setAttribute('cy', y(point[1]));
+			tooltip.textContent = `${formatTime(ts)}: ${formatPower(point[1])}`;
+			tooltip.hidden = false;
+			const space = tooltip.offsetWidth + 10;
+			tooltip.style.left = `${position + space > width ? position - space : position + 10}px`;
+		});
+		function hideTooltip() {
+			hover.setAttribute('visibility', 'hidden');
+			tooltip.hidden = true;
+		}
+		root.addEventListener('pointerleave', hideTooltip);
+		card.isHovered = () => !tooltip.hidden;
+		chart.replaceChildren(root, tooltip);
+	}
+
+	function toggle(card) {
+		const { device } = card;
+		const target = device.switch;
+		const on = !device.on;
+		if (!on && !window.confirm(t('Switch off "%s"?', device.name))) {
+			return;
+		}
+		card.status.disabled = true;
+		// ack: false = command for the adapter of the device. It writes the real value back if the device rejects it.
+		socket.emit('setState', target.id, { val: on ? target.onValue : target.offValue, ack: false }, error => {
+			card.status.disabled = false;
+			if (error) {
+				window.alert(t('Switching failed: %s', String(error)));
+			}
+			void loadValues();
+		});
+	}
+
+	function createCard(device) {
+		const root = element('section', 'device');
+		const head = element('div', 'head');
+		const name = element('h2');
+		const status = element(device.switch ? 'button' : 'span', 'status');
+		const statusText = element('span');
+		head.append(name, status);
+		status.append(statusText);
+		const values = element('dl', 'values');
+		const fields = ['Voltage', 'Electric current', 'Power'].map(label => {
+			const group = element('div');
+			const value = element('dd');
+			group.append(element('dt', '', t(label)), value);
+			values.append(group);
+			return value;
+		});
+		const warning = element('p', 'warning');
+		const chart = element('div', 'chart');
+		root.append(head, values, warning, chart);
+		list.append(root);
+
+		const card = {
+			root,
+			name,
+			status,
+			statusText,
+			fields,
+			warning,
+			chart,
+			device,
+			points: [],
+			isHovered: () => false,
+		};
+		if (device.switch) {
+			status.type = 'button';
+			status.setAttribute('role', 'switch');
+			status.append(element('span', 'track'));
+			status.addEventListener('click', () => toggle(card));
+		}
+		return card;
+	}
+
+	function updateCard(card, device) {
+		card.device = device;
+		card.name.textContent = device.name;
+		card.statusText.textContent = t(device.on === null ? 'Unknown' : device.on ? 'On' : 'Off');
+		if (device.switch) {
+			card.status.setAttribute('aria-checked', String(device.on === true));
+			card.status.setAttribute('aria-label', device.name);
+		}
+		card.fields[0].textContent = format(device.voltage, 'V', 1);
+		card.fields[1].textContent = format(device.current, 'A', 2);
+		card.fields[2].textContent = formatPower(device.power);
+		card.warning.textContent = device.warnings.map(key => `⚠ ${t(WARNINGS[key])}`).join(', ');
+		card.warning.hidden = !device.warnings.length;
+	}
+
+	async function loadHistory(id, card) {
+		try {
+			card.points = (await send('getPowerHistory', { id })).points;
+			// Do not remove the tooltip while the user reads it
+			if (!card.isHovered()) {
+				drawChart(card);
+			}
+		} catch {
+			// loadValues() reports connection problems
+		}
+	}
+
+	function loadAllHistory() {
+		return Promise.all([...cards].map(([id, card]) => loadHistory(id, card)));
+	}
+
+	async function loadValues() {
+		if (loading || document.hidden) {
+			return;
+		}
+		loading = true;
+		try {
+			const answer = await send('getDevices', {});
+			if (answer.language !== language) {
+				await loadTexts(answer.language);
+			}
+			const ids = new Set(answer.devices.map(device => device.id));
+			for (const [id, card] of cards) {
+				if (!ids.has(id)) {
+					card.root.remove();
+					cards.delete(id);
+				}
+			}
+			for (const device of answer.devices) {
+				let card = cards.get(device.id);
+				if (card && !card.device.switch !== !device.switch) {
+					card.root.remove();
+					card = undefined;
+				}
+				if (!card) {
+					card = createCard(device);
+					cards.set(device.id, card);
+					void loadHistory(device.id, card);
+				}
+				updateCard(card, device);
+			}
+			toolbar.hidden = !cards.size;
+			showMessage(cards.size ? '' : t('No devices are monitored yet. Select them in the settings and save.'));
+		} catch {
+			showMessage(t('No connection to the adapter'));
+		} finally {
+			loading = false;
+		}
+	}
+
+	for (const hours of RANGES) {
+		const button = element('button', '', `${hours} h`);
+		button.type = 'button';
+		button.setAttribute('aria-pressed', String(hours === range));
+		button.addEventListener('click', () => {
+			range = hours;
+			for (const other of toolbar.children) {
+				other.setAttribute('aria-pressed', String(other === button));
+			}
+			cards.forEach(drawChart);
+		});
+		toolbar.append(button);
+	}
+
+	function refresh() {
+		void loadValues();
+		void loadAllHistory();
+	}
+
+	socket.on('connect', () => socket.emit('authenticate', refresh));
+	socket.on('disconnect', () => showMessage(t('No connection to the adapter')));
+	window.addEventListener('resize', () => cards.forEach(drawChart));
+	document.addEventListener('visibilitychange', () => !document.hidden && refresh());
+	window.setInterval(loadValues, VALUES_INTERVAL);
+	window.setInterval(() => !document.hidden && loadAllHistory(), HISTORY_INTERVAL);
+})();

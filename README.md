@@ -20,6 +20,11 @@ Detects standby consumption, failures and unusual power usage of metered devices
 
 Under **Individual settings** you can optionally set other limits for a device or detect failures, e.g. of a freezer.
 
+### Overview
+The tab **Overview** of the settings shows voltage, current, power and the power curve of the last 24 hours of each monitored device. Devices with a switch can be switched on and off there.
+
+Voltage, current and switch are searched in the same device as the power. If they are not found, select them under **Individual settings**. Devices without a switch only show whether they are on or off, based on their power. The curve is recorded by the adapter itself and starts when a device is added.
+
 ### States
 * `info.activeWarnings`: number of active warnings
 * `info.messages`: active warnings as text
@@ -32,6 +37,7 @@ Under **Individual settings** you can optionally set other limits for a device o
 -->
 
 ### **WORK IN PROGRESS**
+* (stmiko) Added an overview with voltage, current, power curve and on/off switch of each device (requires admin 7.7.28)
 * (stmiko) Added a list of all power meters found: select the devices, save, done
 * (stmiko) Added detection of unusually high consumption: warns when the power stays above a limit for too long
 * (stmiko) initial release

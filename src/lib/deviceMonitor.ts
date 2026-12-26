@@ -11,6 +11,12 @@ export interface DeviceConfig {
 	name: string;
 	/** ID of the data point with the current power */
 	powerId: string;
+	/** ID of the data point with the voltage, searched automatically if empty */
+	voltageId?: string;
+	/** ID of the data point with the current, searched automatically if empty */
+	currentId?: string;
+	/** ID of the data point that switches the device, searched automatically if empty */
+	switchId?: string;
 	/** Standby rule is active */
 	checkStandby: boolean;
 	/** Below this power (W) the device counts as switched off */

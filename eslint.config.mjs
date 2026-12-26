@@ -13,6 +13,21 @@ export default [
 		linterOptions: { noInlineConfig: true },
 	},
 	{
+		// Runs in the browser, "io" comes from the socket library of admin
+		files: ['admin/*.js'],
+		languageOptions: {
+			sourceType: 'script',
+			globals: {
+				document: 'readonly',
+				io: 'readonly',
+				localStorage: 'readonly',
+				location: 'readonly',
+				matchMedia: 'readonly',
+				window: 'readonly',
+			},
+		},
+	},
+	{
 		// Functions provided by the test runner
 		files: ['test/**/*.js'],
 		languageOptions: { globals: { it: 'readonly' } },

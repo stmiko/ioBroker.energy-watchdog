@@ -3,12 +3,42 @@
  */
 
 import * as utils from '@iobroker/adapter-core';
+import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { costPerYear, DeviceMonitor, nameToId, type DeviceConfig, type DeviceStatus } from './lib/deviceMonitor';
 import { COMMANDS, HELP } from './lib/help';
+import { PowerHistory, type PowerPoint } from './lib/powerHistory';
 import { findPowerSources, getDeviceName, sourceToId, UNIT_FACTORS, type SourceObject } from './lib/powerSources';
+import {
+	CURRENT_FACTORS,
+	findRelatedStates,
+	getScopes,
+	getSwitchValue,
+	isOn,
+	VOLTAGE_FACTORS,
+	type RelatedStates,
+} from './lib/relatedStates';
 
 /** Rules are checked at this interval, because time passes even without new values */
 const CHECK_INTERVAL = 30_000;
+/** The recorded power is saved at this interval, so that not much is lost after a crash */
+const SAVE_INTERVAL = 10 * 60_000;
+
+/** Device as shown in the overview */
+interface DeviceOverview {
+	id: string;
+	name: string;
+	/** Power in W */
+	power: number | null;
+	/** Voltage in V */
+	voltage: number | null;
+	/** Current in A */
+	current: number | null;
+	on: boolean | null;
+	/** Data point that switches the device and the values to write */
+	switch: { id: string; onValue: ioBroker.StateValue; offValue: ioBroker.StateValue } | null;
+	warnings: string[];
+}
 
 interface MonitoredDevice {
 	/** Object ID of the device within this instance */
@@ -18,6 +48,13 @@ interface MonitoredDevice {
 	/** Factor to convert values to W */
 	factor: number;
 	monitor: DeviceMonitor;
+	/** Last known power in W */
+	power?: number;
+	/** Below this power in W the device counts as switched off */
+	offBelow: number;
+	history: PowerHistory;
+	/** Voltage, current and switch of the same device */
+	related: RelatedStates;
 	/** Limit in W above which the consumption counts as unusual */
 	highPowerAbove: number;
 	/** Last reported status, undefined before the first evaluation */
@@ -44,6 +81,7 @@ class EnergyWatchdog extends utils.Adapter {
 	private async onReady(): Promise<void> {
 		const configured = (this.config.devices ?? []).filter(device => device.enabled);
 		const ids = new Set<string>();
+		const stored = await this.loadHistory();
 
 		for (const entry of configured) {
 			const id = nameToId(entry.name ?? '');
@@ -57,7 +95,7 @@ class EnergyWatchdog extends utils.Adapter {
 			}
 			// Reserve the ID in any case, so that the objects are kept if the source is only missing temporarily
 			ids.add(id);
-			await this.addDevice(`devices.${id}`, entry);
+			await this.addDevice(`devices.${id}`, entry, stored);
 		}
 
 		// Devices with individual settings are not monitored a second time
@@ -70,7 +108,7 @@ class EnergyWatchdog extends utils.Adapter {
 				continue;
 			}
 			ids.add(id);
-			await this.addDevice(`devices.${id}`, await this.createDefaultConfig(powerId));
+			await this.addDevice(`devices.${id}`, await this.createDefaultConfig(powerId), stored);
 		}
 
 		await this.removeOldDevices(ids);
@@ -82,6 +120,7 @@ class EnergyWatchdog extends utils.Adapter {
 		this.log.info(`Monitoring ${this.devices.length} of ${ids.size} active device(s)`);
 		await this.evaluateAll();
 		this.setInterval(() => this.runSafely(this.evaluateAll()), CHECK_INTERVAL);
+		this.setInterval(() => this.runSafely(this.saveHistory()), SAVE_INTERVAL);
 	}
 
 	/**
@@ -91,15 +130,7 @@ class EnergyWatchdog extends utils.Adapter {
 	 * @param powerId - ID of the data point with the power
 	 */
 	private async createDefaultConfig(powerId: string): Promise<DeviceConfig> {
-		const objects: Record<string, SourceObject> = {};
-		const parts = powerId.split('.');
-		for (let length = parts.length; length > 2; length--) {
-			const id = parts.slice(0, length).join('.');
-			const obj = await this.getForeignObjectAsync(id);
-			if (obj) {
-				objects[id] = obj;
-			}
-		}
+		const objects = await this.getWithParents(powerId);
 		return {
 			enabled: true,
 			name: getDeviceName(powerId, objects, await this.getLanguage()),
@@ -114,6 +145,112 @@ class EnergyWatchdog extends utils.Adapter {
 			checkHighPower: true,
 			highPowerAbove: 2000,
 			highPowerMinutes: 60,
+		};
+	}
+
+	/**
+	 * Reads an object and all its parents.
+	 *
+	 * @param objectId - ID of the object
+	 */
+	private async getWithParents(objectId: string): Promise<Record<string, SourceObject>> {
+		const objects: Record<string, SourceObject> = {};
+		const parts = objectId.split('.');
+		for (let length = parts.length; length > 2; length--) {
+			const id = parts.slice(0, length).join('.');
+			const obj = await this.getForeignObjectAsync(id);
+			if (obj) {
+				objects[id] = obj;
+			}
+		}
+		return objects;
+	}
+
+	/**
+	 * Finds voltage, current and switch of a device. Data points selected by the user take precedence.
+	 *
+	 * @param entry - Settings of the device
+	 */
+	private async getRelatedStates(entry: DeviceConfig): Promise<RelatedStates> {
+		const scopes = getScopes(entry.powerId, await this.getWithParents(entry.powerId));
+		const widest = scopes.at(-1);
+		const objects = widest ? await this.getForeignObjectsAsync(`${widest}.*`, 'state') : {};
+		const found = findRelatedStates(entry.powerId, scopes, objects);
+		return {
+			voltageId: entry.voltageId || found.voltageId,
+			currentId: entry.currentId || found.currentId,
+			switchId: entry.switchId || found.switchId,
+		};
+	}
+
+	private get historyFile(): string {
+		return join(utils.getAbsoluteInstanceDataDir(this), 'history.json');
+	}
+
+	/** Reads the power that was recorded before the last stop */
+	private async loadHistory(): Promise<Record<string, unknown>> {
+		try {
+			const stored: unknown = JSON.parse(await readFile(this.historyFile, 'utf8'));
+			return stored && typeof stored === 'object' ? (stored as Record<string, unknown>) : {};
+		} catch (error) {
+			// The file does not exist before the first stop
+			this.log.debug(`No recorded power loaded: ${error instanceof Error ? error.message : String(error)}`);
+			return {};
+		}
+	}
+
+	private async saveHistory(): Promise<void> {
+		const now = Date.now();
+		const content: Record<string, PowerPoint[]> = {};
+		for (const device of this.devices) {
+			content[device.powerId] = device.history.get(now);
+		}
+		await mkdir(utils.getAbsoluteInstanceDataDir(this), { recursive: true });
+		// A crash while writing must not destroy the existing file
+		await writeFile(`${this.historyFile}.tmp`, JSON.stringify(content));
+		await rename(`${this.historyFile}.tmp`, this.historyFile);
+	}
+
+	/**
+	 * Reads a measured value and converts it.
+	 *
+	 * @param id - ID of the data point
+	 * @param factors - Factors of the supported units
+	 */
+	private async readMeasurement(id: string | undefined, factors: Record<string, number>): Promise<number | null> {
+		if (!id) {
+			return null;
+		}
+		const value = toNumber((await this.getForeignStateAsync(id))?.val, NaN);
+		if (!Number.isFinite(value)) {
+			return null;
+		}
+		return value * (factors[(await this.getForeignObjectAsync(id))?.common.unit ?? ''] ?? 1);
+	}
+
+	private async getOverview(device: MonitoredDevice): Promise<DeviceOverview> {
+		const { voltageId, currentId, switchId } = device.related;
+		const switchObject = switchId ? await this.getForeignObjectAsync(switchId) : null;
+		let on = device.power === undefined ? null : device.power >= device.offBelow;
+		if (switchId && switchObject) {
+			on = isOn((await this.getForeignStateAsync(switchId))?.val);
+		}
+		return {
+			id: device.id,
+			name: device.name,
+			power: device.power ?? null,
+			voltage: await this.readMeasurement(voltageId, VOLTAGE_FACTORS),
+			current: await this.readMeasurement(currentId, CURRENT_FACTORS),
+			on,
+			switch:
+				switchId && switchObject?.type === 'state'
+					? {
+							id: switchId,
+							onValue: getSwitchValue(true, switchObject.common.type, switchObject.common.max),
+							offValue: getSwitchValue(false, switchObject.common.type),
+						}
+					: null,
+			warnings: (['standby', 'failure', 'highPower', 'noData'] as const).filter(key => device.status?.[key]),
 		};
 	}
 
@@ -157,6 +294,25 @@ class EnergyWatchdog extends utils.Adapter {
 					respond([]);
 				}
 				break;
+			case 'getDevices':
+				respond({
+					language: await this.getLanguage(),
+					devices: await Promise.all(this.devices.map(device => this.getOverview(device))),
+				});
+				break;
+			case 'getPowerHistory': {
+				const id = (obj.message as { id?: unknown } | undefined)?.id;
+				const device = this.devices.find(entry => entry.id === id);
+				respond(device ? { points: device.history.get(Date.now()) } : { error: 'Unknown device' });
+				break;
+			}
+			case 'getOverviewUrl':
+				// The settings page expects a plain string
+				if (obj.callback) {
+					const url = `adapter/${this.name}/overview.html?instance=${this.instance}`;
+					this.sendTo(obj.from, obj.command, url, obj.callback);
+				}
+				break;
 			default:
 				respond({ error: `Unknown command: ${obj.command}` });
 		}
@@ -167,8 +323,9 @@ class EnergyWatchdog extends utils.Adapter {
 	 *
 	 * @param id - Object ID within this instance
 	 * @param entry - Settings of the device
+	 * @param stored - Recorded power of all devices by the ID of the data point
 	 */
-	private async addDevice(id: string, entry: DeviceConfig): Promise<void> {
+	private async addDevice(id: string, entry: DeviceConfig, stored: Record<string, unknown>): Promise<void> {
 		const source = await this.getForeignObjectAsync(entry.powerId);
 		if (source?.type !== 'state') {
 			this.log.warn(`Device "${entry.name}" is skipped: data point "${entry.powerId}" does not exist`);
@@ -203,6 +360,9 @@ class EnergyWatchdog extends utils.Adapter {
 			factor: UNIT_FACTORS[unit ?? 'W'] ?? 1,
 			monitor: new DeviceMonitor(config, toNumber(this.config.noDataHours, 24), Date.now()),
 			highPowerAbove: config.highPowerAbove,
+			offBelow: config.standbyMin,
+			history: new PowerHistory(stored[entry.powerId]),
+			related: await this.getRelatedStates(entry),
 		};
 		this.devices.push(device);
 
@@ -290,6 +450,8 @@ class EnergyWatchdog extends utils.Adapter {
 			return;
 		}
 		const power = raw * device.factor;
+		device.power = power;
+		device.history.add(since ?? state.ts, power);
 		device.monitor.update(power, state.ts, since);
 		await this.setStateChangedAsync(`${device.id}.power`, power, true);
 	}
@@ -346,7 +508,13 @@ class EnergyWatchdog extends utils.Adapter {
 	 * @param callback - Callback function
 	 */
 	private onUnload(callback: () => void): void {
-		callback();
+		this.saveHistory()
+			.catch((error: unknown) => {
+				this.log.warn(
+					`Cannot save the recorded power: ${error instanceof Error ? error.message : String(error)}`,
+				);
+			})
+			.finally(callback);
 	}
 }
 

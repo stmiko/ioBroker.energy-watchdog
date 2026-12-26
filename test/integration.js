@@ -22,6 +22,13 @@ tests.integration(path.join(__dirname, '..'), {
 					native: {},
 				});
 				await harness.states.setStateAsync(powerId, { val: 42, ack: true });
+				const switchId = '0_userdata.0.plug.switch';
+				await harness.objects.setObjectAsync(switchId, {
+					type: 'state',
+					common: { name: 'Switch', type: 'boolean', role: 'switch', read: true, write: true },
+					native: {},
+				});
+				await harness.states.setStateAsync(switchId, { val: true, ack: true });
 				await harness.changeAdapterConfig('energy-watchdog', { native: { selectedPowerIds: [powerId] } });
 				await harness.startAdapterAndWait();
 
@@ -37,6 +44,20 @@ tests.integration(path.join(__dirname, '..'), {
 					await new Promise(resolve => setTimeout(resolve, 100));
 				}
 				assert.equal((await harness.states.getStateAsync(id))?.val, 42);
+
+				const { devices } = await new Promise(resolve => {
+					harness.sendTo('energy-watchdog.0', 'getDevices', {}, resolve);
+				});
+				assert.equal(devices.length, 1);
+				assert.equal(devices[0].power, 42);
+				assert.equal(devices[0].voltage, null);
+				assert.equal(devices[0].on, true);
+				assert.deepEqual(devices[0].switch, { id: switchId, onValue: true, offValue: false });
+
+				const { points } = await new Promise(resolve => {
+					harness.sendTo('energy-watchdog.0', 'getPowerHistory', { id: devices[0].id }, resolve);
+				});
+				assert.equal(points.at(-1)[1], 42);
 			});
 		});
 	},

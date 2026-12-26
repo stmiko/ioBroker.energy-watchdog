@@ -23,7 +23,14 @@ export interface SourceObject {
 	/** Object type */
 	type: string;
 	/** Common properties */
-	common?: { name?: ioBroker.StringOrTranslated; type?: string; role?: string; unit?: string; read?: boolean };
+	common?: {
+		name?: ioBroker.StringOrTranslated;
+		type?: string;
+		role?: string;
+		unit?: string;
+		read?: boolean;
+		write?: boolean;
+	};
 }
 
 /** Last part of the ID of data points without unit and role, e.g. values mirrored by MQTT */
