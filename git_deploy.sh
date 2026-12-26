@@ -1,10 +1,10 @@
 #!/bin/bash
 
-# --- ioBroker.energy-watchdog Git Deployment Skript ---
-# Prüft den Adapter, committet die Änderungen und pusht sie zu GitHub.
-# Erstellt auf Wunsch ein Release: GitHub veröffentlicht es dann auf npm.
+# --- ioBroker.energy-watchdog Git deployment script ---
+# Checks the adapter, commits the changes and pushes them to GitHub.
+# Creates a release on request: GitHub then publishes it to npm.
 #
-# Aufruf ohne Menü: ./git_deploy.sh release [patch|minor|major]
+# Usage without the menu: ./git_deploy.sh release [patch|minor|major]
 
 VERSION="1.1.0"
 
@@ -39,7 +39,7 @@ has_remote() {
     git remote get-url origin > /dev/null 2>&1
 }
 
-# SSH-Key nur laden, wenn der Remote SSH nutzt und noch kein Agent mit Key läuft
+# Loads the SSH key only if the remote uses SSH and no agent with a key is running yet
 load_ssh_key() {
     case "$(git remote get-url origin)" in
         git@*|ssh://*) ;;
@@ -58,7 +58,7 @@ remote_branch_exists() {
     git rev-parse --verify -q "origin/$BRANCH" > /dev/null
 }
 
-# Führt "npm <Argumente>" aus und zeigt die Ausgabe nur bei einem Fehler
+# Runs "npm <arguments>" and shows the output only if it fails
 run_step() {
     local name="$1"
     shift
@@ -80,7 +80,7 @@ run_checks() {
         return 1
     fi
 
-    # Unabhängig voneinander, deshalb gleichzeitig
+    # Independent of each other, so they run at the same time
     run_step check run check & pids+=($!)
     run_step lint run lint & pids+=($!)
     if [ "$with_tests" = true ]; then
@@ -102,7 +102,7 @@ run_checks() {
     fi
 }
 
-# Lädt den SSH-Key und stellt sicher, dass auf GitHub nichts Neueres liegt
+# Loads the SSH key and makes sure that there is nothing newer on GitHub
 sync_remote() {
     load_ssh_key
     git fetch origin || fail "GitHub ist nicht erreichbar oder die Anmeldung fehlt."
@@ -144,7 +144,7 @@ deploy() {
     exit 0
 }
 
-# Einträge für die nächste Version aus dem Changelog in README.md
+# Entries for the next version from the changelog in README.md
 wip_entries() {
     awk -v heading="$WIP_HEADING" '
         $0 == heading { found = 1; next }
@@ -153,7 +153,7 @@ wip_entries() {
     ' README.md
 }
 
-# Trägt eine Zeile für die nächste Version in den Changelog ein
+# Adds a line for the next version to the changelog
 add_changelog_entry() {
     ENTRY="* ($(git config user.name)) $1" HEADING="$WIP_HEADING" node -e '
         const fs = require("node:fs");
@@ -187,7 +187,7 @@ next_version() {
     '
 }
 
-# Ergebnis des Release-Laufs auf GitHub, leer solange er läuft oder nicht abgefragt werden kann
+# Result of the release run on GitHub, empty while it is running or cannot be queried
 ci_result() {
     curl -sf -m 15 "https://api.github.com/repos/$GITHUB_REPO/actions/runs?branch=v$1&per_page=1" |
         node -p 'JSON.parse(require("node:fs").readFileSync(0, "utf8")).workflow_runs[0]?.conclusion ?? ""' 2> /dev/null
@@ -219,7 +219,7 @@ wait_for_npm() {
     fail "v$version ist nach 30 Minuten nicht auf npm. Bitte den Lauf prüfen: $actions"
 }
 
-# Fragt zuerst alles ab und läuft danach ohne weitere Eingaben durch
+# Asks for everything first and then runs without further input
 release() {
     local bump="$1" entries entry="" message="" changes version answer
 
@@ -272,7 +272,7 @@ release() {
         git commit -m "${message:-Update changelog}" || fail "Der Commit ist fehlgeschlagen."
     fi
 
-    # Die Änderungen wurden oben schon bestätigt, deshalb ohne die Rückfrage des Plugins "manual-review"
+    # The changes were already confirmed above, so the prompt of the "manual-review" plugin is skipped
     CONFIG="$LOG_DIR/release.json" node -e '
         const fs = require("node:fs");
         const config = JSON.parse(fs.readFileSync(".releaseconfig.json", "utf8"));
@@ -281,7 +281,7 @@ release() {
     ' || fail "Die Datei .releaseconfig.json kann nicht gelesen werden."
     npm run release -- "$bump" --yes --config "$LOG_DIR/release.json" ||
         fail "Das Release ist fehlgeschlagen. Vor einem neuen Versuch 'git status' und 'git log' prüfen."
-    # Erst mit dem Tag auf GitHub ist das Release wirklich ausgelöst
+    # The release is only triggered once the tag is on GitHub
     [ -n "$(git ls-remote --tags origin "refs/tags/v$version")" ] ||
         fail "Das Tag v$version fehlt auf GitHub. Bitte 'git status' und 'git log' prüfen."
 
