@@ -3,5 +3,9 @@
 	"option1": "варіант1",
 	"option2": "варіант2",
 	"Detect unusually high consumption": "Виявляти незвично високе споживання",
-	"Unusual above": "Незвично вище"
+	"Unusual above": "Незвично вище",
+	"Devices to monitor": "Пристрої для контролю",
+	"Select the devices and save, that is all. Long standby and unusually high consumption are reported.": "Виберіть пристрої та збережіть — це все. Повідомляється про тривалий режим очікування та незвично високе споживання.",
+	"Individual settings (optional)": "Індивідуальні налаштування (необов’язково)",
+	"Only needed for other limits or to detect failures. These settings replace the selection above for the same data point.": "Потрібні лише для інших меж або виявлення збоїв. Ці налаштування замінюють вибір вище для тієї самої точки даних."
 }

@@ -14,6 +14,17 @@
 
 Detects standby consumption, failures and unusual power usage of metered devices
 
+### Configuration
+1. Open the settings of the instance. The list **Devices to monitor** shows all data points with a power (W, kW or mW), no matter which adapter they belong to.
+2. Select the devices and save. Standby (0.5 to 15 W for 2 hours) and unusually high consumption (above 2000 W for 1 hour) are reported.
+
+Under **Individual settings** you can optionally set other limits for a device or detect failures, e.g. of a freezer.
+
+### States
+* `info.activeWarnings`: number of active warnings
+* `info.messages`: active warnings as text
+* `devices.*`: power, warnings and standby costs of each device
+
 ## Developer manual
 This section is intended for the developer. It can be deleted later.
 
@@ -119,6 +130,7 @@ Please refer to the [`dev-server` documentation](https://github.com/ioBroker/dev
 -->
 
 ### **WORK IN PROGRESS**
+* (stmiko) Added a list of all power meters found: select the devices, save, done
 * (stmiko) Added detection of unusually high consumption: warns when the power stays above a limit for too long
 * (stmiko) initial release
 

@@ -3,5 +3,9 @@
 	"option1": "optie1",
 	"option2": "optie2",
 	"Detect unusually high consumption": "Ongewoon hoog verbruik detecteren",
-	"Unusual above": "Ongewoon boven"
+	"Unusual above": "Ongewoon boven",
+	"Devices to monitor": "Te bewaken apparaten",
+	"Select the devices and save, that is all. Long standby and unusually high consumption are reported.": "Selecteer de apparaten en sla op, dat is alles. Lange stand-by en ongewoon hoog verbruik worden gemeld.",
+	"Individual settings (optional)": "Individuele instellingen (optioneel)",
+	"Only needed for other limits or to detect failures. These settings replace the selection above for the same data point.": "Alleen nodig voor andere grenswaarden of om storingen te detecteren. Deze instellingen vervangen de selectie hierboven voor hetzelfde datapunt."
 }

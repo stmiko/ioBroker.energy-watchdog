@@ -4,12 +4,11 @@
 
 import * as utils from '@iobroker/adapter-core';
 import { costPerYear, DeviceMonitor, nameToId, type DeviceConfig, type DeviceStatus } from './lib/deviceMonitor';
+import { COMMANDS, HELP } from './lib/help';
+import { findPowerSources, getDeviceName, sourceToId, UNIT_FACTORS, type SourceObject } from './lib/powerSources';
 
 /** Rules are checked at this interval, because time passes even without new values */
 const CHECK_INTERVAL = 30_000;
-
-/** Factors to convert the unit of a data point to W */
-const UNIT_FACTORS: Record<string, number> = { mW: 0.001, W: 1, kW: 1000 };
 
 interface MonitoredDevice {
 	/** Object ID of the device within this instance */
@@ -35,6 +34,7 @@ class EnergyWatchdog extends utils.Adapter {
 		});
 		this.on('ready', this.onReady.bind(this));
 		this.on('stateChange', this.onStateChange.bind(this));
+		this.on('message', this.onMessage.bind(this));
 		this.on('unload', this.onUnload.bind(this));
 	}
 
@@ -60,15 +60,106 @@ class EnergyWatchdog extends utils.Adapter {
 			await this.addDevice(`devices.${id}`, entry);
 		}
 
+		// Devices with individual settings are not monitored a second time
+		const individual = new Set((this.config.devices ?? []).map(device => device.powerId));
+		const selected = (this.config.selectedPowerIds ?? []).filter(powerId => !individual.has(powerId));
+		for (const powerId of new Set(selected)) {
+			const id = sourceToId(powerId);
+			if (ids.has(id)) {
+				this.log.warn(`Data point "${powerId}" is skipped: the object ID "${id}" is already used`);
+				continue;
+			}
+			ids.add(id);
+			await this.addDevice(`devices.${id}`, await this.createDefaultConfig(powerId));
+		}
+
 		await this.removeOldDevices(ids);
 
 		for (const powerId of new Set(this.devices.map(device => device.powerId))) {
 			await this.subscribeForeignStatesAsync(powerId);
 		}
 
-		this.log.info(`Monitoring ${this.devices.length} of ${configured.length} active device(s)`);
+		this.log.info(`Monitoring ${this.devices.length} of ${ids.size} active device(s)`);
 		await this.evaluateAll();
 		this.setInterval(() => this.runSafely(this.evaluateAll()), CHECK_INTERVAL);
+	}
+
+	/**
+	 * Creates the settings of a device that was only selected in the list.
+	 * The failure rule stays off: only the user knows whether a device has to run all the time.
+	 *
+	 * @param powerId - ID of the data point with the power
+	 */
+	private async createDefaultConfig(powerId: string): Promise<DeviceConfig> {
+		const objects: Record<string, SourceObject> = {};
+		const parts = powerId.split('.');
+		for (let length = parts.length; length > 2; length--) {
+			const id = parts.slice(0, length).join('.');
+			const obj = await this.getForeignObjectAsync(id);
+			if (obj) {
+				objects[id] = obj;
+			}
+		}
+		return {
+			enabled: true,
+			name: getDeviceName(powerId, objects, await this.getLanguage()),
+			powerId,
+			checkStandby: true,
+			standbyMin: 0.5,
+			standbyMax: 15,
+			standbyMinutes: 120,
+			checkFailure: false,
+			failureBelow: 5,
+			failureMinutes: 180,
+			checkHighPower: true,
+			highPowerAbove: 2000,
+			highPowerMinutes: 60,
+		};
+	}
+
+	private async getLanguage(): Promise<ioBroker.Languages> {
+		return (await this.getForeignObjectAsync('system.config'))?.common.language ?? 'en';
+	}
+
+	/**
+	 * Is called when a message is sent to this instance
+	 *
+	 * @param obj - Message
+	 */
+	private onMessage(obj: ioBroker.Message): void {
+		if (obj?.command) {
+			this.runSafely(this.handleMessage(obj));
+		}
+	}
+
+	private async handleMessage(obj: ioBroker.Message): Promise<void> {
+		const respond = (answer: object): void => {
+			if (obj.callback) {
+				this.sendTo(obj.from, obj.command, answer, obj.callback);
+			}
+		};
+
+		switch (obj.command) {
+			case 'help':
+				respond({ help: HELP, commands: COMMANDS });
+				break;
+			case 'getPowerSources':
+				try {
+					const objects: Record<string, SourceObject> = {};
+					for (const type of ['folder', 'channel', 'device', 'state'] as const) {
+						Object.assign(objects, await this.getForeignObjectsAsync('*', type));
+					}
+					respond(findPowerSources(objects, this.namespace, await this.getLanguage()));
+				} catch (error) {
+					this.log.error(
+						`Cannot search for devices: ${error instanceof Error ? error.message : String(error)}`,
+					);
+					respond([]);
+				}
+				break;
+			default:
+				respond({ error: `Unknown command: ${obj.command}` });
+		}
 	}
 
 	/**

@@ -11,7 +11,9 @@ declare global {
 			currency: string;
 			/** Hours without a new value after which a device is reported as silent (0 = off) */
 			noDataHours: number;
-			/** Monitored devices */
+			/** Data points of the devices that are monitored with default settings */
+			selectedPowerIds: string[];
+			/** Devices with individual settings */
 			devices: DeviceConfig[];
 		}
 	}

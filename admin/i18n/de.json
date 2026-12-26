@@ -15,5 +15,9 @@
 	"Detect failure": "Ausfall erkennen",
 	"Not running below": "Läuft nicht unter",
 	"Detect unusually high consumption": "Ungewöhnlich hohen Verbrauch erkennen",
-	"Unusual above": "Ungewöhnlich über"
+	"Unusual above": "Ungewöhnlich über",
+	"Devices to monitor": "Zu überwachende Geräte",
+	"Select the devices and save, that is all. Long standby and unusually high consumption are reported.": "Geräte auswählen und speichern, fertig. Gemeldet werden langer Standby und ungewöhnlich hoher Verbrauch.",
+	"Individual settings (optional)": "Individuelle Einstellungen (optional)",
+	"Only needed for other limits or to detect failures. These settings replace the selection above for the same data point.": "Nur nötig für andere Grenzwerte oder zur Ausfallerkennung. Diese Einstellungen ersetzen die Auswahl oben für denselben Datenpunkt."
 }

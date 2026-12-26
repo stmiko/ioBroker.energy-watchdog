@@ -15,5 +15,9 @@
 	"Detect failure": "Detect failure",
 	"Not running below": "Not running below",
 	"Detect unusually high consumption": "Detect unusually high consumption",
-	"Unusual above": "Unusual above"
+	"Unusual above": "Unusual above",
+	"Devices to monitor": "Devices to monitor",
+	"Select the devices and save, that is all. Long standby and unusually high consumption are reported.": "Select the devices and save, that is all. Long standby and unusually high consumption are reported.",
+	"Individual settings (optional)": "Individual settings (optional)",
+	"Only needed for other limits or to detect failures. These settings replace the selection above for the same data point.": "Only needed for other limits or to detect failures. These settings replace the selection above for the same data point."
 }

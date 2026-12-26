@@ -3,5 +3,9 @@
 	"option1": "opción1",
 	"option2": "opción2",
 	"Detect unusually high consumption": "Detectar un consumo inusualmente alto",
-	"Unusual above": "Inusual por encima de"
+	"Unusual above": "Inusual por encima de",
+	"Devices to monitor": "Dispositivos a supervisar",
+	"Select the devices and save, that is all. Long standby and unusually high consumption are reported.": "Seleccione los dispositivos y guarde, eso es todo. Se avisa del modo de espera prolongado y del consumo inusualmente alto.",
+	"Individual settings (optional)": "Ajustes individuales (opcional)",
+	"Only needed for other limits or to detect failures. These settings replace the selection above for the same data point.": "Solo es necesario para otros límites o para detectar fallos. Estos ajustes sustituyen la selección anterior para el mismo punto de datos."
 }

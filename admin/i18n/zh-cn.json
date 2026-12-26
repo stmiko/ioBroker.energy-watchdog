@@ -3,5 +3,9 @@
 	"option1": "选项1",
 	"option2": "选项2",
 	"Detect unusually high consumption": "检测异常高的用电量",
-	"Unusual above": "异常阈值（高于）"
+	"Unusual above": "异常阈值（高于）",
+	"Devices to monitor": "要监控的设备",
+	"Select the devices and save, that is all. Long standby and unusually high consumption are reported.": "选择设备并保存即可。长时间待机和异常高的功耗会被报告。",
+	"Individual settings (optional)": "单独设置(可选)",
+	"Only needed for other limits or to detect failures. These settings replace the selection above for the same data point.": "仅在需要其他限值或检测故障时使用。对于同一数据点,这些设置会替代上面的选择。"
 }

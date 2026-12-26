@@ -68,6 +68,11 @@
 		"mode": "daemon",
 		"type": "energy",
 		"compact": true,
+		"messagebox": true,
+		"supportedMessages": {
+			"custom": true,
+			"help": true
+		},
 		"connectionType": "local",
 		"dataSource": "push",
 		"adminUI": {
@@ -88,6 +93,7 @@
 		"pricePerKwh": 0.3,
 		"currency": "€",
 		"noDataHours": 24,
+		"selectedPowerIds": [],
 		"devices": []
 	},
 	"objects": [],

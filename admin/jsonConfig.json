@@ -2,6 +2,32 @@
 	"i18n": true,
 	"type": "panel",
 	"items": {
+		"_devices": {
+			"type": "header",
+			"text": "Devices",
+			"size": 3,
+			"newLine": true,
+			"xs": 12,
+			"sm": 12,
+			"md": 12,
+			"lg": 12,
+			"xl": 12
+		},
+		"selectedPowerIds": {
+			"type": "selectSendTo",
+			"label": "Devices to monitor",
+			"help": "Select the devices and save, that is all. Long standby and unusually high consumption are reported.",
+			"command": "getPowerSources",
+			"multiple": true,
+			"noTranslation": true,
+			"default": [],
+			"newLine": true,
+			"xs": 12,
+			"sm": 12,
+			"md": 12,
+			"lg": 12,
+			"xl": 12
+		},
 		"_general": {
 			"type": "header",
 			"text": "General",
@@ -48,10 +74,20 @@
 			"lg": 4,
 			"xl": 4
 		},
-		"_devices": {
+		"_individual": {
 			"type": "header",
-			"text": "Devices",
+			"text": "Individual settings (optional)",
 			"size": 3,
+			"newLine": true,
+			"xs": 12,
+			"sm": 12,
+			"md": 12,
+			"lg": 12,
+			"xl": 12
+		},
+		"_individualHelp": {
+			"type": "staticText",
+			"text": "Only needed for other limits or to detect failures. These settings replace the selection above for the same data point.",
 			"newLine": true,
 			"xs": 12,
 			"sm": 12,
