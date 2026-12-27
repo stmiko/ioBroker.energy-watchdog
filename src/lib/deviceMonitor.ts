@@ -71,6 +71,10 @@ export function getDeviceId(name: string, powerId: string): string {
 	return (!hasOtherScript && nameToId(name)) || sourceToId(powerId);
 }
 
+function isOver(now: number, since: number | undefined, minutes: number): boolean {
+	return since !== undefined && now - since >= minutes * MINUTE;
+}
+
 export class DeviceMonitor {
 	private power: number | undefined;
 	private lastUpdate: number;
@@ -136,20 +140,26 @@ export class DeviceMonitor {
 	}
 
 	public evaluate(now: number): DeviceStatus {
-		const { checkStandby, standbyMinutes, checkFailure, failureMinutes, checkHighPower, highPowerMinutes } =
-			this.config;
+		const { checkStandby, standbyMinutes, checkHighPower, highPowerMinutes } = this.config;
 
-		const isOver = (since: number | undefined, minutes: number): boolean =>
-			since !== undefined && now - since >= minutes * MINUTE;
-
-		const standby = checkStandby && isOver(this.standbySince, standbyMinutes);
-		const failure = checkFailure && isOver(this.failureSince, failureMinutes);
-		const highPower = checkHighPower && isOver(this.highPowerSince, highPowerMinutes);
-		const longRun = isOver(this.longRunSince, this.config.longRunMinutes ?? Infinity);
+		const standby = checkStandby && isOver(now, this.standbySince, standbyMinutes);
+		const failure = this.isFailure(now);
+		const highPower = checkHighPower && isOver(now, this.highPowerSince, highPowerMinutes);
+		const longRun = isOver(now, this.longRunSince, this.config.longRunMinutes ?? Infinity);
 		const noData = this.noDataHours > 0 && now - this.lastUpdate >= this.noDataHours * HOUR;
 
 		const standbyPower = standby ? this.averageStandbyPower(now) : 0;
 		return { standby, failure, highPower, longRun, noData, standbyPower };
+	}
+
+	// a device cannot run before its socket was switched on
+	public isFailure(now: number, switchedOnAt = 0): boolean {
+		const { checkFailure, failureMinutes } = this.config;
+		return (
+			checkFailure &&
+			this.failureSince !== undefined &&
+			isOver(now, Math.max(this.failureSince, switchedOnAt), failureMinutes)
+		);
 	}
 
 	private averageStandbyPower(now: number): number {

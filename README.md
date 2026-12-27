@@ -111,7 +111,7 @@ A single value outside of the range restarts the time of a rule. A warning disap
 #### Example: freezer with fixed limits
 A freezer cools in cycles, with breaks between them. Only a break that is much longer than usual is a failure. Look at the power curve in the overview to see how long the normal breaks are and choose a clearly longer time for **Report after**. Leave **Detect standby** off, the breaks are normal.
 
-If the socket is switched off, the device does not run either. The warning is then "Socket is switched off" instead of "Possible failure". This needs a data point for the switch. If you switch off such a device on purpose, use fixed limits without **Detect failure**.
+If the socket is switched off, the device does not run either. The warning is then "Socket is switched off" instead of "Possible failure". After switching on, the time starts again. This needs a data point for the switch. If you switch off such a device on purpose, use fixed limits without **Detect failure**.
 
 #### Example: coffee machine
 This coffee machine draws 2.4 W in standby and should be reported after 30 minutes instead of 2 hours. The switch belongs to another device in ioBroker and is therefore selected by hand.
@@ -171,6 +171,9 @@ on({ id: 'energy-watchdog.0.info.messages', change: 'ne' }, obj => {
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+* (stmiko) No failure is reported right after switching on a socket, the time starts again
+
 ### 0.2.0 (2026-12-27)
 * (stmiko) The adapter learns the normal use of each device and reports deviations, no limits have to be set
 * (stmiko) Failures of devices that run around the clock are detected automatically

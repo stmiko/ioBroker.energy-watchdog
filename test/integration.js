@@ -4,6 +4,11 @@ const assert = require('node:assert/strict');
 const { tests } = require('@iobroker/testing');
 
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+const waitUntil = async condition => {
+	for (let i = 0; i < 100 && !(await condition()); i++) {
+		await wait(100);
+	}
+};
 const ask = (harness, command, message = {}) =>
 	new Promise(resolve => harness.sendTo('energy-watchdog.0', command, message, resolve));
 
@@ -95,9 +100,7 @@ tests.integration(path.join(__dirname, '..'), {
 
 				const id = 'energy-watchdog.0.devices.0_userdata_0_plug_power.power';
 				// 0 until the adapter has read the source
-				for (let i = 0; i < 50 && (await harness.states.getStateAsync(id))?.val !== 42; i++) {
-					await wait(100);
-				}
+				await waitUntil(async () => (await harness.states.getStateAsync(id))?.val === 42);
 				assert.equal((await harness.states.getStateAsync(id))?.val, 42);
 
 				const { devices } = await ask(harness, 'getDevices');
@@ -106,12 +109,20 @@ tests.integration(path.join(__dirname, '..'), {
 				assert.equal(devices[0].voltage, null);
 				assert.equal(devices[0].on, true);
 				assert.deepEqual(Object.keys(devices[0].consumption), ['today', 'month', 'year']);
+				// old devices are cleaned up after the first values were written
 				const kept = 'energy-watchdog.0.devices.with_history.standby';
+				const removed = ['without_history', 'without_history.standby'].map(
+					id => `energy-watchdog.0.devices.${id}`,
+				);
+				const getRemoved = () => Promise.all(removed.map(id => harness.objects.getObjectAsync(id)));
+				await waitUntil(
+					async () =>
+						(await harness.states.getStateAsync(kept))?.val === false &&
+						!(await getRemoved()).some(Boolean),
+				);
 				assert.ok((await harness.objects.getObjectAsync(kept))?.common.custom['history.0'].enabled);
 				assert.equal((await harness.states.getStateAsync(kept)).val, false);
-				for (const id of ['without_history', 'without_history.standby']) {
-					assert.equal(!!(await harness.objects.getObjectAsync(`energy-watchdog.0.devices.${id}`)), false);
-				}
+				assert.equal((await getRemoved()).some(Boolean), false);
 
 				const renamed = await harness.objects.getObjectAsync(renamedId);
 				assert.equal(renamed.common.name, 'My name');
@@ -221,9 +232,7 @@ tests.integration(path.join(__dirname, '..'), {
 					},
 				});
 				await harness.startAdapterAndWait();
-				for (let i = 0; i < 100 && !received.length; i++) {
-					await wait(100);
-				}
+				await waitUntil(() => received.length);
 				assert.deepEqual(received, [
 					'Energy watchdog\nFreezer: Socket is switched off\nHeater: Unusually high consumption (2500 W)\nPump: Possible failure',
 				]);
@@ -244,12 +253,21 @@ tests.integration(path.join(__dirname, '..'), {
 				await wait(1000);
 				assert.deepEqual(received.slice(1), ['Energy watchdog\nThis is a test message.']);
 
-				// switched on, but still not running
+				const getMessages = async () =>
+					(await harness.states.getStateAsync('energy-watchdog.0.info.messages')).val;
+				assert.match(await getMessages(), /Freezer: socket is switched off/);
+
+				// the time starts again after switching on
 				await harness.states.setStateAsync(switchId, { val: true, ack: true });
 				await harness.states.setStateAsync(freezerId, { val: 0, ack: true });
-				await wait(1000);
-				const messages = (await harness.states.getStateAsync('energy-watchdog.0.info.messages')).val;
-				assert.match(messages, /Freezer: possible failure/);
+				await waitUntil(async () => !(await getMessages()).includes('Freezer'));
+				assert.doesNotMatch(await getMessages(), /Freezer/);
+
+				// switched on long ago, but still not running
+				await harness.states.setStateAsync(switchId, { val: true, ack: true, ts: since, lc: since });
+				await harness.states.setStateAsync(freezerId, { val: 0, ack: true });
+				await waitUntil(async () => (await getMessages()).includes('Freezer'));
+				assert.match(await getMessages(), /Freezer: possible failure/);
 
 				const failed = await ask(harness, 'testNotification', { instance: 'pushover.0' });
 				assert.deepEqual(failed, { error: 'The messaging adapter is not running' });

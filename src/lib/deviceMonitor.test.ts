@@ -84,6 +84,16 @@ describe('DeviceMonitor => failure', () => {
 		assert.equal(m.evaluate(T0 + 181 * MIN).failure, false);
 	});
 
+	it('starts again when the socket is switched on', () => {
+		const m = new DeviceMonitor(config(), 0, T0);
+		m.update(0, T0);
+		const switchedOnAt = T0 + 600 * MIN;
+		assert.equal(m.isFailure(switchedOnAt, switchedOnAt), false);
+		assert.equal(m.isFailure(switchedOnAt + 179 * MIN, switchedOnAt), false);
+		assert.equal(m.isFailure(switchedOnAt + 180 * MIN, switchedOnAt), true);
+		assert.equal(m.isFailure(T0 + 179 * MIN, T0 - MIN), false);
+	});
+
 	it('ignores the rule when it is switched off', () => {
 		const m = new DeviceMonitor(config({ checkFailure: false }), 0, T0);
 		m.update(0, T0);

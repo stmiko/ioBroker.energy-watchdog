@@ -626,6 +626,9 @@ class EnergyWatchdog extends utils.Adapter {
 			device.learner?.advance(now);
 			this.applyProfile(device);
 			const status = device.monitor.evaluate(now);
+			if (status.failure) {
+				await this.checkSwitch(device, status, now);
+			}
 			const previous = device.status;
 			const excess = this.getExcess(device, status);
 			status.highPower = !!excess;
@@ -638,10 +641,6 @@ class EnergyWatchdog extends utils.Adapter {
 				// too old to keep counting
 				device.meter.setPower(undefined, now);
 				device.learner?.setPower(undefined, now);
-			}
-
-			if (status.failure) {
-				device.switchedOff = await this.isSwitchedOff(device);
 			}
 
 			const cost = costPerYear(status.standbyPower, this.price);
@@ -700,8 +699,15 @@ class EnergyWatchdog extends utils.Adapter {
 			: undefined;
 	}
 
-	private async isSwitchedOff({ related }: MonitoredDevice): Promise<boolean> {
-		return !!related.switchId && isOn((await this.getForeignStateAsync(related.switchId))?.val) === false;
+	private async checkSwitch(device: MonitoredDevice, status: DeviceStatus, now: number): Promise<void> {
+		const { switchId } = device.related;
+		const state = switchId ? await this.getForeignStateAsync(switchId) : null;
+		const on = isOn(state?.val);
+		status.failure = device.monitor.isFailure(now, on ? state?.lc : undefined);
+		// the message that the warning is over still needs the old reason
+		if (status.failure) {
+			device.switchedOff = on === false;
+		}
 	}
 
 	private getLabel(device: MonitoredDevice, key: (typeof WARNINGS)[number]): string {
