@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "energy-watchdog",
-    "version": "0.1.3",
+    "version": "0.2.0",
     "news": {
+      "0.2.0": {
+        "en": "The adapter learns the normal use of each device and reports deviations, no limits have to be set\nFailures of devices that run around the clock are detected automatically\nIndividual devices without an activated rule are monitored with learned limits",
+        "de": "Der Adapter lernt, wie jedes Gerät benutzt wird und meldet Abweichungen.\nAusfälle von Geräten, die rund um die Uhr laufen, werden automatisch erkannt\nEinzelne Geräte ohne aktivierte Regel werden anhand gelernter Grenzen überwacht",
+        "ru": "Адаптер изучает нормальное использование каждого устройства и сообщает об отклонениях, никаких ограничений устанавливать не нужно\nСбои устройств, которые работают круглосуточно, обнаруживаются автоматически\nОтдельные устройства без активированного правила отслеживаются с использованием заученных ограничений",
+        "pt": "O adaptador aprende o uso normal de cada dispositivo e relata desvios, sem limites\nFalhas de dispositivos ininterruptos são detectadas automaticamente\nCada dispositivo sem uma regra ativa é monitorado com limites aprendidos",
+        "nl": "De adapter leert het normale gebruik van elk apparaat kennen en rapporteert afwijkingen; er hoeven geen limieten te worden ingesteld\nStoringen van apparaten die de klok rond draaien, worden automatisch gedetecteerd\nIndividuele apparaten zonder een geactiveerde regel worden bewaakt met aangeleerde limieten",
+        "fr": "L'adaptateur apprend l'usage normal de chaque appareil et signale les écarts, sans limite\nLes pannes des appareils fonctionnant 24 heures sur 24 sont détectées automatiquement\nLes appareils sans règle activée sont surveillés avec des limites apprises",
+        "it": "L'adattatore impara l'uso normale di ogni dispositivo e segnala deviazioni, senza limiti\nI guasti dei dispositivi attivi 24 ore su 24 sono rilevati automaticamente\nI singoli dispositivi senza regola attiva sono monitorati con limiti appresi",
+        "es": "El adaptador aprende el uso normal de cada dispositivo y notifica las desviaciones, sin límites\nLos fallos de los dispositivos que funcionan 24 horas se detectan automáticamente\nLos dispositivos individuales sin una regla activada se monitorizan con límites aprendidos",
+        "pl": "Adapter uczy się normalnego użytkowania każdego urządzenia i zgłasza odchylenia, nie trzeba ustawiać żadnych ograniczeń\nAwarie urządzeń działających przez całą dobę są wykrywane automatycznie\nPoszczególne urządzenia bez aktywowanej reguły są monitorowane z wyuczonymi granicami",
+        "uk": "Адаптер дізнається нормальне використання кожного пристрою та повідомляє про відхилення, обмежень не потрібно встановлювати\nЗбої пристроїв, що працюють цілодобово, виявляються автоматично\nОкремі пристрої без активованого правила контролюються з вивченими лімітами",
+        "zh-cn": "适配器了解每台设备的正常使用情况并报告偏差，无需设置限制\n自动检测全天候运行的设备的故障\n未激活规则的单个设备将受到学习限制的监控"
+      },
       "0.1.3": {
         "en": "The warning says that the socket is switched off instead of reporting a possible failure\nObjects of removed devices are kept if they have custom settings, e.g. history\nValues of devices are only used if they are confirmed (ack)\nDevices whose IDs differ only in upper and lower case are reported as duplicates\nData points without unit and role are only found by English names\nAdded an own icon",
         "de": "Die Warnung besagt, dass die Steckdose abgeschaltet ist, statt einen Fehler zu melden\nObjekte entfernter Geräte bleiben mit eigenen Einstellungen, z. B. Verlauf\nGerätewerte werden nur bestätigt (ack)\nGeräte mit nur Groß- und Kleinschreibung werden als Duplikate gemeldet\nDatenpunkte ohne Einheit und Rolle gibt es nur in Englisch\nEigenes Icon hinzugefügt",

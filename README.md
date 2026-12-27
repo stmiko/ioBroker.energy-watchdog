@@ -171,7 +171,7 @@ on({ id: 'energy-watchdog.0.info.messages', change: 'ne' }, obj => {
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.2.0 (2026-12-27)
 * (stmiko) The adapter learns the normal use of each device and reports deviations, no limits have to be set
 * (stmiko) Failures of devices that run around the clock are detected automatically
 * (stmiko) Individual devices without an activated rule are monitored with learned limits
