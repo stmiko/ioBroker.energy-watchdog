@@ -160,7 +160,7 @@ on({ id: 'energy-watchdog.0.info.messages', change: 'ne' }, obj => {
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.1.0 (2026-12-27)
 * (stmiko) Added the consumption and costs of each device for today, this month and this year, with the part used in standby
 * (stmiko) Added notifications: new warnings are sent with Telegram, Pushover, email, Signal or WhatsApp
 * (stmiko) Extended the documentation: purpose, all settings and individual settings

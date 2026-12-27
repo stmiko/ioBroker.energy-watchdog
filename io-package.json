@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "energy-watchdog",
-    "version": "0.0.3",
+    "version": "0.1.0",
     "news": {
+      "0.1.0": {
+        "en": "Added the consumption and costs of each device for today, this month and this year, with the part used in standby\nAdded notifications: new warnings are sent with Telegram, Pushover, email, Signal or WhatsApp\nExtended the documentation: purpose, all settings and individual settings",
+        "de": "Verbrauch und Kosten für jedes Gerät für heute, diesen Monat und dieses Jahr hinzugefügt,\nNeue Warnungen per Telegram, Pushover, E-Mail, Signal oder WhatsApp hinzugefügt\nDokumentation erweitert: Zweck, alle und einzelne Einstellungen",
+        "ru": "Добавлены данные о потреблении и стоимости каждого устройства за сегодня, в этом месяце и в этом году, при этом часть устройства используется в режиме ожидания\nДобавлены уведомления: новые предупреждения отправляются с помощью Telegram, Pushover, электронной почты, Signal или WhatsApp\nРасширена документация: назначение, все настройки и индивидуальные настройки",
+        "pt": "Somou o consumo e os custos de cada aparelho para hoje, mês e ano, com a peça usada em espera\nNotificações adicionais: via Telegram, Pushover, e-mail, Signal ou WhatsApp\nDocumentação estendida: propósito, todos os ajustes e ajustes",
+        "nl": "Het verbruik en de kosten van elk apparaat voor vandaag, deze maand en dit jaar toegevoegd, met het onderdeel dat in stand-by werd gebruikt\nMeldingen toegevoegd: nieuwe waarschuwingen worden verzonden met Telegram, Pushover, e-mail, Signal of WhatsApp\nDe documentatie is uitgebreid: doel, alle instellingen en individuele instellingen",
+        "fr": "A ajouté la consommation et les coûts de chaque appareil pour aujourd'hui, ce mois-ci et cette année, en mode veille\nNotifications ajoutées : nouvelles alertes via Telegram, Pushover, e-mail, Signal ou WhatsApp\nDocumentation étendue : objectif, tous les paramètres et paramètres individuels",
+        "it": "Aggiunti i consumi e i costi di ogni dispositivo per oggi, questo mese e quest'anno, con la parte usata\nNotifiche aggiunte: nuovi avvisi con Telegram, Pushover, email, Signal o WhatsApp\nDocumentazione estesa: scopo, tutte le impostazioni e singole",
+        "es": "Añada el consumo y los costes de cada dispositivo para hoy, este mes y este año, con la pieza utilizada en espera\nNotificaciones añadidas: los nuevos avisos se envían con Telegram, Pushover, email, Signal o WhatsApp\nAmplió la documentación: propósito, todos los ajustes e individuales",
+        "pl": "Dodano zużycie i koszty każdego urządzenia na dziś, w tym miesiącu i w tym roku, z częścią używaną w trybie gotowości\nDodano powiadomienia: nowe ostrzeżenia są wysyłane za pomocą Telegrama, Pushover, e-mail, Signal lub WhatsApp\nRozszerzono dokumentację: cel, wszystkie ustawienia i indywidualne ustawienia",
+        "uk": "Додано споживання та витрати кожного пристрою на сьогодні, цього місяця та цього року, з частиною, що використовується в режимі очікування\nДодані сповіщення: нові попередження надсилаються за допомогою Telegram, Pushover, електронної пошти, Signal або WhatsApp\nРозширена документація: призначення, всі налаштування та індивідуальні настройки",
+        "zh-cn": "增加了每台设备在今天、本月和今年的消耗量和成本，其中部分用于待机\n增加了通知：通过 Telegram、Pushover、电子邮件、Signal 或 WhatsApp 发送新的警告\n扩展了文档：用途、所有设置和个人设置"
+      },
       "0.0.3": {
         "en": "Updated the contact address",
         "de": "Kontaktadresse geändert",
