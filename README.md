@@ -182,7 +182,7 @@ on({ id: 'energy-watchdog.0.info.messages', change: 'ne' }, obj => {
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.3.0 (2026-12-27)
 * (stmiko) The settings suggest suitable devices with their data points
 * (stmiko) The help for the device selection is shown in all languages
 

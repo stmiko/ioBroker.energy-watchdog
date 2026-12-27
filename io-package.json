@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "energy-watchdog",
-    "version": "0.2.1",
+    "version": "0.3.0",
     "news": {
+      "0.3.0": {
+        "en": "The settings suggest suitable devices with their data points\nThe help for the device selection is shown in all languages",
+        "de": "Die Einstellungen schlagen passende Geräte mit Datenpunkten vor\nDie Hilfe zur Geräteauswahl ist in allen Sprachen",
+        "ru": "Настройки предлагают подходящие устройства с их точками данных\nСправка по выбору устройства отображается на всех языках",
+        "pt": "Os ajustes sugerem dispositivos com seus pontos de dados\nA ajuda para selecionar aparelhos é em todos os idiomas",
+        "nl": "De instellingen suggereren geschikte apparaten met hun datapunten\nDe hulp bij de keuze van het apparaat wordt in alle talen weergegeven",
+        "fr": "Les paramètres suggèrent des appareils adaptés à leurs points de données\nL'aide au choix de l'appareil est disponible dans toutes les langues",
+        "it": "Le impostazioni suggeriscono dispositivi adatti con dati\nL'aiuto per la scelta del dispositivo è in tutte le lingue",
+        "es": "Los ajustes sugieren dispositivos adecuados con sus puntos de datos\nLa ayuda para seleccionar el dispositivo está en todos los idiomas",
+        "pl": "Ustawienia sugerują odpowiednie urządzenia z ich punktami danych\nPomoc dotycząca wyboru urządzenia jest wyświetlana we wszystkich językach",
+        "uk": "Налаштування пропонують відповідні пристрої з їх точками передачі даних\nДовідка щодо вибору пристрою відображається на всіх мовах",
+        "zh-cn": "这些设置会建议合适的设备及其数据点\n设备选择的帮助以所有语言显示"
+      },
       "0.2.1": {
         "en": "No failure is reported right after switching on a socket, the time starts again",
         "de": "Nach dem Einschalten der Steckdose wird kein Fehler gemeldet, die Zeit läuft neu",
@@ -80,19 +93,6 @@
         "pl": "Zaktualizowano adres kontaktowy",
         "uk": "Оновлено контактну адресу",
         "zh-cn": "更新了联系地址"
-      },
-      "0.0.2": {
-        "en": "Completed the translations of the settings page\nAdded an overview with voltage, current, power curve and on/off switch of each device (requires admin 7.7.28)\nAdded a list of all power meters found: select the devices, save, done\nAdded detection of unusually high consumption: warns when the power stays above a limit for too long\ninitial release",
-        "de": "Die Einstellungsseite wurde übersetzt\nÜbersicht mit Spannung, Strom, Leistungskurve und Ein-/Ausschalter aller Geräte hinzugefügt (Admin 7.7.28)\nGefundene Powermeter hinzugefügt: Geräte wählen, speichern, fertig\nHoher Stromverbrauch erkannt: warnt, wenn der Strom zu lange über dem Limit bleibt\nerste Version",
-        "ru": "Завершены переводы страницы настроек\nДобавлен обзор напряжения, тока, кривой мощности и переключателя включения/выключения каждого устройства (требуется admin 7.7.28)\nДобавлен список всех найденных измерителей мощности: выберите устройства, сохраните, готово\nДобавлено обнаружение необычно высокого потребления: предупреждает, если мощность слишком долго остается выше предельного значения\nпервоначальный релиз",
-        "pt": "Concluiu a tradução da página de ajustes\nAdicionou uma visão geral de tensão, corrente, curva e liga/desliga de cada dispositivo (requer admin 7.7.28)\nAdição de todos os medidores de energia: selecione, salve e pronto\nDetecção adicional de alto consumo: avisa quando a energia fica muito tempo acima do limite\nversão inicial",
-        "nl": "De vertalingen van de instellingenpagina zijn voltooid\nEen overzicht toegevoegd met spanning, stroom, vermogenscurve en aan/uit-schakelaar van elk apparaat (vereist admin 7.7.28)\nEen lijst toegevoegd van alle gevonden energiemeters: apparaten selecteren, opslaan, klaar\nDetectie van ongewoon hoog verbruik toegevoegd: waarschuwt wanneer het vermogen te lang boven een limiet blijft\neerste uitgave",
-        "fr": "La page des paramètres a été traduite\nAjout d'un aperçu de la tension, du courant, de la courbe de puissance et de l'interrupteur de chaque appareil (admin 7.7.28)\nAjout de la liste des wattmètres trouvés : sélectionnez les appareils, sauvegardez\nDétection de consommation anormalement élevée : alerte en cas de dépassement de la limite\nsortie initiale",
-        "it": "Completata la traduzione delle impostazioni\nAggiunta una panoramica con tensione, corrente, curva di potenza e on/off (richiede admin 7.7.28)\nAggiunto un elenco di tutti i power meter trovati: salva\nAggiunto rilevamento di consumi elevati: avvisa quando la potenza supera un limite troppo a lungo\nprima versione",
-        "es": "Ha traducido la página de ajustes\nSe ha añadido un resumen con la tensión, la corriente, la curva de potencia y el interruptor de cada dispositivo (requiere admin 7.7.28)\nHa añadido una lista de todos los contadores: seleccione los dispositivos, guarde, listo\nDetección adicional de un consumo inusualmente alto: avisa cuando la energía supera un límite durante demasiado tiempo\nversión inicial",
-        "pl": "Zakończono tłumaczenia strony ustawień\nDodano przegląd z napięciem, prądem, krzywą zasilania i przełącznikiem włączania/wyłączania każdego urządzenia (wymaga administratora 7.7.28)\nDodano listę wszystkich znalezionych mierników mocy: wybierz urządzenia, zapisz, gotowe\nDodano wykrywanie niezwykle wysokiego zużycia: ostrzega, gdy moc pozostaje powyżej limitu zbyt długo\nwstępne wydanie",
-        "uk": "Завершено переклади сторінки налаштувань\nДодано огляд з напругою, струмом, кривою потужності та перемикачем включення/вимкнення кожного пристрою (потрібен admin 7.7.28)\nДодано список всіх знайдених лічильників потужності: виберіть пристрої, збережіть, готово\nДодано виявлення незвично високого споживання: попереджає, коли потужність занадто довго залишається вище межі\nпервинний випуск",
-        "zh-cn": "已完成设置页面的翻译\n添加了每台设备的电压、电流、功率曲线和开/关开关的概述（需要管理员 7.7.28）\n添加了找到的所有功率计的列表：选择设备，保存，完成\n增加了对异常高能耗的检测：当功率超过极限的时间过长时发出警告\n初始版本"
       }
     },
     "titleLang": {
