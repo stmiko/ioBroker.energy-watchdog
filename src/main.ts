@@ -36,6 +36,8 @@ import {
 	type RelatedStates,
 } from './lib/relatedStates';
 import { getStateUsages } from './lib/stateUsages';
+import { UsageLearner } from './lib/usageLearner';
+import { DAYS_TO_LEARN, getLimits, SLOT, type UsageProfile } from './lib/usageProfile';
 
 const CHECK_INTERVAL = 30_000; // rules depend on time, so check them even without new values
 const SAVE_INTERVAL = 10 * 60_000;
@@ -43,9 +45,14 @@ const SEND_TIMEOUT = 60_000;
 
 const HISTORY_FILE = 'history.json';
 const CONSUMPTION_FILE = 'consumption.json';
+const USAGE_FILE = 'usage.json';
+const USAGE_SAVE_INTERVAL = 3_600_000; // the largest file
 
 // users can rename objects
 const KEEP_NAME = { preserve: { common: ['name'] } };
+
+// until the normal use is known, a failure cannot be detected yet
+const START_LIMITS = { checkStandby: true, checkFailure: false, checkHighPower: true, ...DEFAULT_LIMITS };
 
 const PERIOD_LABELS: Record<Period, string> = { today: 'Today', month: 'This month', year: 'This year' };
 
@@ -70,6 +77,7 @@ interface DeviceOverview {
 	switch: { id: string; onValue: ioBroker.StateValue; offValue: ioBroker.StateValue } | null;
 	warnings: string[];
 	consumption: Record<Period, Consumption>;
+	learning: { days: number; needed: number; power?: number; energy?: number } | null; // null = fixed limits
 }
 
 interface MonitoredDevice {
@@ -84,15 +92,21 @@ interface MonitoredDevice {
 	meter: EnergyMeter;
 	related: RelatedStates;
 	highPowerAbove: number; // W
+	learner?: UsageLearner; // undefined = fixed limits
+	profile?: UsageProfile;
+	excess?: Excess; // when the high consumption was detected
 	written?: Record<Period, Consumption>; // last values in the states
 	switchedOff?: boolean; // during the last failure
 	status?: DeviceStatus; // undefined until the first evaluation
 }
 
+type Excess = [text: string, ...values: (string | number)[]];
+
 class EnergyWatchdog extends utils.Adapter {
 	private devices: MonitoredDevice[] = [];
 	// by power data point, undefined until loaded
-	private stored?: { history: Record<string, unknown>; consumption: Record<string, unknown> };
+	private stored?: Record<'history' | 'consumption' | 'usage', Record<string, unknown>>;
+	private usageSavedAt = Date.now();
 	private started = false;
 	private readonly notifications = new NotificationTracker();
 	private notifying = false;
@@ -126,6 +140,7 @@ class EnergyWatchdog extends utils.Adapter {
 		this.stored = {
 			history: await this.loadFile(HISTORY_FILE),
 			consumption: await this.loadFile(CONSUMPTION_FILE),
+			usage: await this.loadFile(USAGE_FILE),
 		};
 
 		for (const entry of configured) {
@@ -140,7 +155,8 @@ class EnergyWatchdog extends utils.Adapter {
 			}
 			// keep the objects even if the source is missing for now
 			ids.add(id);
-			await this.addDevice(`devices.${id}`, entry);
+			const isAutomatic = !entry.checkStandby && !entry.checkFailure && !entry.checkHighPower;
+			await this.addDevice(`devices.${id}`, isAutomatic ? { ...entry, ...START_LIMITS } : entry, isAutomatic);
 		}
 
 		// individual settings win over the simple list
@@ -153,7 +169,7 @@ class EnergyWatchdog extends utils.Adapter {
 				continue;
 			}
 			ids.add(id);
-			await this.addDevice(`devices.${id}`, await this.createDefaultConfig(powerId));
+			await this.addDevice(`devices.${id}`, await this.createDefaultConfig(powerId), true);
 		}
 
 		this.started = true;
@@ -170,20 +186,16 @@ class EnergyWatchdog extends utils.Adapter {
 			this.runSafely(this.evaluateAll());
 			this.runSafely(this.writeConsumption());
 		}, CHECK_INTERVAL);
-		this.setInterval(() => this.runSafely(this.saveData()), SAVE_INTERVAL);
+		this.setInterval(() => this.runSafely(this.saveData(false)), SAVE_INTERVAL);
 	}
 
-	// Defaults for devices from the simple list. No failure rule, we cannot know what has to run all the time.
 	private async createDefaultConfig(powerId: string): Promise<DeviceConfig> {
 		const objects = await this.getWithParents(powerId);
 		return {
 			enabled: true,
 			name: getDeviceName(powerId, objects, await this.getLanguage()),
 			powerId,
-			checkStandby: true,
-			checkFailure: false,
-			checkHighPower: true,
-			...DEFAULT_LIMITS,
+			...START_LIMITS,
 		};
 	}
 
@@ -234,23 +246,31 @@ class EnergyWatchdog extends utils.Adapter {
 		await rename(`${path}.tmp`, path);
 	}
 
-	private async saveData(): Promise<void> {
+	private async saveData(withUsage: boolean): Promise<void> {
 		// stopped before loading, do not overwrite the files
 		if (!this.stored) {
 			return;
 		}
 		const now = Date.now();
 		// keep the consumption of devices that are not monitored right now
-		const { history, consumption } = this.stored;
+		const { history, consumption, usage } = this.stored;
 		for (const device of this.devices) {
 			device.meter.advance(now);
 			history[device.powerId] = device.history.get(now);
 			consumption[device.powerId] = device.meter.getStored();
+			if (device.learner) {
+				usage[device.powerId] = device.learner.getStored();
+			}
 		}
 		const monitored = new Set(this.devices.map(device => device.powerId));
-		const currentHistory = Object.entries(history).filter(([powerId]) => monitored.has(powerId) || !this.started);
+		const getCurrent = (entries: Record<string, unknown>): Record<string, unknown> =>
+			Object.fromEntries(Object.entries(entries).filter(([powerId]) => monitored.has(powerId) || !this.started));
 		await this.saveFile(CONSUMPTION_FILE, consumption);
-		await this.saveFile(HISTORY_FILE, Object.fromEntries(currentHistory));
+		await this.saveFile(HISTORY_FILE, getCurrent(history));
+		if (withUsage || now - this.usageSavedAt >= USAGE_SAVE_INTERVAL) {
+			this.usageSavedAt = now;
+			await this.saveFile(USAGE_FILE, getCurrent(usage));
+		}
 	}
 
 	private async readMeasurement(id: string | undefined, factors: Record<string, number>): Promise<number | null> {
@@ -288,6 +308,14 @@ class EnergyWatchdog extends utils.Adapter {
 					: null,
 			warnings: WARNINGS.filter(key => device.status?.[key]),
 			consumption: device.meter.getConsumption(),
+			learning: device.learner
+				? {
+						days: device.learner.normalDays,
+						needed: DAYS_TO_LEARN,
+						power: device.profile?.power,
+						energy: device.profile?.energy,
+					}
+				: null,
 		};
 	}
 
@@ -394,7 +422,7 @@ class EnergyWatchdog extends utils.Adapter {
 		return getStateUsages(this.namespace, [...(this.config.devices ?? []), ...selected], request?.ids);
 	}
 
-	private async addDevice(id: string, entry: DeviceConfig): Promise<void> {
+	private async addDevice(id: string, entry: DeviceConfig, isAutomatic: boolean): Promise<void> {
 		const source = await this.getForeignObjectAsync(entry.powerId);
 		if (source?.type !== 'state') {
 			this.log.warn(`Device "${entry.name}" is skipped: data point "${entry.powerId}" does not exist`);
@@ -442,6 +470,14 @@ class EnergyWatchdog extends utils.Adapter {
 			),
 			related: await this.getRelatedStates(entry),
 		};
+		if (isAutomatic) {
+			const now = Date.now();
+			device.learner = new UsageLearner(this.stored?.usage[entry.powerId], now);
+			this.applyProfile(device);
+			for (const { ts, power } of device.learner.getRecent(now)) {
+				device.monitor.update(power, Math.min(ts + SLOT, now), ts);
+			}
+		}
 		this.devices.push(device);
 
 		const state = await this.getForeignStateAsync(entry.powerId);
@@ -449,6 +485,17 @@ class EnergyWatchdog extends utils.Adapter {
 			// lc: the value was already valid before we started
 			await this.takeValue(device, state, state.lc);
 		}
+	}
+
+	private applyProfile(device: MonitoredDevice): void {
+		const profile = device.learner?.profile;
+		if (!profile || profile === device.profile) {
+			return;
+		}
+		device.profile = profile;
+		device.monitor.setLimits(getLimits(profile));
+		device.meter.setStandby(profile.standbyMax ? { min: device.offBelow, max: profile.standbyMax } : undefined);
+		this.log.debug(`${device.name}: learned ${JSON.stringify(profile)}`);
 	}
 
 	private async createObjects(id: string, name: string): Promise<void> {
@@ -551,6 +598,7 @@ class EnergyWatchdog extends utils.Adapter {
 		device.history.add(since ?? state.ts, power);
 		device.monitor.update(power, state.ts, since);
 		device.meter.setPower(power, Date.now());
+		device.learner?.setPower(power, Date.now());
 		await this.setStateChangedAsync(`${device.id}.power`, power, true);
 	}
 
@@ -575,12 +623,21 @@ class EnergyWatchdog extends utils.Adapter {
 		const active = new Map<string, string>();
 
 		for (const device of this.devices) {
+			device.learner?.advance(now);
+			this.applyProfile(device);
 			const status = device.monitor.evaluate(now);
 			const previous = device.status;
+			const excess = this.getExcess(device, status);
+			status.highPower = !!excess;
+			device.excess = excess && (device.excess ?? excess);
+			if (device.profile && (status.failure || status.highPower)) {
+				device.learner?.markToday(status.failure ? 'failure' : 'high');
+			}
 			device.status = status;
 			if (status.noData) {
 				// too old to keep counting
 				device.meter.setPower(undefined, now);
+				device.learner?.setPower(undefined, now);
 			}
 
 			if (status.failure) {
@@ -591,7 +648,7 @@ class EnergyWatchdog extends utils.Adapter {
 			const texts = {
 				standby: `${device.name}: in standby with ${status.standbyPower} W (${cost} ${this.currency} per year)`,
 				failure: `${device.name}: ${device.switchedOff ? 'socket is switched off' : 'possible failure, device is not running'}`,
-				highPower: `${device.name}: unusually high consumption, above ${device.highPowerAbove} W for too long`,
+				highPower: `${device.name}: unusually high consumption, ${formatText(...(device.excess ?? ['']))}`,
 				noData: `${device.name}: no new values`,
 			};
 
@@ -625,6 +682,24 @@ class EnergyWatchdog extends utils.Adapter {
 		this.runSafely(this.notify(active));
 	}
 
+	private getExcess(device: MonitoredDevice, status: DeviceStatus): Excess | undefined {
+		const { profile, learner } = device;
+		if (!profile || !learner) {
+			return status.highPower ? ['above %s W for too long', device.highPowerAbove] : undefined;
+		}
+		if (status.highPower) {
+			return ['%s W, usually up to %s W', Math.round(device.power ?? 0), Math.round(profile.power)];
+		}
+		if (status.longRun) {
+			const hours = [profile.runLimit ?? 0, profile.runMinutes].map(minutes => (minutes / 60).toFixed(1));
+			return ['running for more than %s h, usually up to %s h', ...hours];
+		}
+		const energy = learner.getEnergyToday();
+		return energy > profile.energyLimit
+			? ['%s kWh today, usually up to %s kWh', energy.toFixed(2), profile.energy.toFixed(2)]
+			: undefined;
+	}
+
 	private async isSwitchedOff({ related }: MonitoredDevice): Promise<boolean> {
 		return !!related.switchId && isOn((await this.getForeignStateAsync(related.switchId))?.val) === false;
 	}
@@ -648,7 +723,11 @@ class EnergyWatchdog extends utils.Adapter {
 					`${cost} ${this.currency}`,
 				)})`;
 			case 'highPower':
-				return `${device.name}: ${label} (${Math.round(device.power ?? 0)} W)`;
+				return `${device.name}: ${label} (${
+					device.profile && device.excess
+						? this.translate(...device.excess)
+						: `${Math.round(device.power ?? 0)} W`
+				})`;
 			default:
 				return `${device.name}: ${label}`;
 		}
@@ -721,12 +800,16 @@ class EnergyWatchdog extends utils.Adapter {
 
 	// timers are cleared by adapter-core
 	private onUnload(callback: () => void): void {
-		this.saveData()
+		this.saveData(true)
 			.catch((error: unknown) => {
 				this.log.warn(`Cannot save power and consumption: ${getErrorMessage(error)}`);
 			})
 			.finally(callback);
 	}
+}
+
+function formatText(text: string, ...values: (string | number)[]): string {
+	return values.reduce<string>((result, value) => result.replace('%s', String(value)), text);
 }
 
 function parsePower(value: ioBroker.StateValue | undefined): number | undefined {

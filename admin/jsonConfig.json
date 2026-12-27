@@ -20,7 +20,7 @@
 				"selectedPowerIds": {
 					"type": "selectSendTo",
 					"label": "Devices to monitor",
-					"help": "Select the devices and save, that is all. Long standby and unusually high consumption are reported.",
+					"help": "Select the devices and save, that is all. The adapter learns the normal use of each device within a week and reports deviations.",
 					"command": "getPowerSources",
 					"multiple": true,
 					"noTranslation": true,
@@ -143,7 +143,7 @@
 				},
 				"_individualHelp": {
 					"type": "staticText",
-					"text": "Only needed for other limits or to detect failures. These settings replace the selection above for the same data point.",
+					"text": "Only needed to select other data points or to use fixed limits. The normal use is learned as long as no rule is activated. These settings replace the selection above for the same data point.",
 					"newLine": true,
 					"xs": 12,
 					"sm": 12,

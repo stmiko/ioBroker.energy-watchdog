@@ -1,12 +1,6 @@
 import { sourceToId } from './powerSources';
 
-export interface DeviceConfig {
-	enabled: boolean;
-	name: string;
-	powerId: string;
-	voltageId?: string;
-	currentId?: string;
-	switchId?: string;
+export interface DeviceLimits {
 	checkStandby: boolean;
 	standbyMin: number; // W
 	standbyMax: number; // W
@@ -17,12 +11,24 @@ export interface DeviceConfig {
 	checkHighPower: boolean;
 	highPowerAbove: number; // W
 	highPowerMinutes: number;
+	longRunAbove?: number; // W
+	longRunMinutes?: number;
+}
+
+export interface DeviceConfig extends DeviceLimits {
+	enabled: boolean;
+	name: string;
+	powerId: string;
+	voltageId?: string;
+	currentId?: string;
+	switchId?: string;
 }
 
 export interface DeviceStatus {
 	standby: boolean;
 	failure: boolean;
 	highPower: boolean;
+	longRun: boolean;
 	noData: boolean;
 	standbyPower: number; // W, 0 outside of standby
 }
@@ -71,14 +77,22 @@ export class DeviceMonitor {
 	private standbySince: number | undefined;
 	private failureSince: number | undefined;
 	private highPowerSince: number | undefined;
+	private longRunSince: number | undefined;
 	private standbyEnergy = 0; // W * ms
 
 	public constructor(
-		private readonly config: DeviceConfig,
+		private config: DeviceLimits,
 		private readonly noDataHours: number,
 		startedAt: number,
 	) {
 		this.lastUpdate = startedAt;
+	}
+
+	public setLimits(limits: Partial<DeviceLimits>): void {
+		this.config = { ...this.config, ...limits };
+		if (this.power !== undefined) {
+			this.update(this.power, this.lastUpdate);
+		}
 	}
 
 	public update(power: number, timestamp: number, since = timestamp): void {
@@ -87,7 +101,7 @@ export class DeviceMonitor {
 			this.standbyEnergy += this.power * Math.max(0, timestamp - this.lastUpdate);
 		}
 
-		const { standbyMin, standbyMax, failureBelow, highPowerAbove } = this.config;
+		const { standbyMin, standbyMax, failureBelow, highPowerAbove, longRunAbove = Infinity } = this.config;
 
 		if (power >= standbyMin && power <= standbyMax) {
 			if (this.standbySince === undefined) {
@@ -111,6 +125,12 @@ export class DeviceMonitor {
 			this.highPowerSince = undefined;
 		}
 
+		if (power > longRunAbove) {
+			this.longRunSince ??= since;
+		} else {
+			this.longRunSince = undefined;
+		}
+
 		this.power = power;
 		this.lastUpdate = timestamp;
 	}
@@ -125,9 +145,11 @@ export class DeviceMonitor {
 		const standby = checkStandby && isOver(this.standbySince, standbyMinutes);
 		const failure = checkFailure && isOver(this.failureSince, failureMinutes);
 		const highPower = checkHighPower && isOver(this.highPowerSince, highPowerMinutes);
+		const longRun = isOver(this.longRunSince, this.config.longRunMinutes ?? Infinity);
 		const noData = this.noDataHours > 0 && now - this.lastUpdate >= this.noDataHours * HOUR;
 
-		return { standby, failure, highPower, noData, standbyPower: standby ? this.averageStandbyPower(now) : 0 };
+		const standbyPower = standby ? this.averageStandbyPower(now) : 0;
+		return { standby, failure, highPower, longRun, noData, standbyPower };
 	}
 
 	private averageStandbyPower(now: number): number {

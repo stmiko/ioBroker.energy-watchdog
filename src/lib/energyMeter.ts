@@ -52,12 +52,14 @@ function restore(stored: unknown): StoredConsumption | undefined {
 export class EnergyMeter {
 	private power: number | undefined;
 	private readonly periods: Record<Period, StoredConsumption>;
+	private standby: EnergyMeterConfig['standby'];
 
 	public constructor(
 		private readonly config: EnergyMeterConfig,
 		private lastUpdate: number,
 		stored?: unknown,
 	) {
+		this.standby = config.standby;
 		const entries = (stored && typeof stored === 'object' ? stored : {}) as Partial<Record<Period, unknown>>;
 		const create = (period: Period): StoredConsumption => restore(entries[period]) ?? startPeriod('');
 		this.periods = { today: create('today'), month: create('month'), year: create('year') };
@@ -67,6 +69,10 @@ export class EnergyMeter {
 	public setPower(power: number | undefined, now: number): void {
 		this.advance(now);
 		this.power = power;
+	}
+
+	public setStandby(standby: EnergyMeterConfig['standby']): void {
+		this.standby = standby;
 	}
 
 	public advance(now: number): void {
@@ -104,7 +110,7 @@ export class EnergyMeter {
 		// negative = generated (solar)
 		const energy = (Math.max(0, power) * duration) / KWH;
 		const cost = energy * this.config.price;
-		const { standby } = this.config;
+		const { standby } = this;
 		const isStandby = !!standby && power >= standby.min && power <= standby.max;
 		for (const period of PERIODS) {
 			const entry = this.periods[period];

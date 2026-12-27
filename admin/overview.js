@@ -253,8 +253,9 @@
 			return { period, cells };
 		});
 		const warning = element('p', 'warning');
+		const learning = element('p', 'learning');
 		const chart = element('div', 'chart');
-		root.append(head, values, warning, consumption, chart);
+		root.append(head, values, warning, consumption, learning, chart);
 		list.append(root);
 
 		const card = {
@@ -265,6 +266,7 @@
 			fields,
 			periods,
 			warning,
+			learning,
 			chart,
 			device,
 			points: [],
@@ -277,6 +279,19 @@
 			status.addEventListener('click', () => toggle(card));
 		}
 		return card;
+	}
+
+	function getLearningText(learning) {
+		if (!learning) {
+			return '';
+		}
+		const { days, needed, power, energy } = learning;
+		if (power !== undefined) {
+			return t('Usually up to %s', `${formatPower(power)}, ${format(energy, 'kWh', 2)} / 24 h`);
+		}
+		return days < needed
+			? t('Learning the normal use: %s days', `${days}/${needed}`)
+			: t('Not used often enough to learn the normal use');
 	}
 
 	function updateCard(card, device, currency) {
@@ -307,6 +322,8 @@
 			.map(key => t(isOff && key === 'failure' ? 'Socket is switched off' : WARNINGS[key]))
 			.join(', ');
 		card.warning.hidden = !device.warnings.length;
+		card.learning.textContent = getLearningText(device.learning);
+		card.learning.hidden = !device.learning;
 	}
 
 	async function loadHistory(id, card) {

@@ -17,9 +17,9 @@
 	"Detect unusually high consumption": "Detect unusually high consumption",
 	"Unusual above": "Unusual above",
 	"Devices to monitor": "Devices to monitor",
-	"Select the devices and save, that is all. Long standby and unusually high consumption are reported.": "Select the devices and save, that is all. Long standby and unusually high consumption are reported.",
+	"Select the devices and save, that is all. The adapter learns the normal use of each device within a week and reports deviations.": "Select the devices and save, that is all. The adapter learns the normal use of each device within a week and reports deviations.",
 	"Individual settings (optional)": "Individual settings (optional)",
-	"Only needed for other limits or to detect failures. These settings replace the selection above for the same data point.": "Only needed for other limits or to detect failures. These settings replace the selection above for the same data point.",
+	"Only needed to select other data points or to use fixed limits. The normal use is learned as long as no rule is activated. These settings replace the selection above for the same data point.": "Only needed to select other data points or to use fixed limits. The normal use is learned as long as no rule is activated. These settings replace the selection above for the same data point.",
 	"Settings": "Settings",
 	"Overview": "Overview",
 	"Start the instance to see the devices.": "Start the instance to see the devices.",
@@ -66,5 +66,11 @@
 	"Standby costs per year": "Standby costs per year",
 	"Standby consumption": "Standby consumption",
 	"Standby costs": "Standby costs",
-	"Socket is switched off": "Socket is switched off"
+	"Socket is switched off": "Socket is switched off",
+	"%s W, usually up to %s W": "%s W, usually up to %s W",
+	"running for more than %s h, usually up to %s h": "running for more than %s h, usually up to %s h",
+	"%s kWh today, usually up to %s kWh": "%s kWh today, usually up to %s kWh",
+	"Usually up to %s": "Usually up to %s",
+	"Learning the normal use: %s days": "Learning the normal use: %s days",
+	"Not used often enough to learn the normal use": "Not used often enough to learn the normal use"
 }

@@ -1,3 +1,4 @@
+const { mkdir, writeFile } = require('node:fs/promises');
 const path = require('path');
 const assert = require('node:assert/strict');
 const { tests } = require('@iobroker/testing');
@@ -165,6 +166,28 @@ tests.integration(path.join(__dirname, '..'), {
 				await harness.states.setStateAsync(freezerId, { val: 0, ack: true, ts: since, lc: since });
 				await harness.states.setStateAsync(switchId, { val: false, ack: true });
 
+				// pump with a normal week, it usually pauses for 30 minutes
+				const pumpId = '0_userdata.0.pump';
+				await harness.objects.setObjectAsync(pumpId, {
+					type: 'state',
+					common: { name: 'Pump', type: 'number', role: 'value.power', unit: 'W', read: true, write: false },
+					native: {},
+				});
+				await harness.states.setStateAsync(pumpId, { val: 0, ack: true, ts: since, lc: since });
+				const days = [];
+				for (let ago = 8; ago > 0; ago--) {
+					const start = new Date();
+					start.setHours(0, 0, 0, 0);
+					start.setDate(start.getDate() - ago);
+					days.push({
+						start: start.getTime(),
+						values: Array.from({ length: 288 }, (_value, slot) => (slot % 9 < 3 ? 80 : 0)),
+					});
+				}
+				const directory = path.join(harness.testDir, 'iobroker-data', 'energy-watchdog.0');
+				await mkdir(directory, { recursive: true });
+				await writeFile(path.join(directory, 'usage.json'), JSON.stringify({ [pumpId]: days }));
+
 				// fake messenger
 				const received = [];
 				await harness.states.setStateAsync('system.adapter.telegram.0.alive', { val: true, ack: true });
@@ -183,7 +206,7 @@ tests.integration(path.join(__dirname, '..'), {
 
 				await harness.changeAdapterConfig('energy-watchdog', {
 					native: {
-						selectedPowerIds: [powerId],
+						selectedPowerIds: [powerId, pumpId],
 						notifyInstance: 'telegram.0',
 						devices: [
 							{
@@ -202,8 +225,17 @@ tests.integration(path.join(__dirname, '..'), {
 					await wait(100);
 				}
 				assert.deepEqual(received, [
-					'Energy watchdog\nFreezer: Socket is switched off\nHeater: Unusually high consumption (2500 W)',
+					'Energy watchdog\nFreezer: Socket is switched off\nHeater: Unusually high consumption (2500 W)\nPump: Possible failure',
 				]);
+				const { devices } = await ask(harness, 'getDevices');
+				assert.deepEqual(
+					devices.map(device => [device.name, device.learning?.days, device.learning?.power]),
+					[
+						['Freezer', undefined, undefined],
+						['Heater', 0, undefined],
+						['Pump', 8, 80],
+					],
+				);
 
 				// still above the limit, no second message
 				await harness.states.setStateAsync(powerId, { val: 2600, ack: true });

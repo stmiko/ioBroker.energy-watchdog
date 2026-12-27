@@ -15,8 +15,9 @@ Commands (sendTo energy-watchdog.0):
 - help {}: this text; answer {help, commands}
 - getPowerSources: only for the settings page
 - getDevices {}: monitored devices with their current values; answer {language, currency, devices: [{id, name, power (W), voltage (V),
-  current (A), on, switch, warnings, consumption: {today, month, year}}]}, unknown values are null. Each period has
-  {energy (kWh), cost, standbyEnergy (kWh), standbyCost}; standby is a part of energy and cost. switch = data point that switches the device
+  current (A), on, switch, warnings, learning, consumption: {today, month, year}}]}, unknown values are null. Each period has
+  {energy (kWh), cost, standbyEnergy (kWh), standbyCost}; standby is a part of energy and cost. learning: {days, needed, power, energy} =
+  normal days learned so far and needed, highest normal power (W) and consumption per day (kWh), null = fixed limits set by the user. switch = data point that switches the device
 - getPowerHistory {id}: power of a device of the last 24 hours, id from getDevices; answer {points: [[time in ms, W], ...]},
   a value is valid until the next one
 - getOverviewUrl: only for the settings page
@@ -33,4 +34,5 @@ States (energy-watchdog.0.*):
 
 Notes:
 - Show the names of the devices, not the IDs.
+- The limits are learned from the normal use of each device within a week, unless the user has set fixed limits.
 - A warning is a hint based on limits, not a proven defect.`;

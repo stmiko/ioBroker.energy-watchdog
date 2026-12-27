@@ -139,6 +139,27 @@ describe('DeviceMonitor => noData', () => {
 	});
 });
 
+describe('DeviceMonitor => learned limits', () => {
+	it('reports a device that runs much longer than usual', () => {
+		const m = new DeviceMonitor(config({ longRunAbove: 40, longRunMinutes: 75 }), 0, T0);
+		m.update(80, T0);
+		assert.equal(m.evaluate(T0 + 74 * MIN).longRun, false);
+		assert.equal(m.evaluate(T0 + 75 * MIN).longRun, true);
+		m.update(0, T0 + 76 * MIN);
+		assert.equal(m.evaluate(T0 + 76 * MIN).longRun, false);
+	});
+
+	it('applies new limits to the current value', () => {
+		const m = new DeviceMonitor(config(), 0, T0);
+		m.update(9, T0);
+		assert.equal(m.evaluate(T0 + 60 * MIN).standby, true);
+		m.setLimits({ checkStandby: false, highPowerAbove: 5, highPowerMinutes: 10 });
+		const status = m.evaluate(T0 + 60 * MIN);
+		assert.equal(status.standby, false);
+		assert.equal(status.highPower, true);
+	});
+});
+
 describe('helpers', () => {
 	it('calculates the costs per year', () => {
 		assert.equal(costPerYear(10, 0.3), 26.28);

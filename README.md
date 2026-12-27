@@ -21,7 +21,7 @@ Smart plugs and energy meters deliver the current power of a device, but nobody 
 | --- | --- | --- |
 | Standby | The device has only been drawing standby power for a long time. The adapter calculates what this costs per year. | The TV draws 8 W all day long |
 | Failure | A device that has to run regularly has not been running for too long. | The freezer has stopped cooling |
-| Unusually high consumption | The power has stayed above a limit for too long. | Somebody forgot to switch off the fan heater |
+| Unusually high consumption | The device needs much more power than usual, runs much longer or has used much more energy today. | Somebody forgot to switch off the fan heater |
 | No new values | The meter has stopped sending values. | The plug has lost its Wi-Fi connection |
 
 The adapter does not talk to the devices itself. It uses data points that already exist in ioBroker, no matter which adapter they belong to (e.g. Shelly, Zigbee, Homematic, Tasmota or MQTT). The only requirement is a data point with the current power in W, kW or mW.
@@ -39,20 +39,28 @@ The adapter only reports. It never switches a device on its own.
 2. Open the list **Devices to monitor** and select the devices. A meter appears there as soon as it has sent its first value.
 3. Enter your price per kWh and save.
 
-These devices are monitored with the following limits:
+That is all. The adapter [learns](#learning) what is normal for each device and reports deviations.
 
-| Rule | Default |
+### Learning
+The adapter records the power of each device and learns from the last 28 normal days:
+
+| Learned from the device | Warning |
 | --- | --- |
-| Standby | 0.5 to 15 W for 120 minutes |
-| Unusually high consumption | above 2000 W for 60 minutes |
-| Failure | off, because only you know which device has to run all the time |
+| Power in standby and in use | **Standby**: in standby for 2 hours. Devices that always need the same power, e.g. a router, and devices that run around the clock are not reported. |
+| Longest pause between two runs | **Failure**: the pause is twice as long as usual, at least 1 hour. Only for devices that run around the clock, e.g. a freezer, a pump or a server. |
+| Highest power | **Unusually high consumption**: more than 1.5 times the usual power for 10 minutes |
+| Longest running time | **Unusually high consumption**: running for twice as long as usual, e.g. a forgotten fan heater |
+| Consumption per day | **Unusually high consumption**: more than 1.5 times the highest normal day, e.g. a freezer with a broken seal |
 
-If these limits suit all your devices, you are done. Otherwise use the [individual settings](#individual-settings).
+* Learning takes 7 complete days, and the device must have been used on at least 3 of them. The overview shows the progress.
+* Until then standby is reported at 0.5 to 15 W for 2 hours and high consumption above 2000 W for 1 hour. Failures are not detected yet.
+* Days with a warning are not learned. If the higher consumption lasts for a whole week, it becomes the new normal. A failure never becomes normal.
+* If something unusual happens in the first week, e.g. during a holiday, the limits get better as soon as normal days follow.
 
 ### Settings
 | Setting | Description |
 | --- | --- |
-| Devices to monitor | Devices that are monitored with the default limits |
+| Devices to monitor | Devices whose normal use is learned and monitored |
 | Price per kWh | Used to calculate the costs |
 | Currency | Shown with the costs |
 | Report missing values after | Hours without a new value until "No new values" is reported, for all devices. 0 switches this check off. Increase the value if a meter only sends values when they change. |
@@ -60,16 +68,15 @@ If these limits suit all your devices, you are done. Otherwise use the [individu
 | Also report when a warning is over | Sends a second message as soon as the condition is no longer met |
 
 ### Individual settings
-You need an individual entry for a device if you want to
+Most devices do not need an individual entry. Use one if you want to
 
-* detect a **failure**, e.g. of a freezer, a server or a pump,
-* use **other limits** than the default ones,
-* use only some of the rules, or
-* select the data points for voltage, current or switch yourself.
+* select the data points for voltage, current or switch yourself,
+* give the device another name, or
+* use **fixed limits** instead of the learned ones.
 
 Click on **+** to add a device. An entry replaces the selection in **Devices to monitor** for the same data point, so the device does not have to be selected there.
 
-**Note:** In a new entry all rules are switched off. Activate at least one, its limits appear afterwards.
+**Note:** As long as none of the three rules is activated, the adapter learns the normal use of the device. As soon as you activate a rule, only the activated rules with their fixed limits apply.
 
 #### Device
 | Setting | Description |
@@ -101,10 +108,10 @@ Click on **+** to add a device. An entry replaces the selection in **Devices to 
 
 A single value outside of the range restarts the time of a rule. A warning disappears by itself as soon as its condition is no longer met.
 
-#### Example: freezer
+#### Example: freezer with fixed limits
 A freezer cools in cycles, with breaks between them. Only a break that is much longer than usual is a failure. Look at the power curve in the overview to see how long the normal breaks are and choose a clearly longer time for **Report after**. Leave **Detect standby** off, the breaks are normal.
 
-If the socket is switched off, the device does not run either. The warning is then "Socket is switched off" instead of "Possible failure". This needs a data point for the switch. Leave **Detect failure** off for devices that you switch off on purpose.
+If the socket is switched off, the device does not run either. The warning is then "Socket is switched off" instead of "Possible failure". This needs a data point for the switch. If you switch off such a device on purpose, use fixed limits without **Detect failure**.
 
 #### Example: coffee machine
 This coffee machine draws 2.4 W in standby and should be reported after 30 minutes instead of 2 hours. The switch belongs to another device in ioBroker and is therefore selected by hand.
@@ -113,6 +120,7 @@ This coffee machine draws 2.4 W in standby and should be reported after 30 minut
 The tab **Overview** shows voltage, current, power, consumption, active warnings and the power curve of the last 1, 6 or 24 hours of each monitored device. Devices with a switch can be switched on and off there.
 
 * The adapter records the curve itself. It starts when a device is added.
+* Below the consumption you see the progress of the learning, later the highest normal power and consumption per day.
 * Only existing values are shown. Devices without any power value are only listed by name below the others.
 * If voltage, current or switch are missing, the adapter could not assign them clearly, e.g. for a plug with several sockets. Select them in the individual settings.
 * Devices without a switch only show whether they are on or off, based on their power and the limit **Off below**.
@@ -137,7 +145,7 @@ The adapter adds up the power of each device to the real consumption in kWh and 
 * The values start at 0 when you install this version or add a device. Nothing is calculated for the time before.
 * The costs use the price at the time of the consumption. A new price does not change the past.
 * The time while the adapter is stopped and the time without new values are not counted.
-* Standby is counted from the first minute, but only for devices with **Detect standby**.
+* Standby is counted from the first minute, but not for devices without standby and not with fixed limits without **Detect standby**.
 * The accuracy depends on how often the meter sends its power. The values can differ slightly from the counter of the meter.
 
 ### Notifications
@@ -163,6 +171,11 @@ on({ id: 'energy-watchdog.0.info.messages', change: 'ne' }, obj => {
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+* (stmiko) The adapter learns the normal use of each device and reports deviations, no limits have to be set
+* (stmiko) Failures of devices that run around the clock are detected automatically
+* (stmiko) Individual devices without an activated rule are monitored with learned limits
+
 ### 0.1.3 (2026-12-27)
 * (stmiko) The warning says that the socket is switched off instead of reporting a possible failure
 * (stmiko) Objects of removed devices are kept if they have custom settings, e.g. history

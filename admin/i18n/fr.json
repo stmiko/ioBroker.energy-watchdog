@@ -2,9 +2,9 @@
 	"Detect unusually high consumption": "Détecter une consommation anormalement élevée",
 	"Unusual above": "Anormal au-dessus de",
 	"Devices to monitor": "Appareils à surveiller",
-	"Select the devices and save, that is all. Long standby and unusually high consumption are reported.": "Sélectionnez les appareils et enregistrez, c'est tout. Les veilles prolongées et les consommations anormalement élevées sont signalées.",
+	"Select the devices and save, that is all. The adapter learns the normal use of each device within a week and reports deviations.": "Sélectionnez les appareils et enregistrez, c'est tout. L'adaptateur apprend en une semaine l'utilisation normale de chaque appareil et signale les écarts.",
 	"Individual settings (optional)": "Paramètres individuels (facultatif)",
-	"Only needed for other limits or to detect failures. These settings replace the selection above for the same data point.": "Nécessaire uniquement pour d'autres limites ou pour détecter les pannes. Ces paramètres remplacent la sélection ci-dessus pour le même point de données.",
+	"Only needed to select other data points or to use fixed limits. The normal use is learned as long as no rule is activated. These settings replace the selection above for the same data point.": "Nécessaire uniquement pour choisir d'autres points de données ou utiliser des limites fixes. L'utilisation normale est apprise tant qu'aucune règle n'est activée. Ces paramètres remplacent la sélection ci-dessus pour le même point de données.",
 	"Settings": "Paramètres",
 	"Overview": "Aperçu",
 	"Start the instance to see the devices.": "Démarrez l'instance pour voir les appareils.",
@@ -66,5 +66,11 @@
 	"Standby costs per year": "Coûts de veille par an",
 	"Standby consumption": "Consommation en veille",
 	"Standby costs": "Coûts de veille",
-	"Socket is switched off": "La prise est éteinte"
+	"Socket is switched off": "La prise est éteinte",
+	"%s W, usually up to %s W": "%s W, d'habitude jusqu'à %s W",
+	"running for more than %s h, usually up to %s h": "en marche depuis plus de %s h, d'habitude jusqu'à %s h",
+	"%s kWh today, usually up to %s kWh": "%s kWh aujourd'hui, d'habitude jusqu'à %s kWh",
+	"Usually up to %s": "D'habitude jusqu'à %s",
+	"Learning the normal use: %s days": "Apprentissage de l'utilisation normale : %s jours",
+	"Not used often enough to learn the normal use": "Trop rarement utilisé pour apprendre l'utilisation normale"
 }

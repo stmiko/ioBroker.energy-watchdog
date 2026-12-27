@@ -2,9 +2,9 @@
 	"Detect unusually high consumption": "检测异常高的用电量",
 	"Unusual above": "异常阈值（高于）",
 	"Devices to monitor": "要监控的设备",
-	"Select the devices and save, that is all. Long standby and unusually high consumption are reported.": "选择设备并保存即可。长时间待机和异常高的功耗会被报告。",
+	"Select the devices and save, that is all. The adapter learns the normal use of each device within a week and reports deviations.": "选择设备并保存即可。适配器会在一周内学习每台设备的正常使用情况，并报告异常。",
 	"Individual settings (optional)": "单独设置(可选)",
-	"Only needed for other limits or to detect failures. These settings replace the selection above for the same data point.": "仅在需要其他限值或检测故障时使用。对于同一数据点,这些设置会替代上面的选择。",
+	"Only needed to select other data points or to use fixed limits. The normal use is learned as long as no rule is activated. These settings replace the selection above for the same data point.": "仅在需要选择其他数据点或使用固定限值时才需要。只要未启用任何规则，就会学习正常使用情况。对于同一数据点，这些设置会替代上面的选择。",
 	"Settings": "设置",
 	"Overview": "概览",
 	"Start the instance to see the devices.": "启动实例以查看设备。",
@@ -66,5 +66,11 @@
 	"Standby costs per year": "每年待机费用",
 	"Standby consumption": "待机用电量",
 	"Standby costs": "待机费用",
-	"Socket is switched off": "插座已关闭"
+	"Socket is switched off": "插座已关闭",
+	"%s W, usually up to %s W": "%s W，通常不超过 %s W",
+	"running for more than %s h, usually up to %s h": "已运行超过 %s 小时，通常不超过 %s 小时",
+	"%s kWh today, usually up to %s kWh": "今天 %s kWh，通常不超过 %s kWh",
+	"Usually up to %s": "通常不超过 %s",
+	"Learning the normal use: %s days": "正在学习正常使用情况：%s 天",
+	"Not used often enough to learn the normal use": "使用次数太少，无法学习正常使用情况"
 }

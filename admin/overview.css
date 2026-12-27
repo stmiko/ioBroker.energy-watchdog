@@ -29,7 +29,11 @@ body {
 	padding: 12px;
 	background: var(--page);
 	color: var(--text);
-	font: 14px/1.4 Roboto, 'Segoe UI', Arial, sans-serif;
+	font:
+		14px/1.4 Roboto,
+		'Segoe UI',
+		Arial,
+		sans-serif;
 }
 button {
 	font: inherit;
@@ -155,6 +159,10 @@ dd {
 	margin: 0 0 8px;
 	color: var(--warning);
 }
+.learning {
+	margin: 0 0 8px;
+	font-size: 12px;
+}
 .chart {
 	position: relative;
 	height: 150px;
@@ -196,6 +204,7 @@ dd {
 	white-space: nowrap;
 	pointer-events: none;
 }
+.learning,
 #skipped {
 	color: var(--text-secondary);
 }

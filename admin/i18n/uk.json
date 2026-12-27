@@ -2,9 +2,9 @@
 	"Detect unusually high consumption": "Виявляти незвично високе споживання",
 	"Unusual above": "Незвично вище",
 	"Devices to monitor": "Пристрої для контролю",
-	"Select the devices and save, that is all. Long standby and unusually high consumption are reported.": "Виберіть пристрої та збережіть, це все. Повідомляється про тривалий режим очікування та незвично високе споживання.",
+	"Select the devices and save, that is all. The adapter learns the normal use of each device within a week and reports deviations.": "Виберіть пристрої та збережіть, це все. Адаптер за тиждень вивчає звичайне використання кожного пристрою та повідомляє про відхилення.",
 	"Individual settings (optional)": "Індивідуальні налаштування (необов'язково)",
-	"Only needed for other limits or to detect failures. These settings replace the selection above for the same data point.": "Потрібні лише для інших меж або виявлення збоїв. Ці налаштування замінюють вибір вище для тієї самої точки даних.",
+	"Only needed to select other data points or to use fixed limits. The normal use is learned as long as no rule is activated. These settings replace the selection above for the same data point.": "Потрібно лише для вибору інших точок даних або фіксованих меж. Поки жодне правило не ввімкнено, адаптер вивчає звичайне використання. Ці налаштування замінюють вибір вище для тієї самої точки даних.",
 	"Settings": "Налаштування",
 	"Overview": "Огляд",
 	"Start the instance to see the devices.": "Запустіть екземпляр, щоб побачити пристрої.",
@@ -66,5 +66,11 @@
 	"Standby costs per year": "Витрати на очікування за рік",
 	"Standby consumption": "Споживання в режимі очікування",
 	"Standby costs": "Витрати на очікування",
-	"Socket is switched off": "Розетка вимкнена"
+	"Socket is switched off": "Розетка вимкнена",
+	"%s W, usually up to %s W": "%s Вт, зазвичай до %s Вт",
+	"running for more than %s h, usually up to %s h": "працює понад %s год, зазвичай до %s год",
+	"%s kWh today, usually up to %s kWh": "сьогодні %s кВт·год, зазвичай до %s кВт·год",
+	"Usually up to %s": "Зазвичай до %s",
+	"Learning the normal use: %s days": "Вивчення звичайного використання: %s днів",
+	"Not used often enough to learn the normal use": "Використовується надто рідко, щоб вивчити звичайне використання"
 }

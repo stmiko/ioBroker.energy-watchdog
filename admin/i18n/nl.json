@@ -2,9 +2,9 @@
 	"Detect unusually high consumption": "Ongewoon hoog verbruik detecteren",
 	"Unusual above": "Ongewoon boven",
 	"Devices to monitor": "Te bewaken apparaten",
-	"Select the devices and save, that is all. Long standby and unusually high consumption are reported.": "Selecteer de apparaten en sla op, dat is alles. Lange stand-by en ongewoon hoog verbruik worden gemeld.",
+	"Select the devices and save, that is all. The adapter learns the normal use of each device within a week and reports deviations.": "Selecteer de apparaten en sla op, dat is alles. De adapter leert binnen een week het normale gebruik van elk apparaat en meldt afwijkingen.",
 	"Individual settings (optional)": "Individuele instellingen (optioneel)",
-	"Only needed for other limits or to detect failures. These settings replace the selection above for the same data point.": "Alleen nodig voor andere grenswaarden of om storingen te detecteren. Deze instellingen vervangen de selectie hierboven voor hetzelfde datapunt.",
+	"Only needed to select other data points or to use fixed limits. The normal use is learned as long as no rule is activated. These settings replace the selection above for the same data point.": "Alleen nodig om andere datapunten te kiezen of vaste grenzen te gebruiken. Het normale gebruik wordt geleerd zolang er geen regel is geactiveerd. Deze instellingen vervangen de bovenstaande selectie voor hetzelfde datapunt.",
 	"Settings": "Instellingen",
 	"Overview": "Overzicht",
 	"Start the instance to see the devices.": "Start de instantie om de apparaten te zien.",
@@ -66,5 +66,11 @@
 	"Standby costs per year": "Stand-bykosten per jaar",
 	"Standby consumption": "Stand-byverbruik",
 	"Standby costs": "Stand-bykosten",
-	"Socket is switched off": "Stopcontact is uitgeschakeld"
+	"Socket is switched off": "Stopcontact is uitgeschakeld",
+	"%s W, usually up to %s W": "%s W, normaal tot %s W",
+	"running for more than %s h, usually up to %s h": "draait al meer dan %s uur, normaal tot %s uur",
+	"%s kWh today, usually up to %s kWh": "vandaag %s kWh, normaal tot %s kWh",
+	"Usually up to %s": "Normaal tot %s",
+	"Learning the normal use: %s days": "Normaal gebruik wordt geleerd: %s dagen",
+	"Not used often enough to learn the normal use": "Te weinig gebruikt om het normale gebruik te leren"
 }
