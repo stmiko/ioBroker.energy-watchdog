@@ -4,9 +4,25 @@
 # Checks the adapter, commits the changes and pushes them to GitHub.
 # Creates a release on request: GitHub then publishes it to npm.
 #
-# Usage without the menu: ./git_deploy.sh release [patch|minor|major]
+# Usage without the menu: ./git_deploy.sh release [patch|minor|major], short: 1|2|3 or p|mm|ma
+#
+# Version of this script, independent of the version of the adapter.
+# Increase VERSION and add an entry with every change:
+#   patch = fixes, minor = new functions, major = changed usage
+#
+# Changelog:
+# 1.2.1 (2026-12-27)
+#   - Stalled SSH connections to GitHub are closed after about 30 seconds instead of waiting forever
+#   - The tag of a release is checked via HTTPS, an unreachable GitHub is no longer mistaken for a missing tag
+#   - Added this changelog
+# 1.2.0 (2026-12-27)
+#   - Short input for the type of the release: 1/p = patch, 2/mm = minor, 3/ma = major
+#   - Unknown input is asked again instead of aborting the release
+#   - The selected type and the new version are shown
+# 1.1.0 (2026-12-26)
+#   - First version in the repository: checks, commit, push, comparison with GitHub, hard reset and release
 
-VERSION="1.1.0"
+VERSION="1.2.1"
 
 PROJECT_DIR="${PROJECT_DIR:-$(dirname "$(readlink -f "$0")")}"
 BRANCH="main"
@@ -14,6 +30,9 @@ SSH_KEY="$HOME/.ssh/id_ed25519"
 PACKAGE="iobroker.energy-watchdog"
 GITHUB_REPO="stmiko/ioBroker.energy-watchdog"
 WIP_HEADING="### **WORK IN PROGRESS**"
+
+# Gives up after about 30 seconds if the connection to GitHub stalls instead of waiting forever
+export GIT_SSH_COMMAND="${GIT_SSH_COMMAND:-ssh -o ConnectTimeout=15 -o ServerAliveInterval=10 -o ServerAliveCountMax=3}"
 
 GREEN='\033[0;32m'
 CYAN='\033[0;36m'
@@ -56,6 +75,14 @@ load_ssh_key() {
 
 remote_branch_exists() {
     git rev-parse --verify -q "origin/$BRANCH" > /dev/null
+}
+
+# Checks via HTTPS whether a tag exists on GitHub: 0 = yes, 1 = no, 2 = GitHub cannot be reached
+remote_tag_exists() {
+    local tags
+    tags=$(GIT_TERMINAL_PROMPT=0 timeout 30 git ls-remote --tags "https://github.com/$GITHUB_REPO.git" "refs/tags/$1") ||
+        return 2
+    [ -n "$tags" ]
 }
 
 # Runs "npm <arguments>" and shows the output only if it fails
@@ -187,6 +214,16 @@ next_version() {
     '
 }
 
+# Translates the short input for the type of the release, fails if it is unknown
+parse_bump() {
+    case "${1,,}" in
+        1|p|patch) echo patch ;;
+        2|mm|minor) echo minor ;;
+        3|ma|major) echo major ;;
+        *) return 1 ;;
+    esac
+}
+
 # Result of the release run on GitHub, empty while it is running or cannot be queried
 ci_result() {
     curl -sf -m 15 "https://api.github.com/repos/$GITHUB_REPO/actions/runs?branch=v$1&per_page=1" |
@@ -228,15 +265,24 @@ release() {
 
     if [ -z "$bump" ]; then
         echo -e "\nAktuelle Version: $(package_version)"
-        echo "  patch = $(next_version patch) (Fehlerbehebungen, Kleinigkeiten)"
-        echo "  minor = $(next_version minor) (neue Funktionen)"
-        echo "  major = $(next_version major) (Änderungen, die Anpassungen beim Benutzer erfordern)"
-        read -r -p "Art des Releases (Standard: patch): " bump
-        bump="${bump:-patch}"
+        echo "  1) patch = $(next_version patch)  Fehlerbehebungen, Kleinigkeiten       (1, p oder Enter)"
+        echo "  2) minor = $(next_version minor)  neue Funktionen                       (2 oder mm)"
+        echo "  3) major = $(next_version major)  Benutzer muss etwas anpassen          (3 oder ma)"
+        while true; do
+            read -r -p "Art des Releases (1-3, Standard: 1): " answer || fail "Abbruch durch Benutzer."
+            bump=$(parse_bump "${answer:-1}") && break
+            echo -e "${RED}Unbekannte Eingabe: $answer${NC}"
+        done
+    else
+        bump=$(parse_bump "$1") || fail "Unbekannte Art des Releases: $1"
     fi
-    [[ "$bump" =~ ^(patch|minor|major)$ ]] || fail "Unbekannte Art des Releases: $bump"
+    echo -e "${GREEN}Gewählt: $bump, neue Version $(next_version "$bump")${NC}"
     version=$(next_version "$bump")
-    [ -z "$(git ls-remote --tags origin "refs/tags/v$version")" ] || fail "Das Tag v$version gibt es auf GitHub schon."
+    remote_tag_exists "v$version"
+    case $? in
+        0) fail "Das Tag v$version gibt es auf GitHub schon." ;;
+        2) fail "GitHub ist nicht erreichbar, das Tag v$version konnte nicht geprüft werden." ;;
+    esac
 
     entries=$(wip_entries)
     if [ -z "$entries" ]; then
@@ -282,8 +328,11 @@ release() {
     npm run release -- "$bump" --yes --config "$LOG_DIR/release.json" ||
         fail "Das Release ist fehlgeschlagen. Vor einem neuen Versuch 'git status' und 'git log' prüfen."
     # The release is only triggered once the tag is on GitHub
-    [ -n "$(git ls-remote --tags origin "refs/tags/v$version")" ] ||
-        fail "Das Tag v$version fehlt auf GitHub. Bitte 'git status' und 'git log' prüfen."
+    remote_tag_exists "v$version"
+    case $? in
+        1) fail "Das Tag v$version fehlt auf GitHub. Bitte 'git status' und 'git log' prüfen." ;;
+        2) echo -e "${YELLOW}Das Tag v$version konnte nicht geprüft werden, GitHub antwortet gerade nicht.${NC}" ;;
+    esac
 
     wait_for_npm "$version"
     exit 0
@@ -338,7 +387,7 @@ cd "$PROJECT_DIR" || fail "Projektordner nicht gefunden: $PROJECT_DIR"
 case "$1" in
     "") ;;
     release) release "$2" ;;
-    *) fail "Unbekannter Aufruf. Möglich ist: $0 release [patch|minor|major]" ;;
+    *) fail "Unbekannter Aufruf. Möglich ist: $0 release [patch|minor|major] (kurz: 1|2|3 oder p|mm|ma)" ;;
 esac
 
 while true; do
