@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "energy-watchdog",
-    "version": "0.2.0",
+    "version": "0.2.1",
     "news": {
+      "0.2.1": {
+        "en": "No failure is reported right after switching on a socket, the time starts again",
+        "de": "Nach dem Einschalten der Steckdose wird kein Fehler gemeldet, die Zeit läuft neu",
+        "ru": "Сразу после включения розетки о сбоях не сообщается, время начинается снова",
+        "pt": "Nenhuma falha é relatada logo após ligar um soquete, o tempo recomeça",
+        "nl": "Er wordt geen storing gemeld direct na het inschakelen van een stopcontact; de tijd begint opnieuw",
+        "fr": "Aucune panne n'est signalée juste après avoir allumé une prise, le temps recommence",
+        "it": "Non si segnala alcun guasto subito dopo aver acceso una presa, l'ora ricomincia",
+        "es": "No se informa de ningún fallo justo después de conectar una toma, el tiempo vuelve a empezar",
+        "pl": "Brak awarii nie jest zgłaszany zaraz po włączeniu gniazda, czas zaczyna się od nowa",
+        "uk": "Відразу після включення розетки не повідомляється про збій, час починається знову",
+        "zh-cn": "开启插槽后没有立即报告故障，时间又开始了"
+      },
       "0.2.0": {
         "en": "The adapter learns the normal use of each device and reports deviations, no limits have to be set\nFailures of devices that run around the clock are detected automatically\nIndividual devices without an activated rule are monitored with learned limits",
         "de": "Der Adapter lernt, wie jedes Gerät benutzt wird und meldet Abweichungen.\nAusfälle von Geräten, die rund um die Uhr laufen, werden automatisch erkannt\nEinzelne Geräte ohne aktivierte Regel werden anhand gelernter Grenzen überwacht",
@@ -80,19 +93,6 @@
         "pl": "Zakończono tłumaczenia strony ustawień\nDodano przegląd z napięciem, prądem, krzywą zasilania i przełącznikiem włączania/wyłączania każdego urządzenia (wymaga administratora 7.7.28)\nDodano listę wszystkich znalezionych mierników mocy: wybierz urządzenia, zapisz, gotowe\nDodano wykrywanie niezwykle wysokiego zużycia: ostrzega, gdy moc pozostaje powyżej limitu zbyt długo\nwstępne wydanie",
         "uk": "Завершено переклади сторінки налаштувань\nДодано огляд з напругою, струмом, кривою потужності та перемикачем включення/вимкнення кожного пристрою (потрібен admin 7.7.28)\nДодано список всіх знайдених лічильників потужності: виберіть пристрої, збережіть, готово\nДодано виявлення незвично високого споживання: попереджає, коли потужність занадто довго залишається вище межі\nпервинний випуск",
         "zh-cn": "已完成设置页面的翻译\n添加了每台设备的电压、电流、功率曲线和开/关开关的概述（需要管理员 7.7.28）\n添加了找到的所有功率计的列表：选择设备，保存，完成\n增加了对异常高能耗的检测：当功率超过极限的时间过长时发出警告\n初始版本"
-      },
-      "0.0.1": {
-        "en": "initial release",
-        "de": "Erstveröffentlichung",
-        "ru": "Начальная версия",
-        "pt": "lançamento inicial",
-        "nl": "Eerste uitgave",
-        "fr": "Première version",
-        "it": "Versione iniziale",
-        "es": "Versión inicial",
-        "pl": "Pierwsze wydanie",
-        "uk": "Початкова версія",
-        "zh-cn": "首次出版"
       }
     },
     "titleLang": {

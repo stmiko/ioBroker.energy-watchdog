@@ -171,7 +171,7 @@ on({ id: 'energy-watchdog.0.info.messages', change: 'ne' }, obj => {
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.2.1 (2026-12-27)
 * (stmiko) No failure is reported right after switching on a socket, the time starts again
 
 ### 0.2.0 (2026-12-27)
