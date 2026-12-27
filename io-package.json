@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "energy-watchdog",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "news": {
+      "0.1.1": {
+        "en": "Fixed a test on Windows that prevented the publication of version 0.1.0",
+        "de": "Ein Windows-Test verhinderte die Veröffentlichung von Version 0.1.0",
+        "ru": "Исправлен тест в Windows, препятствовавший публикации версии 0.1.0",
+        "pt": "Corrigido um teste no Windows que impediu a publicação da versão 0.1.0",
+        "nl": "Een test op Windows opgelost die de publicatie van versie 0.1.0 verhinderde",
+        "fr": "Correction d'un test sur Windows qui empêchait la sortie de la version 0.1.0",
+        "it": "Risolto un test su Windows che impediva la pubblicazione 0.1.0",
+        "es": "Se corrigió una prueba en Windows que impedía publicar la versión 0.1.0",
+        "pl": "Naprawiono test w systemie Windows, który uniemożliwiał publikację wersji 0.1.0",
+        "uk": "Виправлено тест на Windows, який перешкоджав публікації версії 0.1.0",
+        "zh-cn": "修复了在 Windows 上阻止发布 0.1.0 版的测试"
+      },
       "0.1.0": {
         "en": "Added the consumption and costs of each device for today, this month and this year, with the part used in standby\nAdded notifications: new warnings are sent with Telegram, Pushover, email, Signal or WhatsApp\nExtended the documentation: purpose, all settings and individual settings",
         "de": "Verbrauch und Kosten für jedes Gerät für heute, diesen Monat und dieses Jahr hinzugefügt,\nNeue Warnungen per Telegram, Pushover, E-Mail, Signal oder WhatsApp hinzugefügt\nDokumentation erweitert: Zweck, alle und einzelne Einstellungen",
