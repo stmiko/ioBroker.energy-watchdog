@@ -2,7 +2,7 @@
 	"Detect unusually high consumption": "Ongewoon hoog verbruik detecteren",
 	"Unusual above": "Ongewoon boven",
 	"Devices to monitor": "Te bewaken apparaten",
-	"Select the devices and save, that is all. The adapter learns the normal use of each device within a week and reports deviations.": "Selecteer de apparaten en sla op, dat is alles. De adapter leert binnen een week het normale gebruik van elk apparaat en meldt afwijkingen.",
+	"Select the devices and save, that is all. The adapter learns the normal use of each device within a week and reports deviations. To close the list, click next to it or press Esc.": "Selecteer de apparaten en sla op, dat is alles. De adapter leert binnen een week het normale gebruik van elk apparaat en meldt afwijkingen. Klik naast de lijst of druk op Esc om deze te sluiten.",
 	"Individual settings (optional)": "Individuele instellingen (optioneel)",
 	"Only needed to select other data points or to use fixed limits. The normal use is learned as long as no rule is activated. These settings replace the selection above for the same data point.": "Alleen nodig om andere datapunten te kiezen of vaste grenzen te gebruiken. Het normale gebruik wordt geleerd zolang er geen regel is geactiveerd. Deze instellingen vervangen de bovenstaande selectie voor hetzelfde datapunt.",
 	"Settings": "Instellingen",
@@ -72,5 +72,10 @@
 	"%s kWh today, usually up to %s kWh": "vandaag %s kWh, normaal tot %s kWh",
 	"Usually up to %s": "Normaal tot %s",
 	"Learning the normal use: %s days": "Normaal gebruik wordt geleerd: %s dagen",
-	"Not used often enough to learn the normal use": "Te weinig gebruikt om het normale gebruik te leren"
+	"Not used often enough to learn the normal use": "Te weinig gebruikt om het normale gebruik te leren",
+	"Suggested devices": "Voorgestelde apparaten",
+	"Add all suggestions": "Alle suggesties toevoegen",
+	"Adds them to the selection above. Remove what you do not need and save.": "Voegt ze toe aan de selectie hierboven. Verwijder wat je niet nodig hebt en sla op.",
+	"No other suitable devices found": "Geen andere geschikte apparaten gevonden",
+	"Switch": "Schakelaar"
 }

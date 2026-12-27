@@ -2,7 +2,7 @@
 	"Detect unusually high consumption": "Wykrywaj nietypowo wysokie zużycie",
 	"Unusual above": "Nietypowe powyżej",
 	"Devices to monitor": "Monitorowane urządzenia",
-	"Select the devices and save, that is all. The adapter learns the normal use of each device within a week and reports deviations.": "Wybierz urządzenia i zapisz, to wszystko. Adapter w ciągu tygodnia uczy się normalnego użycia każdego urządzenia i zgłasza odchylenia.",
+	"Select the devices and save, that is all. The adapter learns the normal use of each device within a week and reports deviations. To close the list, click next to it or press Esc.": "Wybierz urządzenia i zapisz, to wszystko. Adapter w ciągu tygodnia uczy się normalnego użycia każdego urządzenia i zgłasza odchylenia. Aby zamknąć listę, kliknij obok niej lub naciśnij Esc.",
 	"Individual settings (optional)": "Ustawienia indywidualne (opcjonalne)",
 	"Only needed to select other data points or to use fixed limits. The normal use is learned as long as no rule is activated. These settings replace the selection above for the same data point.": "Potrzebne tylko do wyboru innych punktów danych lub stałych limitów. Dopóki żadna reguła nie jest aktywna, adapter uczy się normalnego użycia. Te ustawienia zastępują powyższy wybór dla tego samego punktu danych.",
 	"Settings": "Ustawienia",
@@ -72,5 +72,10 @@
 	"%s kWh today, usually up to %s kWh": "dzisiaj %s kWh, zwykle do %s kWh",
 	"Usually up to %s": "Zwykle do %s",
 	"Learning the normal use: %s days": "Nauka normalnego użycia: %s dni",
-	"Not used often enough to learn the normal use": "Używane zbyt rzadko, aby nauczyć się normalnego użycia"
+	"Not used often enough to learn the normal use": "Używane zbyt rzadko, aby nauczyć się normalnego użycia",
+	"Suggested devices": "Sugerowane urządzenia",
+	"Add all suggestions": "Dodaj wszystkie sugestie",
+	"Adds them to the selection above. Remove what you do not need and save.": "Dodaje je do wyboru powyżej. Usuń to, czego nie potrzebujesz, i zapisz.",
+	"No other suitable devices found": "Nie znaleziono innych odpowiednich urządzeń",
+	"Switch": "Przełącznik"
 }

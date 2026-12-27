@@ -2,7 +2,7 @@
 	"Detect unusually high consumption": "Détecter une consommation anormalement élevée",
 	"Unusual above": "Anormal au-dessus de",
 	"Devices to monitor": "Appareils à surveiller",
-	"Select the devices and save, that is all. The adapter learns the normal use of each device within a week and reports deviations.": "Sélectionnez les appareils et enregistrez, c'est tout. L'adaptateur apprend en une semaine l'utilisation normale de chaque appareil et signale les écarts.",
+	"Select the devices and save, that is all. The adapter learns the normal use of each device within a week and reports deviations. To close the list, click next to it or press Esc.": "Sélectionnez les appareils et enregistrez, c'est tout. L'adaptateur apprend en une semaine l'utilisation normale de chaque appareil et signale les écarts. Pour fermer la liste, cliquez à côté ou appuyez sur Échap.",
 	"Individual settings (optional)": "Paramètres individuels (facultatif)",
 	"Only needed to select other data points or to use fixed limits. The normal use is learned as long as no rule is activated. These settings replace the selection above for the same data point.": "Nécessaire uniquement pour choisir d'autres points de données ou utiliser des limites fixes. L'utilisation normale est apprise tant qu'aucune règle n'est activée. Ces paramètres remplacent la sélection ci-dessus pour le même point de données.",
 	"Settings": "Paramètres",
@@ -72,5 +72,10 @@
 	"%s kWh today, usually up to %s kWh": "%s kWh aujourd'hui, d'habitude jusqu'à %s kWh",
 	"Usually up to %s": "D'habitude jusqu'à %s",
 	"Learning the normal use: %s days": "Apprentissage de l'utilisation normale : %s jours",
-	"Not used often enough to learn the normal use": "Trop rarement utilisé pour apprendre l'utilisation normale"
+	"Not used often enough to learn the normal use": "Trop rarement utilisé pour apprendre l'utilisation normale",
+	"Suggested devices": "Appareils suggérés",
+	"Add all suggestions": "Ajouter toutes les suggestions",
+	"Adds them to the selection above. Remove what you do not need and save.": "Les ajoute à la sélection ci-dessus. Supprimez ce dont vous n'avez pas besoin et enregistrez.",
+	"No other suitable devices found": "Aucun autre appareil approprié trouvé",
+	"Switch": "Interrupteur"
 }

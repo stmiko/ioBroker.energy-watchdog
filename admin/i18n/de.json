@@ -17,7 +17,7 @@
 	"Detect unusually high consumption": "Ungewöhnlich hohen Verbrauch erkennen",
 	"Unusual above": "Ungewöhnlich über",
 	"Devices to monitor": "Zu überwachende Geräte",
-	"Select the devices and save, that is all. The adapter learns the normal use of each device within a week and reports deviations.": "Geräte auswählen und speichern, das ist alles. Der Adapter lernt innerhalb einer Woche die normale Nutzung jedes Geräts und meldet Abweichungen.",
+	"Select the devices and save, that is all. The adapter learns the normal use of each device within a week and reports deviations. To close the list, click next to it or press Esc.": "Geräte auswählen und speichern, das ist alles. Der Adapter lernt innerhalb einer Woche die normale Nutzung jedes Geräts und meldet Abweichungen. Zum Schließen der Liste daneben klicken oder Esc drücken.",
 	"Individual settings (optional)": "Individuelle Einstellungen (optional)",
 	"Only needed to select other data points or to use fixed limits. The normal use is learned as long as no rule is activated. These settings replace the selection above for the same data point.": "Nur nötig, um andere Datenpunkte auszuwählen oder feste Grenzwerte zu verwenden. Solange keine Regel aktiviert ist, wird die normale Nutzung gelernt. Diese Einstellungen ersetzen die Auswahl oben für denselben Datenpunkt.",
 	"Settings": "Einstellungen",
@@ -72,5 +72,10 @@
 	"%s kWh today, usually up to %s kWh": "heute %s kWh, sonst bis %s kWh",
 	"Usually up to %s": "Normal bis %s",
 	"Learning the normal use: %s days": "Normale Nutzung wird gelernt: %s Tage",
-	"Not used often enough to learn the normal use": "Zu selten benutzt, um die normale Nutzung zu lernen"
+	"Not used often enough to learn the normal use": "Zu selten benutzt, um die normale Nutzung zu lernen",
+	"Suggested devices": "Vorgeschlagene Geräte",
+	"Add all suggestions": "Alle Vorschläge übernehmen",
+	"Adds them to the selection above. Remove what you do not need and save.": "Übernimmt sie in die Auswahl oben. Entferne, was du nicht brauchst, und speichere.",
+	"No other suitable devices found": "Keine weiteren geeigneten Geräte gefunden",
+	"Switch": "Schalter"
 }

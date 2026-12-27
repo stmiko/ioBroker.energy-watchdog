@@ -17,7 +17,7 @@
 	"Detect unusually high consumption": "Detect unusually high consumption",
 	"Unusual above": "Unusual above",
 	"Devices to monitor": "Devices to monitor",
-	"Select the devices and save, that is all. The adapter learns the normal use of each device within a week and reports deviations.": "Select the devices and save, that is all. The adapter learns the normal use of each device within a week and reports deviations.",
+	"Select the devices and save, that is all. The adapter learns the normal use of each device within a week and reports deviations. To close the list, click next to it or press Esc.": "Select the devices and save, that is all. The adapter learns the normal use of each device within a week and reports deviations. To close the list, click next to it or press Esc.",
 	"Individual settings (optional)": "Individual settings (optional)",
 	"Only needed to select other data points or to use fixed limits. The normal use is learned as long as no rule is activated. These settings replace the selection above for the same data point.": "Only needed to select other data points or to use fixed limits. The normal use is learned as long as no rule is activated. These settings replace the selection above for the same data point.",
 	"Settings": "Settings",
@@ -72,5 +72,10 @@
 	"%s kWh today, usually up to %s kWh": "%s kWh today, usually up to %s kWh",
 	"Usually up to %s": "Usually up to %s",
 	"Learning the normal use: %s days": "Learning the normal use: %s days",
-	"Not used often enough to learn the normal use": "Not used often enough to learn the normal use"
+	"Not used often enough to learn the normal use": "Not used often enough to learn the normal use",
+	"Suggested devices": "Suggested devices",
+	"Add all suggestions": "Add all suggestions",
+	"Adds them to the selection above. Remove what you do not need and save.": "Adds them to the selection above. Remove what you do not need and save.",
+	"No other suitable devices found": "No other suitable devices found",
+	"Switch": "Switch"
 }

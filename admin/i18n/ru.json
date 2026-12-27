@@ -2,7 +2,7 @@
 	"Detect unusually high consumption": "Обнаруживать необычно высокое потребление",
 	"Unusual above": "Необычно выше",
 	"Devices to monitor": "Отслеживаемые устройства",
-	"Select the devices and save, that is all. The adapter learns the normal use of each device within a week and reports deviations.": "Выберите устройства и сохраните, это всё. Адаптер за неделю изучает обычное использование каждого устройства и сообщает об отклонениях.",
+	"Select the devices and save, that is all. The adapter learns the normal use of each device within a week and reports deviations. To close the list, click next to it or press Esc.": "Выберите устройства и сохраните, это всё. Адаптер за неделю изучает обычное использование каждого устройства и сообщает об отклонениях. Чтобы закрыть список, щёлкните рядом с ним или нажмите Esc.",
 	"Individual settings (optional)": "Индивидуальные настройки (необязательно)",
 	"Only needed to select other data points or to use fixed limits. The normal use is learned as long as no rule is activated. These settings replace the selection above for the same data point.": "Нужно только для выбора других точек данных или фиксированных пределов. Пока ни одно правило не включено, адаптер изучает обычное использование. Эти настройки заменяют выбор выше для той же точки данных.",
 	"Settings": "Настройки",
@@ -72,5 +72,10 @@
 	"%s kWh today, usually up to %s kWh": "сегодня %s кВт·ч, обычно до %s кВт·ч",
 	"Usually up to %s": "Обычно до %s",
 	"Learning the normal use: %s days": "Изучение обычного использования: %s дней",
-	"Not used often enough to learn the normal use": "Используется слишком редко, чтобы изучить обычное использование"
+	"Not used often enough to learn the normal use": "Используется слишком редко, чтобы изучить обычное использование",
+	"Suggested devices": "Предлагаемые устройства",
+	"Add all suggestions": "Добавить все предложения",
+	"Adds them to the selection above. Remove what you do not need and save.": "Добавляет их к выбору выше. Удалите ненужное и сохраните.",
+	"No other suitable devices found": "Других подходящих устройств не найдено",
+	"Switch": "Выключатель"
 }

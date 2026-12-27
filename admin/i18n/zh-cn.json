@@ -2,7 +2,7 @@
 	"Detect unusually high consumption": "检测异常高的用电量",
 	"Unusual above": "异常阈值（高于）",
 	"Devices to monitor": "要监控的设备",
-	"Select the devices and save, that is all. The adapter learns the normal use of each device within a week and reports deviations.": "选择设备并保存即可。适配器会在一周内学习每台设备的正常使用情况，并报告异常。",
+	"Select the devices and save, that is all. The adapter learns the normal use of each device within a week and reports deviations. To close the list, click next to it or press Esc.": "选择设备并保存即可。适配器会在一周内学习每台设备的正常使用情况，并报告异常。要关闭列表，请点击列表旁边或按 Esc 键。",
 	"Individual settings (optional)": "单独设置(可选)",
 	"Only needed to select other data points or to use fixed limits. The normal use is learned as long as no rule is activated. These settings replace the selection above for the same data point.": "仅在需要选择其他数据点或使用固定限值时才需要。只要未启用任何规则，就会学习正常使用情况。对于同一数据点，这些设置会替代上面的选择。",
 	"Settings": "设置",
@@ -72,5 +72,10 @@
 	"%s kWh today, usually up to %s kWh": "今天 %s kWh，通常不超过 %s kWh",
 	"Usually up to %s": "通常不超过 %s",
 	"Learning the normal use: %s days": "正在学习正常使用情况：%s 天",
-	"Not used often enough to learn the normal use": "使用次数太少，无法学习正常使用情况"
+	"Not used often enough to learn the normal use": "使用次数太少，无法学习正常使用情况",
+	"Suggested devices": "推荐设备",
+	"Add all suggestions": "添加所有推荐设备",
+	"Adds them to the selection above. Remove what you do not need and save.": "将它们添加到上面的选择中。删除不需要的设备并保存。",
+	"No other suitable devices found": "未找到其他合适的设备",
+	"Switch": "开关"
 }

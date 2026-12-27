@@ -2,7 +2,7 @@
 	"Detect unusually high consumption": "Rileva consumi insolitamente elevati",
 	"Unusual above": "Insolito oltre",
 	"Devices to monitor": "Dispositivi da monitorare",
-	"Select the devices and save, that is all. The adapter learns the normal use of each device within a week and reports deviations.": "Seleziona i dispositivi e salva, è tutto. L'adattatore impara in una settimana l'uso normale di ogni dispositivo e segnala le anomalie.",
+	"Select the devices and save, that is all. The adapter learns the normal use of each device within a week and reports deviations. To close the list, click next to it or press Esc.": "Seleziona i dispositivi e salva, è tutto. L'adattatore impara in una settimana l'uso normale di ogni dispositivo e segnala le anomalie. Per chiudere l'elenco, fai clic accanto ad esso o premi Esc.",
 	"Individual settings (optional)": "Impostazioni individuali (facoltative)",
 	"Only needed to select other data points or to use fixed limits. The normal use is learned as long as no rule is activated. These settings replace the selection above for the same data point.": "Necessario solo per selezionare altri punti dati o usare limiti fissi. L'uso normale viene appreso finché nessuna regola è attivata. Queste impostazioni sostituiscono la selezione precedente per lo stesso punto dati.",
 	"Settings": "Impostazioni",
@@ -72,5 +72,10 @@
 	"%s kWh today, usually up to %s kWh": "%s kWh oggi, di solito fino a %s kWh",
 	"Usually up to %s": "Di solito fino a %s",
 	"Learning the normal use: %s days": "Apprendimento dell'uso normale: %s giorni",
-	"Not used often enough to learn the normal use": "Usato troppo raramente per imparare l'uso normale"
+	"Not used often enough to learn the normal use": "Usato troppo raramente per imparare l'uso normale",
+	"Suggested devices": "Dispositivi suggeriti",
+	"Add all suggestions": "Aggiungi tutti i suggerimenti",
+	"Adds them to the selection above. Remove what you do not need and save.": "Li aggiunge alla selezione qui sopra. Rimuovi ciò che non ti serve e salva.",
+	"No other suitable devices found": "Nessun altro dispositivo adatto trovato",
+	"Switch": "Interruttore"
 }

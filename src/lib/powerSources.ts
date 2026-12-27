@@ -16,6 +16,7 @@ export interface SourceObject {
 		unit?: string;
 		read?: boolean;
 		write?: boolean;
+		alias?: { id?: string | { read?: string } };
 	};
 }
 

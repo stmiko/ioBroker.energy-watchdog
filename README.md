@@ -36,10 +36,21 @@ The adapter only reports. It never switches a device on its own.
 
 ### Quick start
 1. Open the settings of the instance. The instance has to be running, otherwise the list of devices stays empty.
-2. Open the list **Devices to monitor** and select the devices. A meter appears there as soon as it has sent its first value.
+2. Look at **Suggested devices**. Click on **Add all suggestions**, or select single devices in the list **Devices to monitor**. A meter appears there as soon as it has sent its first value.
 3. Enter your price per kWh and save.
 
 That is all. The adapter [learns](#learning) what is normal for each device and reports deviations.
+
+### Suggested devices
+The adapter searches all data points in ioBroker for meters that are not monitored yet. The settings show each device it found with its current power and the data points for power, voltage, current and switch. Nothing is monitored until you add the devices and save.
+
+These meters are not suggested, but can still be selected in **Devices to monitor**:
+
+* data points of scripts, in `0_userdata` and of adapters that process the values of other meters (SourceAnalytix, statistics, linkeddevices, energiefluss, virtualpowermeter), they are often sums or copies,
+* aliases of a meter that is already in the list, and
+* meters with a negative power, e.g. a solar system.
+
+A meter for the whole house cannot be recognized. Remove it from the selection if you only want to monitor single devices.
 
 ### Learning
 The adapter records the power of each device and learns from the last 28 normal days:
@@ -171,6 +182,10 @@ on({ id: 'energy-watchdog.0.info.messages', change: 'ne' }, obj => {
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+* (stmiko) The settings suggest suitable devices with their data points
+* (stmiko) The help for the device selection is shown in all languages
+
 ### 0.2.1 (2026-12-27)
 * (stmiko) No failure is reported right after switching on a socket, the time starts again
 

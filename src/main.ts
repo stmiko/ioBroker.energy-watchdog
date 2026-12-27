@@ -24,6 +24,7 @@ import {
 	isMeasured,
 	sourceToId,
 	UNIT_FACTORS,
+	type PowerSource,
 	type SourceObject,
 } from './lib/powerSources';
 import {
@@ -36,12 +37,14 @@ import {
 	type RelatedStates,
 } from './lib/relatedStates';
 import { getStateUsages } from './lib/stateUsages';
+import { findSuggestions, formatSuggestions, type Suggestion } from './lib/suggestions';
 import { UsageLearner } from './lib/usageLearner';
 import { DAYS_TO_LEARN, getLimits, SLOT, type UsageProfile } from './lib/usageProfile';
 
 const CHECK_INTERVAL = 30_000; // rules depend on time, so check them even without new values
 const SAVE_INTERVAL = 10 * 60_000;
 const SEND_TIMEOUT = 60_000;
+const SEARCH_CACHE = 10_000; // the settings page asks several times in a row
 
 const HISTORY_FILE = 'history.json';
 const CONSUMPTION_FILE = 'consumption.json';
@@ -100,6 +103,12 @@ interface MonitoredDevice {
 	status?: DeviceStatus; // undefined until the first evaluation
 }
 
+interface SearchResult {
+	objects: Record<string, SourceObject>;
+	sources: PowerSource[];
+	powers: Map<string, number>; // W, only meters that have sent a value
+}
+
 type Excess = [text: string, ...values: (string | number)[]];
 
 class EnergyWatchdog extends utils.Adapter {
@@ -108,6 +117,7 @@ class EnergyWatchdog extends utils.Adapter {
 	private stored?: Record<'history' | 'consumption' | 'usage', Record<string, unknown>>;
 	private usageSavedAt = Date.now();
 	private started = false;
+	private search?: { startedAt: number; result: Promise<SearchResult> };
 	private readonly notifications = new NotificationTracker();
 	private notifying = false;
 	private messengerMissing = false;
@@ -319,13 +329,43 @@ class EnergyWatchdog extends utils.Adapter {
 		};
 	}
 
-	// hide meters that never sent anything, but keep the ones already selected
-	private async isOffered(powerId: string): Promise<boolean> {
-		if (this.config.selectedPowerIds?.includes(powerId)) {
-			return true;
+	private searchSources(): Promise<SearchResult> {
+		const now = Date.now();
+		if (!this.search || now - this.search.startedAt > SEARCH_CACHE) {
+			this.search = { startedAt: now, result: this.readSources() };
 		}
-		const state = await this.getForeignStateAsync(powerId);
-		return !!state && isMeasured(powerId, state) && parsePower(state.val) !== undefined;
+		return this.search.result;
+	}
+
+	private async readSources(): Promise<SearchResult> {
+		const objects: Record<string, SourceObject> = {};
+		for (const type of ['folder', 'channel', 'device', 'state'] as const) {
+			Object.assign(objects, await this.getForeignObjectsAsync('*', type));
+		}
+		const sources = findPowerSources(objects, this.namespace, await this.getLanguage());
+		const powers = new Map<string, number>();
+		for (const { value: id } of sources) {
+			const state = await this.getForeignStateAsync(id);
+			const power = state && isMeasured(id, state) ? parsePower(state.val) : undefined;
+			if (power !== undefined) {
+				powers.set(id, power * (UNIT_FACTORS[objects[id].common?.unit ?? 'W'] ?? 1));
+			}
+		}
+		return { objects, sources, powers };
+	}
+
+	// known: comma separated IDs from the settings page, they may not be saved yet
+	private async getSuggestions(message: ioBroker.MessagePayload): Promise<Suggestion[]> {
+		const known = (message as { known?: unknown } | undefined)?.known;
+		const ids =
+			typeof known === 'string'
+				? known.split(',')
+				: [
+						...(this.config.selectedPowerIds ?? []),
+						...(this.config.devices ?? []).map(({ powerId }) => powerId),
+					];
+		const { objects, sources, powers } = await this.searchSources();
+		return findSuggestions(sources, objects, powers, ids);
 	}
 
 	private get currency(): string {
@@ -364,18 +404,37 @@ class EnergyWatchdog extends utils.Adapter {
 				break;
 			case 'getPowerSources':
 				try {
-					const objects: Record<string, SourceObject> = {};
-					for (const type of ['folder', 'channel', 'device', 'state'] as const) {
-						Object.assign(objects, await this.getForeignObjectsAsync('*', type));
-					}
-					const sources = findPowerSources(objects, this.namespace, await this.getLanguage());
-					const offered = await Promise.all(sources.map(source => this.isOffered(source.value)));
-					respond(sources.filter((_source, index) => offered[index]));
+					const { sources, powers } = await this.searchSources();
+					// hide meters that never sent anything, but keep the ones already selected
+					respond(
+						sources.filter(
+							({ value }) => powers.has(value) || this.config.selectedPowerIds?.includes(value),
+						),
+					);
 				} catch (error) {
 					this.log.error(`Cannot search for devices: ${getErrorMessage(error)}`);
 					respond([]);
 				}
 				break;
+			case 'getSuggestions': {
+				const suggestions = await this.getSuggestions(obj.message);
+				const text =
+					formatSuggestions(suggestions, key => this.translate(key)) ||
+					this.translate('No other suitable devices found');
+				respond({ text, suggestions, style: { whiteSpace: 'pre-line', overflowWrap: 'anywhere' } });
+				break;
+			}
+			case 'addSuggestions': {
+				const selected = (obj.message as { selected?: unknown } | undefined)?.selected;
+				const suggestions = await this.getSuggestions(obj.message);
+				const ids = typeof selected === 'string' ? selected.split(',').filter(Boolean) : [];
+				respond(
+					suggestions.length
+						? { native: { selectedPowerIds: [...ids, ...suggestions.map(({ powerId }) => powerId)] } }
+						: { result: this.translate('No other suitable devices found') },
+				);
+				break;
+			}
 			case 'getDevices':
 				respond({
 					language: await this.getLanguage(),

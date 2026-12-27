@@ -39,6 +39,18 @@ tests.integration(path.join(__dirname, '..'), {
 					native: {},
 				});
 				await harness.states.setStateAsync(switchId, { val: true, ack: true });
+				await harness.objects.setObjectAsync('test.0.lamp', {
+					type: 'device',
+					common: { name: 'Lamp' },
+					native: {},
+				});
+				for (const [source, target] of [
+					[powerId, 'test.0.lamp.power'],
+					[switchId, 'test.0.lamp.switch'],
+				]) {
+					await harness.objects.setObjectAsync(target, await harness.objects.getObjectAsync(source));
+				}
+				await harness.states.setStateAsync('test.0.lamp.power', { val: 7, ack: true });
 				const emptyId = '0_userdata.0.empty.power';
 				await harness.objects.setObjectAsync(emptyId, {
 					type: 'state',
@@ -97,6 +109,15 @@ tests.integration(path.join(__dirname, '..'), {
 					sources.some(entry => entry.value === emptyId),
 					false,
 				);
+
+				const { text, suggestions } = await ask(harness, 'getSuggestions');
+				assert.deepEqual(
+					suggestions.map(suggestion => [suggestion.powerId, suggestion.switchId]),
+					[['test.0.lamp.power', 'test.0.lamp.switch']],
+				);
+				assert.match(text, /^Lamp \(7 W\)\n/);
+				const added = await ask(harness, 'addSuggestions', { known: powerId, selected: powerId });
+				assert.deepEqual(added.native.selectedPowerIds, [powerId, 'test.0.lamp.power']);
 
 				const id = 'energy-watchdog.0.devices.0_userdata_0_plug_power.power';
 				// 0 until the adapter has read the source
