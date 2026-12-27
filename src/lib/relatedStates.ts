@@ -1,32 +1,16 @@
-/**
- * Search for the voltage, the current and the switch that belong to a data point with the power.
- * This file only works on the objects passed to it, so the search can be tested without a running system.
- */
-import { isPowerSource, type SourceObject } from './powerSources';
+import { isPowerSource, lastPart, type SourceObject } from './powerSources';
 
-/** Data points that belong to the same device as the power */
 export interface RelatedStates {
-	/** ID of the data point with the voltage */
 	voltageId?: string;
-	/** ID of the data point with the current */
 	currentId?: string;
-	/** ID of the data point that switches the device */
 	switchId?: string;
 }
 
-/** Factors to convert the unit of a data point to V */
 export const VOLTAGE_FACTORS: Record<string, number> = { mV: 0.001, V: 1, kV: 1000 };
-/** Factors to convert the unit of a data point to A */
 export const CURRENT_FACTORS: Record<string, number> = { mA: 0.001, A: 1 };
 
-/** Roles that do not say what a data point contains */
 const GENERIC_ROLES = ['', 'state', 'value'];
-/** Supply of the electronics, not the voltage at the socket */
-const INTERNAL_VOLTAGE = /batter|operating|supply/i;
-
-function lastPart(id: string): string {
-	return id.slice(id.lastIndexOf('.') + 1);
-}
+const INTERNAL_VOLTAGE = /batter|operating|supply/i; // supply of the electronics, not mains
 
 function isMeasurement(
 	id: string,
@@ -71,17 +55,11 @@ function isSwitch(id: string, obj: SourceObject): boolean {
 	);
 }
 
-/**
- * Returns the parts of the object tree that belong to the device, the closest one first.
- * Without a device object only the direct parent is used, because the next level can contain other devices.
- *
- * @param powerId - ID of the data point with the power
- * @param parents - Existing parent objects by ID
- */
+// Closest scope first. Without a device object only the direct parent, the next level may hold other devices.
 export function getScopes(powerId: string, parents: Record<string, SourceObject>): string[] {
 	const parts = powerId.split('.');
 	const scopes: string[] = [];
-	// The first two parts are the adapter instance
+	// 0 and 1 are the adapter instance
 	for (let length = parts.length - 1; length > 2; length--) {
 		const scope = parts.slice(0, length).join('.');
 		scopes.push(scope);
@@ -92,14 +70,7 @@ export function getScopes(powerId: string, parents: Record<string, SourceObject>
 	return scopes.slice(0, 1);
 }
 
-/**
- * Finds the data points that belong to the same device as the power.
- * If it is not clear which one belongs to the power, nothing is returned: switching the wrong device is dangerous.
- *
- * @param powerId - ID of the data point with the power
- * @param scopes - Result of getScopes()
- * @param objects - All states in these scopes by ID
- */
+// Returns nothing if it is ambiguous, switching the wrong device is dangerous.
 export function findRelatedStates(
 	powerId: string,
 	scopes: string[],
@@ -112,7 +83,7 @@ export function findRelatedStates(
 		const inScope = ids.filter(id => id.startsWith(`${scope}.`));
 		const isShared = inScope.some(id => id !== powerId && isPowerSource(id, objects[id]));
 		const voltages = inScope.filter(id => isVoltage(id, objects[id]));
-		// Several meters of a device can share one voltage
+		// one voltage for several sockets is fine
 		if (!isShared || voltages.length === 1) {
 			result.voltageId ??= voltages[0];
 		}
@@ -124,11 +95,6 @@ export function findRelatedStates(
 	return result;
 }
 
-/**
- * Converts the value of a switch to on or off.
- *
- * @param value - Value of the data point
- */
 export function isOn(value: unknown): boolean | null {
 	if (typeof value === 'boolean') {
 		return value;
@@ -148,13 +114,6 @@ export function isOn(value: unknown): boolean | null {
 	return null;
 }
 
-/**
- * Returns the value to write to a switch.
- *
- * @param on - Requested status
- * @param type - Type of the data point
- * @param max - Highest value of a numeric data point
- */
 export function getSwitchValue(on: boolean, type: string | undefined, max?: number): boolean | number | string {
 	if (type === 'number') {
 		return on ? (max ?? 1) : 0;

@@ -2,9 +2,9 @@
 	"Detect unusually high consumption": "Détecter une consommation anormalement élevée",
 	"Unusual above": "Anormal au-dessus de",
 	"Devices to monitor": "Appareils à surveiller",
-	"Select the devices and save, that is all. Long standby and unusually high consumption are reported.": "Sélectionnez les appareils et enregistrez, c’est tout. Les veilles prolongées et les consommations anormalement élevées sont signalées.",
+	"Select the devices and save, that is all. Long standby and unusually high consumption are reported.": "Sélectionnez les appareils et enregistrez, c'est tout. Les veilles prolongées et les consommations anormalement élevées sont signalées.",
 	"Individual settings (optional)": "Paramètres individuels (facultatif)",
-	"Only needed for other limits or to detect failures. These settings replace the selection above for the same data point.": "Nécessaire uniquement pour d’autres limites ou pour détecter les pannes. Ces paramètres remplacent la sélection ci-dessus pour le même point de données.",
+	"Only needed for other limits or to detect failures. These settings replace the selection above for the same data point.": "Nécessaire uniquement pour d'autres limites ou pour détecter les pannes. Ces paramètres remplacent la sélection ci-dessus pour le même point de données.",
 	"Settings": "Paramètres",
 	"Overview": "Aperçu",
 	"Start the instance to see the devices.": "Démarrez l'instance pour voir les appareils.",
@@ -59,5 +59,11 @@
 	"This year": "Cette année",
 	"Consumption": "Consommation",
 	"Costs": "Coûts",
-	"thereof standby": "dont veille"
+	"thereof standby": "dont veille",
+	"Not shown, because there are no power values: %s": "Non affichés, car aucune valeur de puissance n'est disponible : %s",
+	"Current power": "Puissance actuelle",
+	"Standby power": "Puissance en veille",
+	"Standby costs per year": "Coûts de veille par an",
+	"Standby consumption": "Consommation en veille",
+	"Standby costs": "Coûts de veille"
 }

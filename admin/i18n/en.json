@@ -59,5 +59,11 @@
 	"This year": "This year",
 	"Consumption": "Consumption",
 	"Costs": "Costs",
-	"thereof standby": "thereof standby"
+	"thereof standby": "thereof standby",
+	"Not shown, because there are no power values: %s": "Not shown, because there are no power values: %s",
+	"Current power": "Current power",
+	"Standby power": "Standby power",
+	"Standby costs per year": "Standby costs per year",
+	"Standby consumption": "Standby consumption",
+	"Standby costs": "Standby costs"
 }

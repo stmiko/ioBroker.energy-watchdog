@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { costPerYear, DeviceMonitor, nameToId, type DeviceConfig } from './deviceMonitor';
+import { costPerYear, DeviceMonitor, getDeviceId, nameToId, type DeviceConfig } from './deviceMonitor';
 
 const MIN = 60_000;
 const T0 = 1_800_000_000_000;
@@ -148,5 +148,17 @@ describe('helpers', () => {
 		assert.equal(nameToId(' Kühlschrank (Küche) '), 'kuehlschrank_kueche');
 		assert.equal(nameToId('TV.Wohnzimmer'), 'tv_wohnzimmer');
 		assert.equal(nameToId('???'), '');
+	});
+});
+
+describe('getDeviceId', () => {
+	it('uses the name if it is written in Latin letters', () => {
+		assert.equal(getDeviceId('Kühlschrank 1', 'a.0.x'), 'kuehlschrank_1');
+	});
+
+	it('uses the data point for all other names', () => {
+		for (const name of ['Холодильник', 'ТВ 1', '冰箱', '!?']) {
+			assert.equal(getDeviceId(name, 'a.0.plug.power'), 'a_0_plug_power');
+		}
 	});
 });

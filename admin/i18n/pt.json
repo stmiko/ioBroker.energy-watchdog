@@ -59,5 +59,11 @@
 	"This year": "Este ano",
 	"Consumption": "Consumo",
 	"Costs": "Custos",
-	"thereof standby": "em espera"
+	"thereof standby": "em espera",
+	"Not shown, because there are no power values: %s": "Não mostrados por falta de valores de potência: %s",
+	"Current power": "Potência atual",
+	"Standby power": "Potência em espera",
+	"Standby costs per year": "Custos de espera por ano",
+	"Standby consumption": "Consumo em espera",
+	"Standby costs": "Custos de espera"
 }

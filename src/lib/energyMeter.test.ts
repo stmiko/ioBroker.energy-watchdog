@@ -2,17 +2,9 @@ import assert from 'node:assert/strict';
 import { EnergyMeter, type EnergyMeterConfig } from './energyMeter';
 
 const MIN = 60_000;
-/** Noon in local time */
-const T0 = new Date(2026, 5, 15, 12).getTime();
+const T0 = new Date(2026, 5, 15, 12).getTime(); // noon, local time
 const CONFIG: EnergyMeterConfig = { price: 0.5, standby: { min: 0.5, max: 15 } };
 
-/**
- * Lets the time pass in small steps like the adapter does.
- *
- * @param meter - Meter to update
- * @param from - Start time
- * @param minutes - Duration
- */
 function run(meter: EnergyMeter, from: number, minutes: number): void {
 	for (let minute = 1; minute <= minutes; minute++) {
 		meter.advance(from + minute * MIN);

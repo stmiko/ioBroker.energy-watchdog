@@ -1,10 +1,10 @@
-/** The commands `onMessage` answers; `write` = it changes something */
 export const COMMANDS: { command: string; write: boolean }[] = [
 	{ command: 'help', write: false },
 	{ command: 'getPowerSources', write: false },
 	{ command: 'getDevices', write: false },
 	{ command: 'getPowerHistory', write: false },
 	{ command: 'getOverviewUrl', write: false },
+	{ command: 'getStateUsages', write: false },
 	{ command: 'testNotification', write: true },
 ];
 
@@ -20,6 +20,7 @@ Commands (sendTo energy-watchdog.0):
 - getPowerHistory {id}: power of a device of the last 24 hours, id from getDevices; answer {points: [[time in ms, W], ...]},
   a value is valid until the next one
 - getOverviewUrl: only for the settings page
+- getStateUsages {ids?}: configured data points of the devices; answer {version, usages: [{id, access, where, link, active}]}
 - testNotification {instance}: sends a test message to the user with a messaging adapter, e.g. "telegram.0";
   answer {result} or {error}
 

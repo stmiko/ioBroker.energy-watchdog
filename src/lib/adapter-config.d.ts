@@ -5,20 +5,13 @@ import type { DeviceConfig } from './deviceMonitor';
 declare global {
 	namespace ioBroker {
 		interface AdapterConfig {
-			/** Price of one kWh in the configured currency */
-			pricePerKwh: number;
-			/** Currency shown with the costs */
+			pricePerKwh: number; // per kWh
 			currency: string;
-			/** Hours without a new value after which a device is reported as silent (0 = off) */
-			noDataHours: number;
-			/** Instance of the messaging adapter that sends new warnings, empty = off */
-			notifyInstance: string;
-			/** Also send a message when a warning is over */
+			noDataHours: number; // 0 = off
+			notifyInstance: string; // e.g. telegram.0, empty = off
 			notifyCleared: boolean;
-			/** Data points of the devices that are monitored with default settings */
-			selectedPowerIds: string[];
-			/** Devices with individual settings */
-			devices: DeviceConfig[];
+			selectedPowerIds: string[]; // devices with default limits
+			devices: DeviceConfig[]; // individual settings
 		}
 	}
 }

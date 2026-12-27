@@ -196,6 +196,9 @@ dd {
 	white-space: nowrap;
 	pointer-events: none;
 }
+#skipped {
+	color: var(--text-secondary);
+}
 .empty {
 	margin: 0;
 	padding-top: 60px;

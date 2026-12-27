@@ -2,8 +2,8 @@
 	"Detect unusually high consumption": "Виявляти незвично високе споживання",
 	"Unusual above": "Незвично вище",
 	"Devices to monitor": "Пристрої для контролю",
-	"Select the devices and save, that is all. Long standby and unusually high consumption are reported.": "Виберіть пристрої та збережіть — це все. Повідомляється про тривалий режим очікування та незвично високе споживання.",
-	"Individual settings (optional)": "Індивідуальні налаштування (необов’язково)",
+	"Select the devices and save, that is all. Long standby and unusually high consumption are reported.": "Виберіть пристрої та збережіть, це все. Повідомляється про тривалий режим очікування та незвично високе споживання.",
+	"Individual settings (optional)": "Індивідуальні налаштування (необов'язково)",
 	"Only needed for other limits or to detect failures. These settings replace the selection above for the same data point.": "Потрібні лише для інших меж або виявлення збоїв. Ці налаштування замінюють вибір вище для тієї самої точки даних.",
 	"Settings": "Налаштування",
 	"Overview": "Огляд",
@@ -59,5 +59,11 @@
 	"This year": "Цей рік",
 	"Consumption": "Споживання",
 	"Costs": "Витрати",
-	"thereof standby": "з них очікування"
+	"thereof standby": "з них очікування",
+	"Not shown, because there are no power values: %s": "Не показано, оскільки немає значень потужності: %s",
+	"Current power": "Поточна потужність",
+	"Standby power": "Потужність у режимі очікування",
+	"Standby costs per year": "Витрати на очікування за рік",
+	"Standby consumption": "Споживання в режимі очікування",
+	"Standby costs": "Витрати на очікування"
 }

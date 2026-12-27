@@ -19,7 +19,7 @@
 	"Off": "Wyłączone",
 	"Unknown": "Nieznany",
 	"Period": "Okres",
-	"Switch off \"%s\"?": "Wyłączyć „%s”?",
+	"Switch off \"%s\"?": "Wyłączyć \"%s\"?",
 	"Switching failed: %s": "Przełączanie nie powiodło się: %s",
 	"No values recorded yet": "Nie zapisano jeszcze żadnych wartości",
 	"No devices are monitored yet. Select them in the settings and save.": "Żadne urządzenia nie są jeszcze monitorowane. Wybierz je w ustawieniach i zapisz.",
@@ -59,5 +59,11 @@
 	"This year": "Ten rok",
 	"Consumption": "Zużycie",
 	"Costs": "Koszty",
-	"thereof standby": "w tym czuwanie"
+	"thereof standby": "w tym czuwanie",
+	"Not shown, because there are no power values: %s": "Niewyświetlane z powodu braku wartości mocy: %s",
+	"Current power": "Aktualna moc",
+	"Standby power": "Moc w trybie czuwania",
+	"Standby costs per year": "Roczne koszty czuwania",
+	"Standby consumption": "Zużycie w trybie czuwania",
+	"Standby costs": "Koszty czuwania"
 }

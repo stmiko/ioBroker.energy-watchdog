@@ -36,7 +36,7 @@ The adapter only reports. It never switches a device on its own.
 
 ### Quick start
 1. Open the settings of the instance. The instance has to be running, otherwise the list of devices stays empty.
-2. Open the list **Devices to monitor** and select the devices.
+2. Open the list **Devices to monitor** and select the devices. A meter appears there as soon as it has sent its first value.
 3. Enter your price per kWh and save.
 
 These devices are monitored with the following limits:
@@ -111,6 +111,7 @@ This coffee machine draws 2.4 W in standby and should be reported after 30 minut
 The tab **Overview** shows voltage, current, power, consumption, active warnings and the power curve of the last 1, 6 or 24 hours of each monitored device. Devices with a switch can be switched on and off there.
 
 * The adapter records the curve itself. It starts when a device is added.
+* Only existing values are shown. Devices without any power value are only listed by name below the others.
 * If voltage, current or switch are missing, the adapter could not assign them clearly, e.g. for a plug with several sockets. Select them in the individual settings.
 * Devices without a switch only show whether they are on or off, based on their power and the limit **Off below**.
 
@@ -160,6 +161,17 @@ on({ id: 'energy-watchdog.0.info.messages', change: 'ne' }, obj => {
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+* (stmiko) js-controller 7.0.7 or newer is required
+* (stmiko) Fixed devices with names in other scripts, e.g. Cyrillic, that were not monitored
+* (stmiko) Fixed the overview that could stop updating after a restart of the adapter
+* (stmiko) Names of objects changed by the user are kept
+* (stmiko) Names of new objects are available in all languages
+* (stmiko) States are only written if something has changed
+* (stmiko) Admin shows which data points are used by the adapter
+* (stmiko) The overview hides missing values and devices without power values
+* (stmiko) Data points that have never sent a value are no longer offered in the device selection
+
 ### 0.1.1 (2026-12-27)
 * (stmiko) Fixed a test on Windows that prevented the publication of version 0.1.0
 

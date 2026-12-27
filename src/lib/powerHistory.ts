@@ -1,21 +1,12 @@
-/** Time and power in W */
-export type PowerPoint = [ts: number, power: number];
+export type PowerPoint = [ts: number, power: number]; // W
 
-/** Length of the recorded period */
 export const HISTORY_DURATION = 24 * 3_600_000;
-/** Not more than two points are kept in each interval */
 const INTERVAL = 60_000;
 
-/**
- * Records the power of a device for the curve in the overview.
- * A value is valid until the next one, so equal values are not stored again.
- */
+// A value is valid until the next one, equal values are not stored.
 export class PowerHistory {
 	private points: PowerPoint[] = [];
 
-	/**
-	 * @param stored - Points that were saved before, invalid entries are ignored
-	 */
 	public constructor(stored?: unknown) {
 		if (Array.isArray(stored)) {
 			for (const point of stored) {
@@ -26,12 +17,7 @@ export class PowerHistory {
 		}
 	}
 
-	/**
-	 * Adds a value. Each interval keeps its peak and its last value.
-	 *
-	 * @param ts - Time of the value
-	 * @param power - Power in W
-	 */
+	// keeps peak and last value per interval
 	public add(ts: number, power: number): void {
 		const last = this.points.at(-1);
 		if (last && (ts <= last[0] || power === last[1])) {
@@ -49,15 +35,11 @@ export class PowerHistory {
 		this.points.push([ts, power]);
 	}
 
-	/**
-	 * Returns the recorded period. The first point can be older, it is the value at the beginning of the period.
-	 *
-	 * @param now - Current time
-	 */
+	// the first point may be older, it is the value at the start of the period
 	public get(now: number): PowerPoint[] {
 		const start = now - HISTORY_DURATION;
 		const first = this.points.findIndex(point => point[0] > start);
-		// Without a point in the period only the last value is still valid
+		// nothing in the period: last value still counts
 		this.points = this.points.slice(first === -1 ? -1 : Math.max(0, first - 1));
 		return this.points;
 	}

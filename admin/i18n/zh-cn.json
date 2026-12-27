@@ -19,7 +19,7 @@
 	"Off": "关",
 	"Unknown": "未知",
 	"Period": "时间段",
-	"Switch off \"%s\"?": "关闭“%s”？",
+	"Switch off \"%s\"?": "关闭\"%s\"？",
 	"Switching failed: %s": "切换失败：%s",
 	"No values recorded yet": "尚未记录任何值",
 	"No devices are monitored yet. Select them in the settings and save.": "尚未监控任何设备。请在设置中选择设备并保存。",
@@ -59,5 +59,11 @@
 	"This year": "今年",
 	"Consumption": "用电量",
 	"Costs": "费用",
-	"thereof standby": "其中待机"
+	"thereof standby": "其中待机",
+	"Not shown, because there are no power values: %s": "因没有功率值而未显示：%s",
+	"Current power": "当前功率",
+	"Standby power": "待机功率",
+	"Standby costs per year": "每年待机费用",
+	"Standby consumption": "待机用电量",
+	"Standby costs": "待机费用"
 }

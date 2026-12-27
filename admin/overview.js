@@ -1,12 +1,9 @@
 'use strict';
 
-/*
- * Overview of the monitored devices, shown in a tab of the settings.
- * The values come from the adapter, commands are written with the rights of the user who is logged in to admin.
- */
 (() => {
 	const VALUES_INTERVAL = 3_000;
 	const HISTORY_INTERVAL = 60_000;
+	const ANSWER_TIMEOUT = 10_000;
 	const HOUR = 3_600_000;
 	const RANGES = [1, 6, 24];
 	const WARNINGS = {
@@ -22,8 +19,8 @@
 	const toolbar = document.getElementById('toolbar');
 	const message = document.getElementById('message');
 	const list = document.getElementById('devices');
+	const skipped = document.getElementById('skipped');
 
-	/** Cards by device ID */
 	const cards = new Map();
 	let texts = {};
 	let language;
@@ -34,7 +31,7 @@
 	const isDark = theme ? theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
 	document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
 
-	// The page is served as <admin>/adapter/energy-watchdog/overview.html, also behind a proxy with a sub path
+	// <admin>/adapter/energy-watchdog/overview.html, maybe behind a proxy with a sub path
 	const socket = io.connect(new URL('../../', location.href).href.split('?')[0], { name: 'energy-watchdog' });
 
 	function t(key, value) {
@@ -65,7 +62,7 @@
 
 	function format(value, unit, digits) {
 		return value === null
-			? '–'
+			? '-'
 			: `${value.toLocaleString(language, { minimumFractionDigits: digits, maximumFractionDigits: digits })}\u00a0${unit}`;
 	}
 
@@ -80,6 +77,7 @@
 
 	function send(command, data) {
 		return new Promise((resolve, reject) => {
+			window.setTimeout(() => reject(new Error('timeout')), ANSWER_TIMEOUT);
 			socket.emit('sendTo', instance, command, data, answer => {
 				if (answer && typeof answer === 'object' && !answer.error) {
 					resolve(answer);
@@ -95,7 +93,7 @@
 			const response = await fetch(`i18n/${encodeURIComponent(newLanguage)}.json`);
 			texts = response.ok ? await response.json() : {};
 		} catch {
-			// The keys are the English texts
+			// fall back to the keys (English)
 			texts = {};
 		}
 		language = newLanguage;
@@ -103,7 +101,6 @@
 		toolbar.setAttribute('aria-label', t('Period'));
 	}
 
-	// Returns a round number that is not lower than the value, for the upper end of the axis
 	function roundUp(value) {
 		const power = 10 ** Math.floor(Math.log10(value));
 		return [1, 2, 4, 5, 10].map(factor => factor * power).find(limit => limit >= value);
@@ -113,7 +110,7 @@
 		const { chart, points } = card;
 		const now = Date.now();
 		const start = now - range * HOUR;
-		// The last point before the period is still valid at its beginning
+		// the last older point is still valid at the start
 		const first = Math.max(
 			0,
 			points.findLastIndex(point => point[0] <= start),
@@ -132,7 +129,7 @@
 		const powers = visible.map(point => point[1]);
 		const highest = Math.max(...powers);
 		const top = roundUp(Math.max(highest, 1));
-		// Negative values are possible, e.g. with a solar system
+		// solar can be negative
 		const lowest = Math.min(...powers);
 		const bottom = lowest < 0 ? -roundUp(Math.max(-lowest, 1)) : 0;
 		const right = width - MARGIN.right;
@@ -140,7 +137,7 @@
 		const x = ts => MARGIN.left + ((ts - start) / (now - start)) * (right - MARGIN.left);
 		const y = power => base - ((power - bottom) / (top - bottom)) * (base - MARGIN.top);
 
-		const label = `${t('Power')}, ${range} h: ${formatPower(lowest)} – ${formatPower(highest)}`;
+		const label = `${t('Power')}, ${range} h: ${formatPower(lowest)} - ${formatPower(highest)}`;
 		const root = svg('svg', { viewBox: `0 0 ${width} ${height}`, role: 'img', 'aria-label': label });
 		for (const value of bottom < 0 ? [bottom, 0, top] : [0, top / 2, top]) {
 			root.append(
@@ -162,7 +159,6 @@
 			root.append(svg('text', { x: x(ts), y: height - 4, 'text-anchor': anchor }, formatTime(ts)));
 		}
 
-		// A value is valid until the next one, so the curve has steps
 		let path = `M${x(visible[0][0])},${y(visible[0][1])}`;
 		for (const [ts, power] of visible.slice(1)) {
 			path += `H${x(ts)}V${y(power)}`;
@@ -212,7 +208,7 @@
 			return;
 		}
 		card.status.disabled = true;
-		// ack: false = command for the adapter of the device. It writes the real value back if the device rejects it.
+		// command, the device adapter confirms with ack
 		socket.emit('setState', target.id, { val: on ? target.onValue : target.offValue, ack: false }, error => {
 			card.status.disabled = false;
 			if (error) {
@@ -291,28 +287,33 @@
 			card.status.setAttribute('aria-checked', String(device.on === true));
 			card.status.setAttribute('aria-label', device.name);
 		}
-		card.fields[0].textContent = format(device.voltage, 'V', 1);
-		card.fields[1].textContent = format(device.current, 'A', 2);
-		card.fields[2].textContent = formatPower(device.power);
+		const values = [
+			[device.voltage, format(device.voltage, 'V', 1)],
+			[device.current, format(device.current, 'A', 2)],
+			[device.power, formatPower(device.power)],
+		];
+		values.forEach(([value, text], index) => {
+			card.fields[index].textContent = text;
+			card.fields[index].parentElement.hidden = value === null;
+		});
 		for (const { period, cells } of card.periods) {
 			const { energy, cost, standbyEnergy, standbyCost } = device.consumption[period];
 			cells[0].textContent = format(energy, 'kWh', 2);
 			cells[1].textContent = format(cost, currency, 2);
 			cells[2].textContent = `${format(standbyEnergy, 'kWh', 2)} / ${format(standbyCost, currency, 2)}`;
 		}
-		card.warning.textContent = device.warnings.map(key => `⚠ ${t(WARNINGS[key])}`).join(', ');
+		card.warning.textContent = device.warnings.map(key => t(WARNINGS[key])).join(', ');
 		card.warning.hidden = !device.warnings.length;
 	}
 
 	async function loadHistory(id, card) {
 		try {
 			card.points = (await send('getPowerHistory', { id })).points;
-			// Do not remove the tooltip while the user reads it
 			if (!card.isHovered()) {
 				drawChart(card);
 			}
 		} catch {
-			// loadValues() reports connection problems
+			// reported by loadValues()
 		}
 	}
 
@@ -330,14 +331,16 @@
 			if (answer.language !== language) {
 				await loadTexts(answer.language);
 			}
-			const ids = new Set(answer.devices.map(device => device.id));
+			const devices = answer.devices.filter(device => device.power !== null);
+			const names = answer.devices.filter(device => device.power === null).map(device => device.name);
+			const ids = new Set(devices.map(device => device.id));
 			for (const [id, card] of cards) {
 				if (!ids.has(id)) {
 					card.root.remove();
 					cards.delete(id);
 				}
 			}
-			for (const device of answer.devices) {
+			for (const device of devices) {
 				let card = cards.get(device.id);
 				if (card && !card.device.switch !== !device.switch) {
 					card.root.remove();
@@ -351,7 +354,11 @@
 				updateCard(card, device, answer.currency);
 			}
 			toolbar.hidden = !cards.size;
-			showMessage(cards.size ? '' : t('No devices are monitored yet. Select them in the settings and save.'));
+			skipped.textContent = t('Not shown, because there are no power values: %s', names.join(', '));
+			skipped.hidden = !names.length;
+			showMessage(
+				answer.devices.length ? '' : t('No devices are monitored yet. Select them in the settings and save.'),
+			);
 		} catch {
 			showMessage(t('No connection to the adapter'));
 		} finally {

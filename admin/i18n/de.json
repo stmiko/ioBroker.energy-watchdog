@@ -34,7 +34,7 @@
 	"Off": "Aus",
 	"Unknown": "Unbekannt",
 	"Period": "Zeitraum",
-	"Switch off \"%s\"?": "„%s“ ausschalten?",
+	"Switch off \"%s\"?": "\"%s\" ausschalten?",
 	"Switching failed: %s": "Schalten fehlgeschlagen: %s",
 	"No values recorded yet": "Noch keine Werte aufgezeichnet",
 	"No devices are monitored yet. Select them in the settings and save.": "Es werden noch keine Geräte überwacht. Wähle sie in den Einstellungen aus und speichere.",
@@ -59,5 +59,11 @@
 	"This year": "Dieses Jahr",
 	"Consumption": "Verbrauch",
 	"Costs": "Kosten",
-	"thereof standby": "davon Standby"
+	"thereof standby": "davon Standby",
+	"Not shown, because there are no power values: %s": "Nicht angezeigt, weil keine Leistungswerte vorliegen: %s",
+	"Current power": "Aktuelle Leistung",
+	"Standby power": "Leistung im Standby",
+	"Standby costs per year": "Standby-Kosten pro Jahr",
+	"Standby consumption": "Verbrauch im Standby",
+	"Standby costs": "Kosten durch Standby"
 }

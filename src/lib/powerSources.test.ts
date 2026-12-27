@@ -71,7 +71,7 @@ describe('powerSources => findPowerSources', () => {
 
 describe('help', () => {
 	it('describes exactly the commands of the message handler', () => {
-		// Git checks the file out with CRLF on Windows
+		// CRLF on Windows
 		const source = readFileSync(join(__dirname, '../main.ts'), 'utf8').replace(/\r\n/g, '\n');
 		const start = source.indexOf('private async handleMessage(');
 		const handler = source.slice(start, source.indexOf('\n\t}\n', start));
