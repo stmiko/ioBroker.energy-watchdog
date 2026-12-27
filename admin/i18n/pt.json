@@ -42,5 +42,22 @@
 	"Standby up to": "Modo de espera até",
 	"Report after": "Comunicar após",
 	"Detect failure": "Detetar falha",
-	"Not running below": "Não está a funcionar abaixo de"
+	"Not running below": "Não está a funcionar abaixo de",
+	"Notifications": "Notificações",
+	"Send warnings with": "Enviar avisos com",
+	"Each new warning is sent once with this messaging adapter": "Cada novo aviso é enviado uma vez com este adaptador de mensagens",
+	"Also report when a warning is over": "Informar também quando um aviso terminar",
+	"Send test message": "Enviar mensagem de teste",
+	"This is a test message.": "Esta é uma mensagem de teste.",
+	"Test message sent": "Mensagem de teste enviada",
+	"Select a messaging adapter first": "Selecione primeiro um adaptador de mensagens",
+	"The messaging adapter is not running": "O adaptador de mensagens não está em execução",
+	"%s W, %s per year": "%s W, %s por ano",
+	"Warning is over: %s": "Aviso terminado: %s",
+	"Today": "Hoje",
+	"This month": "Este mês",
+	"This year": "Este ano",
+	"Consumption": "Consumo",
+	"Costs": "Custos",
+	"thereof standby": "em espera"
 }

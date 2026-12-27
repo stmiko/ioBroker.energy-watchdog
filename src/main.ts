@@ -6,8 +6,10 @@ import * as utils from '@iobroker/adapter-core';
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { costPerYear, DeviceMonitor, nameToId, type DeviceConfig, type DeviceStatus } from './lib/deviceMonitor';
+import { EnergyMeter, PERIODS, type Consumption, type Period } from './lib/energyMeter';
 import { COMMANDS, HELP } from './lib/help';
-import { PowerHistory, type PowerPoint } from './lib/powerHistory';
+import { createMessage, getSendError, isMessenger, NotificationTracker } from './lib/notifications';
+import { PowerHistory } from './lib/powerHistory';
 import { findPowerSources, getDeviceName, sourceToId, UNIT_FACTORS, type SourceObject } from './lib/powerSources';
 import {
 	CURRENT_FACTORS,
@@ -23,6 +25,21 @@ import {
 const CHECK_INTERVAL = 30_000;
 /** The recorded power is saved at this interval, so that not much is lost after a crash */
 const SAVE_INTERVAL = 10 * 60_000;
+/** The messaging adapter has to answer within this time */
+const SEND_TIMEOUT = 60_000;
+
+const HISTORY_FILE = 'history.json';
+const CONSUMPTION_FILE = 'consumption.json';
+
+const WARNINGS = ['standby', 'failure', 'highPower', 'noData'] as const;
+
+/** Texts of the notifications, translated in admin/i18n */
+const WARNING_LABELS: Record<(typeof WARNINGS)[number], string> = {
+	standby: 'In standby for too long',
+	failure: 'Possible failure',
+	highPower: 'Unusually high consumption',
+	noData: 'No new values',
+};
 
 /** Device as shown in the overview */
 interface DeviceOverview {
@@ -38,6 +55,8 @@ interface DeviceOverview {
 	/** Data point that switches the device and the values to write */
 	switch: { id: string; onValue: ioBroker.StateValue; offValue: ioBroker.StateValue } | null;
 	warnings: string[];
+	/** Energy in kWh and costs */
+	consumption: Record<Period, Consumption>;
 }
 
 interface MonitoredDevice {
@@ -53,6 +72,7 @@ interface MonitoredDevice {
 	/** Below this power in W the device counts as switched off */
 	offBelow: number;
 	history: PowerHistory;
+	meter: EnergyMeter;
 	/** Voltage, current and switch of the same device */
 	related: RelatedStates;
 	/** Limit in W above which the consumption counts as unusual */
@@ -63,6 +83,17 @@ interface MonitoredDevice {
 
 class EnergyWatchdog extends utils.Adapter {
 	private devices: MonitoredDevice[] = [];
+	/** Saved data by the ID of the data point with the power, undefined until it was read */
+	private stored?: { history: Record<string, unknown>; consumption: Record<string, unknown> };
+	/** All devices were added */
+	private started = false;
+	private readonly notifications = new NotificationTracker();
+	/** A notification is being sent */
+	private notifying = false;
+	/** It was already logged that the messaging adapter is not running */
+	private messengerMissing = false;
+	/** Translates a text of admin/i18n into the language of the system */
+	private translate: typeof utils.I18n.translate = String;
 
 	public constructor(options: Partial<utils.AdapterOptions> = {}) {
 		super({
@@ -79,9 +110,18 @@ class EnergyWatchdog extends utils.Adapter {
 	 * Is called when databases are connected and adapter received configuration.
 	 */
 	private async onReady(): Promise<void> {
+		this.translate = (await utils.I18n.init(join(__dirname, '..', 'admin'), this)).translate;
+		const messenger = this.config.notifyInstance;
+		if (messenger && !isMessenger(messenger)) {
+			this.log.warn(`Warnings are not sent: "${messenger}" is not a supported messaging adapter`);
+		}
+
 		const configured = (this.config.devices ?? []).filter(device => device.enabled);
 		const ids = new Set<string>();
-		const stored = await this.loadHistory();
+		this.stored = {
+			history: await this.loadFile(HISTORY_FILE),
+			consumption: await this.loadFile(CONSUMPTION_FILE),
+		};
 
 		for (const entry of configured) {
 			const id = nameToId(entry.name ?? '');
@@ -95,7 +135,7 @@ class EnergyWatchdog extends utils.Adapter {
 			}
 			// Reserve the ID in any case, so that the objects are kept if the source is only missing temporarily
 			ids.add(id);
-			await this.addDevice(`devices.${id}`, entry, stored);
+			await this.addDevice(`devices.${id}`, entry);
 		}
 
 		// Devices with individual settings are not monitored a second time
@@ -108,9 +148,10 @@ class EnergyWatchdog extends utils.Adapter {
 				continue;
 			}
 			ids.add(id);
-			await this.addDevice(`devices.${id}`, await this.createDefaultConfig(powerId), stored);
+			await this.addDevice(`devices.${id}`, await this.createDefaultConfig(powerId));
 		}
 
+		this.started = true;
 		await this.removeOldDevices(ids);
 
 		for (const powerId of new Set(this.devices.map(device => device.powerId))) {
@@ -119,8 +160,12 @@ class EnergyWatchdog extends utils.Adapter {
 
 		this.log.info(`Monitoring ${this.devices.length} of ${ids.size} active device(s)`);
 		await this.evaluateAll();
-		this.setInterval(() => this.runSafely(this.evaluateAll()), CHECK_INTERVAL);
-		this.setInterval(() => this.runSafely(this.saveHistory()), SAVE_INTERVAL);
+		await this.writeConsumption();
+		this.setInterval(() => {
+			this.runSafely(this.evaluateAll());
+			this.runSafely(this.writeConsumption());
+		}, CHECK_INTERVAL);
+		this.setInterval(() => this.runSafely(this.saveData()), SAVE_INTERVAL);
 	}
 
 	/**
@@ -183,32 +228,49 @@ class EnergyWatchdog extends utils.Adapter {
 		};
 	}
 
-	private get historyFile(): string {
-		return join(utils.getAbsoluteInstanceDataDir(this), 'history.json');
-	}
-
-	/** Reads the power that was recorded before the last stop */
-	private async loadHistory(): Promise<Record<string, unknown>> {
+	/**
+	 * Reads data that was saved before the last stop, by the ID of the data point with the power.
+	 *
+	 * @param file - Name of the file
+	 */
+	private async loadFile(file: string): Promise<Record<string, unknown>> {
 		try {
-			const stored: unknown = JSON.parse(await readFile(this.historyFile, 'utf8'));
+			const path = join(utils.getAbsoluteInstanceDataDir(this), file);
+			const stored: unknown = JSON.parse(await readFile(path, 'utf8'));
 			return stored && typeof stored === 'object' ? (stored as Record<string, unknown>) : {};
 		} catch (error) {
 			// The file does not exist before the first stop
-			this.log.debug(`No recorded power loaded: ${error instanceof Error ? error.message : String(error)}`);
+			this.log.debug(`${file} not loaded: ${error instanceof Error ? error.message : String(error)}`);
 			return {};
 		}
 	}
 
-	private async saveHistory(): Promise<void> {
-		const now = Date.now();
-		const content: Record<string, PowerPoint[]> = {};
-		for (const device of this.devices) {
-			content[device.powerId] = device.history.get(now);
-		}
-		await mkdir(utils.getAbsoluteInstanceDataDir(this), { recursive: true });
+	private async saveFile(file: string, content: Record<string, unknown>): Promise<void> {
+		const directory = utils.getAbsoluteInstanceDataDir(this);
+		const path = join(directory, file);
+		await mkdir(directory, { recursive: true });
 		// A crash while writing must not destroy the existing file
-		await writeFile(`${this.historyFile}.tmp`, JSON.stringify(content));
-		await rename(`${this.historyFile}.tmp`, this.historyFile);
+		await writeFile(`${path}.tmp`, JSON.stringify(content));
+		await rename(`${path}.tmp`, path);
+	}
+
+	private async saveData(): Promise<void> {
+		// Stopped before the files were read: do not overwrite them
+		if (!this.stored) {
+			return;
+		}
+		const now = Date.now();
+		// The consumption of devices that are currently not monitored is kept
+		const { history, consumption } = this.stored;
+		for (const device of this.devices) {
+			device.meter.advance(now);
+			history[device.powerId] = device.history.get(now);
+			consumption[device.powerId] = device.meter.getStored();
+		}
+		const monitored = new Set(this.devices.map(device => device.powerId));
+		const currentHistory = Object.entries(history).filter(([powerId]) => monitored.has(powerId) || !this.started);
+		await this.saveFile(CONSUMPTION_FILE, consumption);
+		await this.saveFile(HISTORY_FILE, Object.fromEntries(currentHistory));
 	}
 
 	/**
@@ -250,7 +312,8 @@ class EnergyWatchdog extends utils.Adapter {
 							offValue: getSwitchValue(false, switchObject.common.type),
 						}
 					: null,
-			warnings: (['standby', 'failure', 'highPower', 'noData'] as const).filter(key => device.status?.[key]),
+			warnings: WARNINGS.filter(key => device.status?.[key]),
+			consumption: device.meter.getConsumption(),
 		};
 	}
 
@@ -297,6 +360,7 @@ class EnergyWatchdog extends utils.Adapter {
 			case 'getDevices':
 				respond({
 					language: await this.getLanguage(),
+					currency: this.config.currency || '€',
 					devices: await Promise.all(this.devices.map(device => this.getOverview(device))),
 				});
 				break;
@@ -313,6 +377,15 @@ class EnergyWatchdog extends utils.Adapter {
 					this.sendTo(obj.from, obj.command, url, obj.callback);
 				}
 				break;
+			case 'testNotification': {
+				const instance = (obj.message as { instance?: unknown } | undefined)?.instance;
+				const error =
+					typeof instance === 'string' && isMessenger(instance)
+						? await this.sendNotification(instance, this.translate('This is a test message.'))
+						: this.translate('Select a messaging adapter first');
+				respond(error ? { error } : { result: this.translate('Test message sent') });
+				break;
+			}
 			default:
 				respond({ error: `Unknown command: ${obj.command}` });
 		}
@@ -323,9 +396,8 @@ class EnergyWatchdog extends utils.Adapter {
 	 *
 	 * @param id - Object ID within this instance
 	 * @param entry - Settings of the device
-	 * @param stored - Recorded power of all devices by the ID of the data point
 	 */
-	private async addDevice(id: string, entry: DeviceConfig, stored: Record<string, unknown>): Promise<void> {
+	private async addDevice(id: string, entry: DeviceConfig): Promise<void> {
 		const source = await this.getForeignObjectAsync(entry.powerId);
 		if (source?.type !== 'state') {
 			this.log.warn(`Device "${entry.name}" is skipped: data point "${entry.powerId}" does not exist`);
@@ -340,6 +412,12 @@ class EnergyWatchdog extends utils.Adapter {
 		}
 
 		await this.createObjects(id, entry.name);
+		// Warnings that were active before the start were already sent
+		for (const key of WARNINGS) {
+			if ((await this.getStateAsync(`${id}.${key}`))?.val === true) {
+				this.notifications.addKnown(`${id}.${key}`);
+			}
+		}
 
 		const config: DeviceConfig = {
 			...entry,
@@ -361,7 +439,15 @@ class EnergyWatchdog extends utils.Adapter {
 			monitor: new DeviceMonitor(config, toNumber(this.config.noDataHours, 24), Date.now()),
 			highPowerAbove: config.highPowerAbove,
 			offBelow: config.standbyMin,
-			history: new PowerHistory(stored[entry.powerId]),
+			history: new PowerHistory(this.stored?.history[entry.powerId]),
+			meter: new EnergyMeter(
+				{
+					price: toNumber(this.config.pricePerKwh, 0),
+					standby: config.checkStandby ? { min: config.standbyMin, max: config.standbyMax } : undefined,
+				},
+				Date.now(),
+				this.stored?.consumption[entry.powerId],
+			),
 			related: await this.getRelatedStates(entry),
 		};
 		this.devices.push(device);
@@ -406,6 +492,28 @@ class EnergyWatchdog extends utils.Adapter {
 		};
 		for (const [key, common] of Object.entries(states)) {
 			await this.extendObject(`${id}.${key}`, { type: 'state', common, native: {} });
+		}
+
+		const periods: Record<Period, ioBroker.StringOrTranslated> = {
+			today: { de: 'Heute', en: 'Today' },
+			month: { de: 'Dieser Monat', en: 'This month' },
+			year: { de: 'Dieses Jahr', en: 'This year' },
+		};
+		const fields: Record<keyof Consumption, ioBroker.StateCommon> = {
+			energy: value('Verbrauch', 'Consumption', 'value.energy.consumed', 'kWh'),
+			cost: value('Kosten', 'Costs', 'value', currency),
+			standbyEnergy: value('Verbrauch im Standby', 'Standby consumption', 'value.energy.consumed', 'kWh'),
+			standbyCost: value('Kosten durch Standby', 'Standby costs', 'value', currency),
+		};
+		for (const period of PERIODS) {
+			await this.extendObject(`${id}.${period}`, {
+				type: 'channel',
+				common: { name: periods[period] },
+				native: {},
+			});
+			for (const [key, common] of Object.entries(fields)) {
+				await this.extendObject(`${id}.${period}.${key}`, { type: 'state', common, native: {} });
+			}
 		}
 	}
 
@@ -453,18 +561,37 @@ class EnergyWatchdog extends utils.Adapter {
 		device.power = power;
 		device.history.add(since ?? state.ts, power);
 		device.monitor.update(power, state.ts, since);
+		device.meter.setPower(power, Date.now());
 		await this.setStateChangedAsync(`${device.id}.power`, power, true);
+	}
+
+	/** Adds up the consumption of all devices and writes it */
+	private async writeConsumption(): Promise<void> {
+		for (const device of this.devices) {
+			device.meter.advance(Date.now());
+			const consumption = device.meter.getConsumption();
+			for (const period of PERIODS) {
+				for (const [key, val] of Object.entries(consumption[period])) {
+					await this.setStateChangedAsync(`${device.id}.${period}.${key}`, val, true);
+				}
+			}
+		}
 	}
 
 	/** Applies the rules to all devices and writes the results */
 	private async evaluateAll(): Promise<void> {
 		const now = Date.now();
 		const messages: string[] = [];
+		const active = new Map<string, string>();
 
 		for (const device of this.devices) {
 			const status = device.monitor.evaluate(now);
 			const previous = device.status;
 			device.status = status;
+			if (status.noData) {
+				// The last value is too old to assume that the device still uses this power
+				device.meter.setPower(undefined, now);
+			}
 
 			const cost = costPerYear(status.standbyPower, toNumber(this.config.pricePerKwh, 0));
 			const currency = this.config.currency || '€';
@@ -475,9 +602,10 @@ class EnergyWatchdog extends utils.Adapter {
 				noData: `${device.name}: no new values`,
 			};
 
-			for (const key of ['standby', 'failure', 'highPower', 'noData'] as const) {
+			for (const key of WARNINGS) {
 				if (status[key]) {
 					messages.push(texts[key]);
+					active.set(`${device.id}.${key}`, this.getNotificationText(device, key, status, cost));
 				}
 				// Only log transitions, not every check
 				if (status[key] && !previous?.[key]) {
@@ -493,6 +621,99 @@ class EnergyWatchdog extends utils.Adapter {
 
 		await this.setStateChangedAsync('info.activeWarnings', messages.length, true);
 		await this.setStateChangedAsync('info.messages', messages.join('\n'), true);
+		// Not awaited: a slow messaging adapter must not delay the monitoring
+		this.runSafely(this.notify(active));
+	}
+
+	private getNotificationText(
+		device: MonitoredDevice,
+		key: (typeof WARNINGS)[number],
+		status: DeviceStatus,
+		cost: number,
+	): string {
+		const label = this.translate(WARNING_LABELS[key]);
+		switch (key) {
+			case 'standby':
+				return `${device.name}: ${label} (${this.translate(
+					'%s W, %s per year',
+					status.standbyPower,
+					`${cost} ${this.config.currency || '€'}`,
+				)})`;
+			case 'highPower':
+				return `${device.name}: ${label} (${Math.round(device.power ?? 0)} W)`;
+			default:
+				return `${device.name}: ${label}`;
+		}
+	}
+
+	/**
+	 * Sends the warnings the user does not know yet.
+	 *
+	 * @param active - Texts of all active warnings by "<device ID>.<warning>"
+	 */
+	private async notify(active: Map<string, string>): Promise<void> {
+		const instance = this.config.notifyInstance;
+		if (!isMessenger(instance) || this.notifying) {
+			return;
+		}
+		const changes = this.notifications.getChanges(active.keys());
+		const lines = changes.added.map(key => active.get(key) ?? key);
+		if (this.config.notifyCleared) {
+			for (const device of this.devices) {
+				for (const key of WARNINGS.filter(entry => changes.cleared.includes(`${device.id}.${entry}`))) {
+					lines.push(
+						`${device.name}: ${this.translate('Warning is over: %s', this.translate(WARNING_LABELS[key]))}`,
+					);
+				}
+			}
+		}
+		if (!lines.length) {
+			this.notifications.confirm(changes);
+			return;
+		}
+
+		this.notifying = true;
+		try {
+			// Both adapters start at the same time after a reboot, so the next check tries it again
+			if (!(await this.isAlive(instance))) {
+				if (!this.messengerMissing) {
+					this.messengerMissing = true;
+					this.log.warn(`${instance} is not running. Warnings are sent as soon as it was started.`);
+				}
+				return;
+			}
+			this.messengerMissing = false;
+			// Confirmed before the answer: a missing answer must not send the same warning again and again
+			this.notifications.confirm(changes);
+			const error = await this.sendNotification(instance, lines.join('\n'));
+			if (error) {
+				this.log.warn(`Cannot send warnings with ${instance}: ${error}. Please check its settings and log.`);
+			}
+		} finally {
+			this.notifying = false;
+		}
+	}
+
+	private async isAlive(instance: string): Promise<boolean> {
+		return (await this.getForeignStateAsync(`system.adapter.${instance}.alive`))?.val === true;
+	}
+
+	/**
+	 * Sends a text with a messaging adapter and returns the error if it failed.
+	 *
+	 * @param instance - Instance of the messaging adapter
+	 * @param text - Text to send
+	 */
+	private async sendNotification(instance: string, text: string): Promise<string | undefined> {
+		if (!(await this.isAlive(instance))) {
+			return this.translate('The messaging adapter is not running');
+		}
+		try {
+			const message = createMessage(instance, text);
+			return getSendError(await this.sendToAsync(instance, 'send', message, { timeout: SEND_TIMEOUT }));
+		} catch (error) {
+			return error instanceof Error ? error.message : String(error);
+		}
 	}
 
 	private runSafely(task: Promise<void>): void {
@@ -508,10 +729,10 @@ class EnergyWatchdog extends utils.Adapter {
 	 * @param callback - Callback function
 	 */
 	private onUnload(callback: () => void): void {
-		this.saveHistory()
+		this.saveData()
 			.catch((error: unknown) => {
 				this.log.warn(
-					`Cannot save the recorded power: ${error instanceof Error ? error.message : String(error)}`,
+					`Cannot save power and consumption: ${error instanceof Error ? error.message : String(error)}`,
 				);
 			})
 			.finally(callback);

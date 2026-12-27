@@ -14,27 +14,157 @@
 
 Detects standby consumption, failures and unusual power usage of metered devices
 
-### Configuration
-1. Open the settings of the instance. The list **Devices to monitor** shows all data points with a power (W, kW or mW), no matter which adapter they belong to.
-2. Select the devices and save. Standby (0.5 to 15 W for 2 hours) and unusually high consumption (above 2000 W for 1 hour) are reported.
+### Purpose
+Smart plugs and energy meters deliver the current power of a device, but nobody watches these values all day. This adapter does, and warns when something is wrong:
 
-Under **Individual settings** you can optionally set other limits for a device or detect failures, e.g. of a freezer.
+| Warning | Meaning | Example |
+| --- | --- | --- |
+| Standby | The device has only been drawing standby power for a long time. The adapter calculates what this costs per year. | The TV draws 8 W all day long |
+| Failure | A device that has to run regularly has not been running for too long. | The freezer has stopped cooling |
+| Unusually high consumption | The power has stayed above a limit for too long. | Somebody forgot to switch off the fan heater |
+| No new values | The meter has stopped sending values. | The plug has lost its Wi-Fi connection |
+
+The adapter does not talk to the devices itself. It uses data points that already exist in ioBroker, no matter which adapter they belong to (e.g. Shelly, Zigbee, Homematic, Tasmota or MQTT). The only requirement is a data point with the current power in W, kW or mW.
+
+It also
+
+* calculates the [consumption and costs](#consumption) of each device for today, this month and this year, with the part used in standby,
+* sends the warnings to your phone if you select a [messaging adapter](#notifications), and
+* shows all devices with their power curve in an [overview](#overview).
+
+The adapter only reports. It never switches a device on its own.
+
+### Quick start
+1. Open the settings of the instance. The instance has to be running, otherwise the list of devices stays empty.
+2. Open the list **Devices to monitor** and select the devices.
+3. Enter your price per kWh and save.
+
+These devices are monitored with the following limits:
+
+| Rule | Default |
+| --- | --- |
+| Standby | 0.5 to 15 W for 120 minutes |
+| Unusually high consumption | above 2000 W for 60 minutes |
+| Failure | off, because only you know which device has to run all the time |
+
+If these limits suit all your devices, you are done. Otherwise use the [individual settings](#individual-settings).
+
+### Settings
+| Setting | Description |
+| --- | --- |
+| Devices to monitor | Devices that are monitored with the default limits |
+| Price per kWh | Used to calculate the costs |
+| Currency | Shown with the costs |
+| Report missing values after | Hours without a new value until "No new values" is reported, for all devices. 0 switches this check off. Increase the value if a meter only sends values when they change. |
+| Send warnings with | Messaging adapter for the [notifications](#notifications), empty = off |
+| Also report when a warning is over | Sends a second message as soon as the condition is no longer met |
+
+### Individual settings
+You need an individual entry for a device if you want to
+
+* detect a **failure**, e.g. of a freezer, a server or a pump,
+* use **other limits** than the default ones,
+* use only some of the rules, or
+* select the data points for voltage, current or switch yourself.
+
+Click on **+** to add a device. An entry replaces the selection in **Devices to monitor** for the same data point, so the device does not have to be selected there.
+
+**Note:** In a new entry all rules are switched off. Activate at least one, its limits appear afterwards.
+
+#### Device
+| Setting | Description |
+| --- | --- |
+| Active | Without this check mark the device is not monitored, not even if it is selected in **Devices to monitor** |
+| Name | Required and must be unique. It is used in the warnings and for the object ID. If you rename the device, its objects are created again under the new ID. |
+| Data point with the power in W | Required. Values in kW and mW are converted if the unit of the data point is set correctly. |
+| Data point with the voltage / with the current | Optional, only shown in the overview. If empty, the adapter searches in the same device. |
+| Data point that switches the device | Optional, for the switch in the overview. If empty, the adapter searches in the same device. |
+
+#### Detect standby
+| Setting | Default | Description |
+| --- | --- | --- |
+| Off below | 0.5 W | Below this power the device counts as switched off and not as standby |
+| Standby up to | 15 W | Up to this power the device counts as being in standby, above it as in use |
+| Report after | 120 min | How long the device has to be in standby without interruption |
+
+#### Detect failure
+| Setting | Default | Description |
+| --- | --- | --- |
+| Not running below | 5 W | Below this power the device counts as not running |
+| Report after | 180 min | How long the device has to be below this power without interruption |
+
+#### Detect unusually high consumption
+| Setting | Default | Description |
+| --- | --- | --- |
+| Unusual above | 2000 W | Above this power the consumption counts as unusual |
+| Report after | 60 min | How long the power has to stay above the limit without interruption |
+
+A single value outside of the range restarts the time of a rule. A warning disappears by itself as soon as its condition is no longer met.
+
+#### Example: freezer
+A freezer cools in cycles, with breaks between them. Only a break that is much longer than usual is a failure. Look at the power curve in the overview to see how long the normal breaks are and choose a clearly longer time for **Report after**. Leave **Detect standby** off, the breaks are normal.
+
+#### Example: coffee machine
+This coffee machine draws 2.4 W in standby and should be reported after 30 minutes instead of 2 hours. The switch belongs to another device in ioBroker and is therefore selected by hand.
 
 ### Overview
-The tab **Overview** of the settings shows voltage, current, power and the power curve of the last 24 hours of each monitored device. Devices with a switch can be switched on and off there.
+The tab **Overview** shows voltage, current, power, consumption, active warnings and the power curve of the last 1, 6 or 24 hours of each monitored device. Devices with a switch can be switched on and off there.
 
-Voltage, current and switch are searched in the same device as the power. If they are not found, select them under **Individual settings**. Devices without a switch only show whether they are on or off, based on their power. The curve is recorded by the adapter itself and starts when a device is added.
+* The adapter records the curve itself. It starts when a device is added.
+* If voltage, current or switch are missing, the adapter could not assign them clearly, e.g. for a plug with several sockets. Select them in the individual settings.
+* Devices without a switch only show whether they are on or off, based on their power and the limit **Off below**.
 
 ### States
-* `info.activeWarnings`: number of active warnings
-* `info.messages`: active warnings as text
-* `devices.*`: power, warnings and standby costs of each device
+| State | Description |
+| --- | --- |
+| `info.activeWarnings` | Number of active warnings |
+| `info.messages` | Active warnings as text, one per line |
+| `devices.<device>.power` | Current power in W |
+| `devices.<device>.standby` | In standby for too long |
+| `devices.<device>.failure` | Possible failure |
+| `devices.<device>.highPower` | Unusually high consumption |
+| `devices.<device>.noData` | No new values |
+| `devices.<device>.standbyPower` | Average power in W during the reported standby, otherwise 0 |
+| `devices.<device>.today.*`, `month.*`, `year.*` | [Consumption](#consumption): `energy` (kWh), `cost`, `standbyEnergy` (kWh) and `standbyCost` |
+| `devices.<device>.standbyCostPerYear` | Costs per year if the device stayed in this standby all the time, otherwise 0 |
+
+### Consumption
+The adapter adds up the power of each device to the real consumption in kWh and its costs for today, this month and this year. The part that was used in standby is shown separately.
+
+* The values start at 0 when you install this version or add a device. Nothing is calculated for the time before.
+* The costs use the price at the time of the consumption. A new price does not change the past.
+* The time while the adapter is stopped and the time without new values are not counted.
+* Standby is counted from the first minute, but only for devices with **Detect standby**.
+* The accuracy depends on how often the meter sends its power. The values can differ slightly from the counter of the meter.
+
+### Notifications
+Select your messaging adapter under **Send warnings with** in the settings to get warnings on your phone. Telegram, Pushover, email, Signal (signal-cmb) and WhatsApp (whatsapp-cmb) are supported. The adapter has to be installed and set up already, the message goes to its default recipients. **Send test message** checks the connection without saving.
+
+* Each warning is sent once, in the language of your ioBroker system.
+* With **Also report when a warning is over** you also get a message when everything is back to normal.
+* If the messaging adapter is not running, the warnings are sent as soon as it was started.
+* Warnings that are already active when you set up the notifications are not sent.
+
+For other ways, e.g. a voice output, react to `info.messages` in a script:
+
+```javascript
+on({ id: 'energy-watchdog.0.info.messages', change: 'ne' }, obj => {
+	if (obj.state.val) {
+		log(obj.state.val);
+	}
+});
+```
 
 ## Changelog
 <!--
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+* (stmiko) Added the consumption and costs of each device for today, this month and this year, with the part used in standby
+* (stmiko) Added notifications: new warnings are sent with Telegram, Pushover, email, Signal or WhatsApp
+* (stmiko) Extended the documentation: purpose, all settings and individual settings
+
 ### 0.0.3 (2026-12-26)
 * (stmiko) Updated the contact address
 

@@ -42,5 +42,22 @@
 	"Standby up to": "待机上限",
 	"Report after": "多久后报告",
 	"Detect failure": "检测故障",
-	"Not running below": "低于此值视为未运行"
+	"Not running below": "低于此值视为未运行",
+	"Notifications": "通知",
+	"Send warnings with": "发送警告的方式",
+	"Each new warning is sent once with this messaging adapter": "每条新警告通过此消息适配器发送一次",
+	"Also report when a warning is over": "警告解除时也通知",
+	"Send test message": "发送测试消息",
+	"This is a test message.": "这是一条测试消息。",
+	"Test message sent": "测试消息已发送",
+	"Select a messaging adapter first": "请先选择消息适配器",
+	"The messaging adapter is not running": "消息适配器未运行",
+	"%s W, %s per year": "%s W，每年 %s",
+	"Warning is over: %s": "警告已解除：%s",
+	"Today": "今天",
+	"This month": "本月",
+	"This year": "今年",
+	"Consumption": "用电量",
+	"Costs": "费用",
+	"thereof standby": "其中待机"
 }

@@ -42,5 +42,22 @@
 	"In standby for too long": "Zu lange im Standby",
 	"Possible failure": "Möglicher Ausfall",
 	"Unusually high consumption": "Ungewöhnlich hoher Verbrauch",
-	"No new values": "Keine neuen Messwerte"
+	"No new values": "Keine neuen Messwerte",
+	"Notifications": "Benachrichtigungen",
+	"Send warnings with": "Warnungen senden mit",
+	"Each new warning is sent once with this messaging adapter": "Jede neue Warnung wird einmal über diesen Nachrichten-Adapter gesendet",
+	"Also report when a warning is over": "Auch melden, wenn eine Warnung vorbei ist",
+	"Send test message": "Testnachricht senden",
+	"This is a test message.": "Das ist eine Testnachricht.",
+	"Test message sent": "Testnachricht gesendet",
+	"Select a messaging adapter first": "Wähle zuerst einen Nachrichten-Adapter aus",
+	"The messaging adapter is not running": "Der Nachrichten-Adapter läuft nicht",
+	"%s W, %s per year": "%s W, %s pro Jahr",
+	"Warning is over: %s": "Warnung vorbei: %s",
+	"Today": "Heute",
+	"This month": "Dieser Monat",
+	"This year": "Dieses Jahr",
+	"Consumption": "Verbrauch",
+	"Costs": "Kosten",
+	"thereof standby": "davon Standby"
 }

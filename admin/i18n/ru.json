@@ -42,5 +42,22 @@
 	"Standby up to": "Режим ожидания до",
 	"Report after": "Сообщать через",
 	"Detect failure": "Обнаруживать сбой",
-	"Not running below": "Не работает ниже"
+	"Not running below": "Не работает ниже",
+	"Notifications": "Уведомления",
+	"Send warnings with": "Отправлять предупреждения через",
+	"Each new warning is sent once with this messaging adapter": "Каждое новое предупреждение отправляется один раз через этот адаптер сообщений",
+	"Also report when a warning is over": "Также сообщать, когда предупреждение снято",
+	"Send test message": "Отправить тестовое сообщение",
+	"This is a test message.": "Это тестовое сообщение.",
+	"Test message sent": "Тестовое сообщение отправлено",
+	"Select a messaging adapter first": "Сначала выберите адаптер сообщений",
+	"The messaging adapter is not running": "Адаптер сообщений не запущен",
+	"%s W, %s per year": "%s Вт, %s в год",
+	"Warning is over: %s": "Предупреждение снято: %s",
+	"Today": "Сегодня",
+	"This month": "Этот месяц",
+	"This year": "Этот год",
+	"Consumption": "Потребление",
+	"Costs": "Затраты",
+	"thereof standby": "из них ожидание"
 }

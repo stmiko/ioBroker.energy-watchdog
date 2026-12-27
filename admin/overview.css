@@ -129,6 +129,28 @@ dd {
 	margin: 0;
 	font-size: 18px;
 }
+.consumption {
+	width: 100%;
+	margin: 0 0 12px;
+	border-collapse: collapse;
+	font-size: 13px;
+	font-variant-numeric: tabular-nums;
+}
+.consumption th {
+	color: var(--text-secondary);
+	font-size: 12px;
+	font-weight: 400;
+}
+.consumption th,
+.consumption td {
+	padding: 4px 0 4px 8px;
+	border-bottom: 1px solid var(--line);
+	text-align: right;
+}
+.consumption tr > :first-child {
+	padding-left: 0;
+	text-align: left;
+}
 .warning {
 	margin: 0 0 8px;
 	color: var(--warning);

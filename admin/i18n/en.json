@@ -42,5 +42,22 @@
 	"In standby for too long": "In standby for too long",
 	"Possible failure": "Possible failure",
 	"Unusually high consumption": "Unusually high consumption",
-	"No new values": "No new values"
+	"No new values": "No new values",
+	"Notifications": "Notifications",
+	"Send warnings with": "Send warnings with",
+	"Each new warning is sent once with this messaging adapter": "Each new warning is sent once with this messaging adapter",
+	"Also report when a warning is over": "Also report when a warning is over",
+	"Send test message": "Send test message",
+	"This is a test message.": "This is a test message.",
+	"Test message sent": "Test message sent",
+	"Select a messaging adapter first": "Select a messaging adapter first",
+	"The messaging adapter is not running": "The messaging adapter is not running",
+	"%s W, %s per year": "%s W, %s per year",
+	"Warning is over: %s": "Warning is over: %s",
+	"Today": "Today",
+	"This month": "This month",
+	"This year": "This year",
+	"Consumption": "Consumption",
+	"Costs": "Costs",
+	"thereof standby": "thereof standby"
 }

@@ -15,6 +15,7 @@
 		highPower: 'Unusually high consumption',
 		noData: 'No new values',
 	};
+	const PERIODS = { today: 'Today', month: 'This month', year: 'This year' };
 	const MARGIN = { left: 48, right: 8, top: 10, bottom: 20 };
 
 	const instance = `energy-watchdog.${Number(new URLSearchParams(location.search).get('instance')) || 0}`;
@@ -65,7 +66,7 @@
 	function format(value, unit, digits) {
 		return value === null
 			? '–'
-			: `${value.toLocaleString(language, { minimumFractionDigits: digits, maximumFractionDigits: digits })} ${unit}`;
+			: `${value.toLocaleString(language, { minimumFractionDigits: digits, maximumFractionDigits: digits })}\u00a0${unit}`;
 	}
 
 	function formatPower(value) {
@@ -237,9 +238,27 @@
 			values.append(group);
 			return value;
 		});
+		const consumption = element('table', 'consumption');
+		const header = element('tr');
+		header.append(element('td'));
+		for (const label of ['Consumption', 'Costs', 'thereof standby']) {
+			const cell = element('th', '', t(label));
+			cell.scope = 'col';
+			header.append(cell);
+		}
+		consumption.append(header);
+		const periods = Object.entries(PERIODS).map(([period, label]) => {
+			const row = element('tr');
+			const title = element('th', '', t(label));
+			title.scope = 'row';
+			const cells = [element('td'), element('td'), element('td')];
+			row.append(title, ...cells);
+			consumption.append(row);
+			return { period, cells };
+		});
 		const warning = element('p', 'warning');
 		const chart = element('div', 'chart');
-		root.append(head, values, warning, chart);
+		root.append(head, values, warning, consumption, chart);
 		list.append(root);
 
 		const card = {
@@ -248,6 +267,7 @@
 			status,
 			statusText,
 			fields,
+			periods,
 			warning,
 			chart,
 			device,
@@ -263,7 +283,7 @@
 		return card;
 	}
 
-	function updateCard(card, device) {
+	function updateCard(card, device, currency) {
 		card.device = device;
 		card.name.textContent = device.name;
 		card.statusText.textContent = t(device.on === null ? 'Unknown' : device.on ? 'On' : 'Off');
@@ -274,6 +294,12 @@
 		card.fields[0].textContent = format(device.voltage, 'V', 1);
 		card.fields[1].textContent = format(device.current, 'A', 2);
 		card.fields[2].textContent = formatPower(device.power);
+		for (const { period, cells } of card.periods) {
+			const { energy, cost, standbyEnergy, standbyCost } = device.consumption[period];
+			cells[0].textContent = format(energy, 'kWh', 2);
+			cells[1].textContent = format(cost, currency, 2);
+			cells[2].textContent = `${format(standbyEnergy, 'kWh', 2)} / ${format(standbyCost, currency, 2)}`;
+		}
 		card.warning.textContent = device.warnings.map(key => `⚠ ${t(WARNINGS[key])}`).join(', ');
 		card.warning.hidden = !device.warnings.length;
 	}
@@ -322,7 +348,7 @@
 					cards.set(device.id, card);
 					void loadHistory(device.id, card);
 				}
-				updateCard(card, device);
+				updateCard(card, device, answer.currency);
 			}
 			toolbar.hidden = !cards.size;
 			showMessage(cards.size ? '' : t('No devices are monitored yet. Select them in the settings and save.'));

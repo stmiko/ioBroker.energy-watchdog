@@ -78,6 +78,58 @@
 					"lg": 4,
 					"xl": 4
 				},
+				"_notifications": {
+					"type": "header",
+					"text": "Notifications",
+					"size": 3,
+					"newLine": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 12,
+					"lg": 12,
+					"xl": 12
+				},
+				"notifyInstance": {
+					"type": "instance",
+					"label": "Send warnings with",
+					"help": "Each new warning is sent once with this messaging adapter",
+					"adapters": ["telegram", "pushover", "email", "signal-cmb", "whatsapp-cmb"],
+					"allowDeactivate": true,
+					"default": "",
+					"newLine": true,
+					"xs": 12,
+					"sm": 4,
+					"md": 4,
+					"lg": 4,
+					"xl": 4
+				},
+				"notifyCleared": {
+					"type": "checkbox",
+					"label": "Also report when a warning is over",
+					"default": false,
+					"hidden": "!data.notifyInstance",
+					"xs": 12,
+					"sm": 4,
+					"md": 4,
+					"lg": 4,
+					"xl": 4
+				},
+				"_testNotification": {
+					"type": "sendTo",
+					"label": "Send test message",
+					"command": "testNotification",
+					"jsonData": "{\"instance\": \"${data.notifyInstance}\"}",
+					"icon": "send",
+					"variant": "outlined",
+					"showProcess": true,
+					"hidden": "!data.notifyInstance",
+					"disabled": "!_alive",
+					"xs": 12,
+					"sm": 4,
+					"md": 4,
+					"lg": 4,
+					"xl": 4
+				},
 				"_individual": {
 					"type": "header",
 					"text": "Individual settings (optional)",

@@ -42,5 +42,22 @@
 	"Standby up to": "Режим очікування до",
 	"Report after": "Повідомляти через",
 	"Detect failure": "Виявляти збій",
-	"Not running below": "Не працює нижче"
+	"Not running below": "Не працює нижче",
+	"Notifications": "Сповіщення",
+	"Send warnings with": "Надсилати попередження через",
+	"Each new warning is sent once with this messaging adapter": "Кожне нове попередження надсилається один раз через цей адаптер повідомлень",
+	"Also report when a warning is over": "Також повідомляти, коли попередження знято",
+	"Send test message": "Надіслати тестове повідомлення",
+	"This is a test message.": "Це тестове повідомлення.",
+	"Test message sent": "Тестове повідомлення надіслано",
+	"Select a messaging adapter first": "Спочатку виберіть адаптер повідомлень",
+	"The messaging adapter is not running": "Адаптер повідомлень не запущено",
+	"%s W, %s per year": "%s Вт, %s на рік",
+	"Warning is over: %s": "Попередження знято: %s",
+	"Today": "Сьогодні",
+	"This month": "Цей місяць",
+	"This year": "Цей рік",
+	"Consumption": "Споживання",
+	"Costs": "Витрати",
+	"thereof standby": "з них очікування"
 }

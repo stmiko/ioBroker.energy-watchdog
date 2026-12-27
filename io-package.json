@@ -119,6 +119,8 @@
     "pricePerKwh": 0.3,
     "currency": "€",
     "noDataHours": 24,
+    "notifyInstance": "",
+    "notifyCleared": false,
     "selectedPowerIds": [],
     "devices": []
   },

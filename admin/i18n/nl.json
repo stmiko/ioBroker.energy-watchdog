@@ -42,5 +42,22 @@
 	"Standby up to": "Stand-by tot",
 	"Report after": "Melden na",
 	"Detect failure": "Storing detecteren",
-	"Not running below": "Niet in werking onder"
+	"Not running below": "Niet in werking onder",
+	"Notifications": "Meldingen",
+	"Send warnings with": "Waarschuwingen verzenden met",
+	"Each new warning is sent once with this messaging adapter": "Elke nieuwe waarschuwing wordt één keer via deze berichtenadapter verzonden",
+	"Also report when a warning is over": "Ook melden wanneer een waarschuwing voorbij is",
+	"Send test message": "Testbericht verzenden",
+	"This is a test message.": "Dit is een testbericht.",
+	"Test message sent": "Testbericht verzonden",
+	"Select a messaging adapter first": "Selecteer eerst een berichtenadapter",
+	"The messaging adapter is not running": "De berichtenadapter is niet actief",
+	"%s W, %s per year": "%s W, %s per jaar",
+	"Warning is over: %s": "Waarschuwing voorbij: %s",
+	"Today": "Vandaag",
+	"This month": "Deze maand",
+	"This year": "Dit jaar",
+	"Consumption": "Verbruik",
+	"Costs": "Kosten",
+	"thereof standby": "waarvan stand-by"
 }

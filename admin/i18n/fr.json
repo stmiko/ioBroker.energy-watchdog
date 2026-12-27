@@ -42,5 +42,22 @@
 	"Standby up to": "Veille jusqu'à",
 	"Report after": "Signaler après",
 	"Detect failure": "Détecter une panne",
-	"Not running below": "À l'arrêt en dessous de"
+	"Not running below": "À l'arrêt en dessous de",
+	"Notifications": "Notifications",
+	"Send warnings with": "Envoyer les avertissements avec",
+	"Each new warning is sent once with this messaging adapter": "Chaque nouvel avertissement est envoyé une fois avec cet adaptateur de messagerie",
+	"Also report when a warning is over": "Signaler aussi la fin d'un avertissement",
+	"Send test message": "Envoyer un message de test",
+	"This is a test message.": "Ceci est un message de test.",
+	"Test message sent": "Message de test envoyé",
+	"Select a messaging adapter first": "Sélectionnez d'abord un adaptateur de messagerie",
+	"The messaging adapter is not running": "L'adaptateur de messagerie n'est pas démarré",
+	"%s W, %s per year": "%s W, %s par an",
+	"Warning is over: %s": "Avertissement terminé : %s",
+	"Today": "Aujourd'hui",
+	"This month": "Ce mois-ci",
+	"This year": "Cette année",
+	"Consumption": "Consommation",
+	"Costs": "Coûts",
+	"thereof standby": "dont veille"
 }

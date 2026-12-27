@@ -5,6 +5,7 @@ export const COMMANDS: { command: string; write: boolean }[] = [
 	{ command: 'getDevices', write: false },
 	{ command: 'getPowerHistory', write: false },
 	{ command: 'getOverviewUrl', write: false },
+	{ command: 'testNotification', write: true },
 ];
 
 export const HELP = `ioBroker.energy-watchdog: monitors the power of metered devices and warns about long standby, failures,
@@ -13,16 +14,20 @@ unusually high consumption and missing values. The active warnings can be read f
 Commands (sendTo energy-watchdog.0):
 - help {}: this text; answer {help, commands}
 - getPowerSources: only for the settings page
-- getDevices {}: monitored devices with their current values; answer {language, devices: [{id, name, power (W), voltage (V),
-  current (A), on, switch, warnings}]}, unknown values are null. switch = data point that switches the device
+- getDevices {}: monitored devices with their current values; answer {language, currency, devices: [{id, name, power (W), voltage (V),
+  current (A), on, switch, warnings, consumption: {today, month, year}}]}, unknown values are null. Each period has
+  {energy (kWh), cost, standbyEnergy (kWh), standbyCost}; standby is a part of energy and cost. switch = data point that switches the device
 - getPowerHistory {id}: power of a device of the last 24 hours, id from getDevices; answer {points: [[time in ms, W], ...]},
   a value is valid until the next one
 - getOverviewUrl: only for the settings page
+- testNotification {instance}: sends a test message to the user with a messaging adapter, e.g. "telegram.0";
+  answer {result} or {error}
 
 States (energy-watchdog.0.*):
 - info.activeWarnings: number of active warnings
 - info.messages: the active warnings as English text, one per line
 - devices.<device>.*: power (W), standby, failure, highPower, noData (true = warning), standbyPower (W), standbyCostPerYear
+- devices.<device>.today|month|year.*: energy (kWh), cost, standbyEnergy (kWh), standbyCost, calculated from the power
 
 Notes:
 - Show the names of the devices, not the IDs.

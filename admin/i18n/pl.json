@@ -42,5 +42,22 @@
 	"Standby up to": "Tryb czuwania do",
 	"Report after": "Zgłaszaj po",
 	"Detect failure": "Wykrywaj awarię",
-	"Not running below": "Nie działa poniżej"
+	"Not running below": "Nie działa poniżej",
+	"Notifications": "Powiadomienia",
+	"Send warnings with": "Wysyłaj ostrzeżenia przez",
+	"Each new warning is sent once with this messaging adapter": "Każde nowe ostrzeżenie jest wysyłane raz przez ten adapter wiadomości",
+	"Also report when a warning is over": "Powiadamiaj też o ustąpieniu ostrzeżenia",
+	"Send test message": "Wyślij wiadomość testową",
+	"This is a test message.": "To jest wiadomość testowa.",
+	"Test message sent": "Wiadomość testowa wysłana",
+	"Select a messaging adapter first": "Najpierw wybierz adapter wiadomości",
+	"The messaging adapter is not running": "Adapter wiadomości nie jest uruchomiony",
+	"%s W, %s per year": "%s W, %s rocznie",
+	"Warning is over: %s": "Ostrzeżenie ustąpiło: %s",
+	"Today": "Dzisiaj",
+	"This month": "Ten miesiąc",
+	"This year": "Ten rok",
+	"Consumption": "Zużycie",
+	"Costs": "Koszty",
+	"thereof standby": "w tym czuwanie"
 }
