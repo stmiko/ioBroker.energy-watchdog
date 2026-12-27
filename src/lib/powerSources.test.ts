@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { COMMANDS, HELP } from './help';
-import { findPowerSources, isPowerSource, sourceToId, type SourceObject } from './powerSources';
+import { findPowerSources, hasId, isMeasured, isPowerSource, sourceToId, type SourceObject } from './powerSources';
 
 function state(common: SourceObject['common']): SourceObject {
 	return { type: 'state', common: { type: 'number', read: true, ...common } };
@@ -18,7 +18,7 @@ describe('powerSources => isPowerSource', () => {
 	it('accepts values without unit by role or ID', () => {
 		assert.equal(isPowerSource('a.0.b.x', state({ role: 'value.power' })), true);
 		assert.equal(isPowerSource('mqtt.0.plug.ENERGY_Power', state({ role: 'state' })), true);
-		assert.equal(isPowerSource('mqtt.0.plug.leistung', state({ role: 'state' })), true);
+		assert.equal(isPowerSource('mqtt.0.plug.power', state({ role: 'state' })), true);
 	});
 
 	it('rejects energy meters, switches, set points and other values', () => {
@@ -66,6 +66,28 @@ describe('powerSources => findPowerSources', () => {
 
 	it('creates a single ID part', () => {
 		assert.equal(sourceToId('shelly.0.SHPLG#1#1.Relay0.Power'), 'shelly_0_SHPLG_1_1_Relay0_Power');
+	});
+});
+
+describe('powerSources => isMeasured', () => {
+	const value = (ack: boolean): ioBroker.State => ({ val: 5, ack, ts: 0, lc: 0, from: '' });
+
+	it('ignores values of devices that are not confirmed', () => {
+		assert.equal(isMeasured('shelly.0.plug.power', value(true)), true);
+		assert.equal(isMeasured('shelly.0.plug.power', value(false)), false);
+	});
+
+	it('accepts all values written by scripts', () => {
+		for (const id of ['0_userdata.0.power', 'javascript.0.power', 'alias.0.power']) {
+			assert.equal(isMeasured(id, value(false)), true);
+		}
+	});
+});
+
+describe('powerSources => hasId', () => {
+	it('ignores upper and lower case', () => {
+		assert.equal(hasId(new Set(['mqtt_0_Plug']), 'mqtt_0_plug'), true);
+		assert.equal(hasId(new Set(['mqtt_0_Plug']), 'mqtt_0_plug2'), false);
 	});
 });
 

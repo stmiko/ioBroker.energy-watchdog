@@ -59,6 +59,29 @@ tests.integration(path.join(__dirname, '..'), {
 					common: { name: 'My name', type: 'boolean', role: 'indicator', read: true, write: false },
 					native: {},
 				});
+				for (const name of ['with_history', 'without_history']) {
+					await harness.objects.setObjectAsync(`energy-watchdog.0.devices.${name}`, {
+						type: 'device',
+						common: { name },
+						native: {},
+					});
+					await harness.objects.setObjectAsync(`energy-watchdog.0.devices.${name}.standby`, {
+						type: 'state',
+						common: {
+							name: 'Standby',
+							type: 'boolean',
+							role: 'indicator.alarm',
+							read: true,
+							write: false,
+							...(name === 'with_history' && { custom: { 'history.0': { enabled: true } } }),
+						},
+						native: {},
+					});
+					await harness.states.setStateAsync(`energy-watchdog.0.devices.${name}.standby`, {
+						val: true,
+						ack: true,
+					});
+				}
 				await harness.startAdapterAndWait();
 
 				const sources = await ask(harness, 'getPowerSources');
@@ -82,6 +105,13 @@ tests.integration(path.join(__dirname, '..'), {
 				assert.equal(devices[0].voltage, null);
 				assert.equal(devices[0].on, true);
 				assert.deepEqual(Object.keys(devices[0].consumption), ['today', 'month', 'year']);
+				const kept = 'energy-watchdog.0.devices.with_history.standby';
+				assert.ok((await harness.objects.getObjectAsync(kept))?.common.custom['history.0'].enabled);
+				assert.equal((await harness.states.getStateAsync(kept)).val, false);
+				for (const id of ['without_history', 'without_history.standby']) {
+					assert.equal(!!(await harness.objects.getObjectAsync(`energy-watchdog.0.devices.${id}`)), false);
+				}
+
 				const renamed = await harness.objects.getObjectAsync(renamedId);
 				assert.equal(renamed.common.name, 'My name');
 				assert.equal((await harness.objects.getObjectAsync(deviceId)).common.name, 'My device');
@@ -120,6 +150,21 @@ tests.integration(path.join(__dirname, '..'), {
 				const since = Date.now() - 2 * 3600000;
 				await harness.states.setStateAsync(powerId, { val: 2500, ack: true, ts: since, lc: since });
 
+				const freezerId = '0_userdata.0.freezer';
+				const switchId = '0_userdata.0.freezer_switch';
+				await harness.objects.setObjectAsync(freezerId, {
+					type: 'state',
+					common: { name: 'Power', type: 'number', role: 'value.power', unit: 'W', read: true, write: false },
+					native: {},
+				});
+				await harness.objects.setObjectAsync(switchId, {
+					type: 'state',
+					common: { name: 'Switch', type: 'boolean', role: 'switch', read: true, write: true },
+					native: {},
+				});
+				await harness.states.setStateAsync(freezerId, { val: 0, ack: true, ts: since, lc: since });
+				await harness.states.setStateAsync(switchId, { val: false, ack: true });
+
 				// fake messenger
 				const received = [];
 				await harness.states.setStateAsync('system.adapter.telegram.0.alive', { val: true, ack: true });
@@ -137,13 +182,28 @@ tests.integration(path.join(__dirname, '..'), {
 				});
 
 				await harness.changeAdapterConfig('energy-watchdog', {
-					native: { selectedPowerIds: [powerId], notifyInstance: 'telegram.0' },
+					native: {
+						selectedPowerIds: [powerId],
+						notifyInstance: 'telegram.0',
+						devices: [
+							{
+								enabled: true,
+								name: 'Freezer',
+								powerId: freezerId,
+								switchId,
+								checkFailure: true,
+								failureMinutes: 60,
+							},
+						],
+					},
 				});
 				await harness.startAdapterAndWait();
 				for (let i = 0; i < 100 && !received.length; i++) {
 					await wait(100);
 				}
-				assert.deepEqual(received, ['Energy watchdog\nHeater: Unusually high consumption (2500 W)']);
+				assert.deepEqual(received, [
+					'Energy watchdog\nFreezer: Socket is switched off\nHeater: Unusually high consumption (2500 W)',
+				]);
 
 				// still above the limit, no second message
 				await harness.states.setStateAsync(powerId, { val: 2600, ack: true });
@@ -151,6 +211,13 @@ tests.integration(path.join(__dirname, '..'), {
 				assert.deepEqual(answer, { result: 'Test message sent' });
 				await wait(1000);
 				assert.deepEqual(received.slice(1), ['Energy watchdog\nThis is a test message.']);
+
+				// switched on, but still not running
+				await harness.states.setStateAsync(switchId, { val: true, ack: true });
+				await harness.states.setStateAsync(freezerId, { val: 0, ack: true });
+				await wait(1000);
+				const messages = (await harness.states.getStateAsync('energy-watchdog.0.info.messages')).val;
+				assert.match(messages, /Freezer: possible failure/);
 
 				const failed = await ask(harness, 'testNotification', { instance: 'pushover.0' });
 				assert.deepEqual(failed, { error: 'The messaging adapter is not running' });

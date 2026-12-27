@@ -104,6 +104,8 @@ A single value outside of the range restarts the time of a rule. A warning disap
 #### Example: freezer
 A freezer cools in cycles, with breaks between them. Only a break that is much longer than usual is a failure. Look at the power curve in the overview to see how long the normal breaks are and choose a clearly longer time for **Report after**. Leave **Detect standby** off, the breaks are normal.
 
+If the socket is switched off, the device does not run either. The warning is then "Socket is switched off" instead of "Possible failure". This needs a data point for the switch. Leave **Detect failure** off for devices that you switch off on purpose.
+
 #### Example: coffee machine
 This coffee machine draws 2.4 W in standby and should be reported after 30 minutes instead of 2 hours. The switch belongs to another device in ioBroker and is therefore selected by hand.
 
@@ -122,7 +124,7 @@ The tab **Overview** shows voltage, current, power, consumption, active warnings
 | `info.messages` | Active warnings as text, one per line |
 | `devices.<device>.power` | Current power in W |
 | `devices.<device>.standby` | In standby for too long |
-| `devices.<device>.failure` | Possible failure |
+| `devices.<device>.failure` | Possible failure, or the socket was switched off for too long |
 | `devices.<device>.highPower` | Unusually high consumption |
 | `devices.<device>.noData` | No new values |
 | `devices.<device>.standbyPower` | Average power in W during the reported standby, otherwise 0 |
@@ -161,6 +163,14 @@ on({ id: 'energy-watchdog.0.info.messages', change: 'ne' }, obj => {
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+* (stmiko) The warning says that the socket is switched off instead of reporting a possible failure
+* (stmiko) Objects of removed devices are kept if they have custom settings, e.g. history
+* (stmiko) Values of devices are only used if they are confirmed (ack)
+* (stmiko) Devices whose IDs differ only in upper and lower case are reported as duplicates
+* (stmiko) Data points without unit and role are only found by English names
+* (stmiko) Added an own icon
+
 ### 0.1.2 (2026-12-27)
 * (stmiko) js-controller 7.0.7 or newer is required
 * (stmiko) Fixed devices with names in other scripts, e.g. Cyrillic, that were not monitored

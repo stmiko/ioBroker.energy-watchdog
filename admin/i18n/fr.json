@@ -65,5 +65,6 @@
 	"Standby power": "Puissance en veille",
 	"Standby costs per year": "Coûts de veille par an",
 	"Standby consumption": "Consommation en veille",
-	"Standby costs": "Coûts de veille"
+	"Standby costs": "Coûts de veille",
+	"Socket is switched off": "La prise est éteinte"
 }

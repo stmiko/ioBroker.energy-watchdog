@@ -302,7 +302,10 @@
 			cells[1].textContent = format(cost, currency, 2);
 			cells[2].textContent = `${format(standbyEnergy, 'kWh', 2)} / ${format(standbyCost, currency, 2)}`;
 		}
-		card.warning.textContent = device.warnings.map(key => t(WARNINGS[key])).join(', ');
+		const isOff = device.switch && device.on === false;
+		card.warning.textContent = device.warnings
+			.map(key => t(isOff && key === 'failure' ? 'Socket is switched off' : WARNINGS[key]))
+			.join(', ');
 		card.warning.hidden = !device.warnings.length;
 	}
 

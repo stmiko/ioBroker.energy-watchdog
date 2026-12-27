@@ -19,7 +19,7 @@ export interface SourceObject {
 	};
 }
 
-const POWER_ID = /(^|[_-])(power|leistung|watts?)$/i; // for states without unit and role, e.g. from MQTT
+const POWER_ID = /(^|[_-])(power|watts?)$/i; // for states without unit and role, e.g. from MQTT
 
 export function lastPart(id: string): string {
 	return id.slice(id.lastIndexOf('.') + 1);
@@ -84,6 +84,15 @@ export function findPowerSources(
 			return { value: id, label, description: id, noTranslation: true };
 		})
 		.sort((a, b) => a.label.localeCompare(b.label) || a.value.localeCompare(b.value));
+}
+
+// Scripts often write their own data points without ack, aliases pass it on
+export function isMeasured(id: string, state: ioBroker.State): boolean {
+	return state.ack || /^(0_userdata|javascript|alias)\./.test(id);
+}
+
+export function hasId(ids: Iterable<string>, id: string): boolean {
+	return [...ids].some(entry => entry.toLowerCase() === id.toLowerCase());
 }
 
 export function sourceToId(powerId: string): string {

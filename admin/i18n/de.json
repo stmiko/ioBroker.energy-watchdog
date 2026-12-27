@@ -65,5 +65,6 @@
 	"Standby power": "Leistung im Standby",
 	"Standby costs per year": "Standby-Kosten pro Jahr",
 	"Standby consumption": "Verbrauch im Standby",
-	"Standby costs": "Kosten durch Standby"
+	"Standby costs": "Kosten durch Standby",
+	"Socket is switched off": "Steckdose ist ausgeschaltet"
 }

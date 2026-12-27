@@ -17,7 +17,15 @@ import { EnergyMeter, PERIODS, type Consumption, type Period } from './lib/energ
 import { COMMANDS, HELP } from './lib/help';
 import { createMessage, getErrorMessage, getSendError, isMessenger, NotificationTracker } from './lib/notifications';
 import { PowerHistory } from './lib/powerHistory';
-import { findPowerSources, getDeviceName, sourceToId, UNIT_FACTORS, type SourceObject } from './lib/powerSources';
+import {
+	findPowerSources,
+	getDeviceName,
+	hasId,
+	isMeasured,
+	sourceToId,
+	UNIT_FACTORS,
+	type SourceObject,
+} from './lib/powerSources';
 import {
 	CURRENT_FACTORS,
 	findRelatedStates,
@@ -50,6 +58,7 @@ const WARNING_LABELS: Record<(typeof WARNINGS)[number], string> = {
 	highPower: 'Unusually high consumption',
 	noData: 'No new values',
 };
+const SWITCHED_OFF = 'Socket is switched off'; // instead of a failure
 
 interface DeviceOverview {
 	id: string;
@@ -76,6 +85,7 @@ interface MonitoredDevice {
 	related: RelatedStates;
 	highPowerAbove: number; // W
 	written?: Record<Period, Consumption>; // last values in the states
+	switchedOff?: boolean; // during the last failure
 	status?: DeviceStatus; // undefined until the first evaluation
 }
 
@@ -124,7 +134,7 @@ class EnergyWatchdog extends utils.Adapter {
 				continue;
 			}
 			const id = getDeviceId(entry.name, entry.powerId);
-			if (ids.has(id)) {
+			if (hasId(ids, id)) {
 				this.log.warn(`Device "${entry.name}" is skipped: the object ID "${id}" is already used`);
 				continue;
 			}
@@ -138,7 +148,7 @@ class EnergyWatchdog extends utils.Adapter {
 		const selected = (this.config.selectedPowerIds ?? []).filter(powerId => !individual.has(powerId));
 		for (const powerId of new Set(selected)) {
 			const id = sourceToId(powerId);
-			if (ids.has(id)) {
+			if (hasId(ids, id)) {
 				this.log.warn(`Data point "${powerId}" is skipped: the object ID "${id}" is already used`);
 				continue;
 			}
@@ -286,7 +296,8 @@ class EnergyWatchdog extends utils.Adapter {
 		if (this.config.selectedPowerIds?.includes(powerId)) {
 			return true;
 		}
-		return parsePower((await this.getForeignStateAsync(powerId))?.val) !== undefined;
+		const state = await this.getForeignStateAsync(powerId);
+		return !!state && isMeasured(powerId, state) && parsePower(state.val) !== undefined;
 	}
 
 	private get currency(): string {
@@ -434,7 +445,7 @@ class EnergyWatchdog extends utils.Adapter {
 		this.devices.push(device);
 
 		const state = await this.getForeignStateAsync(entry.powerId);
-		if (state) {
+		if (state && isMeasured(entry.powerId, state)) {
 			// lc: the value was already valid before we started
 			await this.takeValue(device, state, state.lc);
 		}
@@ -494,15 +505,30 @@ class EnergyWatchdog extends utils.Adapter {
 	private async removeOldDevices(ids: Set<string>): Promise<void> {
 		const prefix = `${this.namespace}.devices.`;
 		for (const device of await this.getDevicesAsync()) {
-			if (device._id.startsWith(prefix) && !ids.has(device._id.slice(prefix.length))) {
-				this.log.info(`Deleting objects of removed device ${device._id}`);
-				await this.delForeignObjectAsync(device._id, { recursive: true });
+			if (!device._id.startsWith(prefix) || ids.has(device._id.slice(prefix.length))) {
+				continue;
 			}
+			if (await this.hasCustomSettings(device._id)) {
+				this.log.warn(
+					`Objects of removed device ${device._id} are kept, they have custom settings, e.g. history. Delete them by hand if they are not needed.`,
+				);
+				for (const key of WARNINGS) {
+					await this.setStateChangedAsync(`${device._id}.${key}`, false, true);
+				}
+				continue;
+			}
+			this.log.info(`Deleting objects of removed device ${device._id}`);
+			await this.delObjectAsync(device._id, { recursive: true });
 		}
 	}
 
+	private async hasCustomSettings(id: string): Promise<boolean> {
+		const states = await this.getForeignObjectsAsync(`${id}.*`, 'state');
+		return Object.values(states).some(({ common }) => Object.values(common.custom ?? {}).some(Boolean));
+	}
+
 	private onStateChange(id: string, state: ioBroker.State | null | undefined): void {
-		if (state) {
+		if (state && isMeasured(id, state)) {
 			this.runSafely(this.handleValue(id, state));
 		}
 	}
@@ -557,10 +583,14 @@ class EnergyWatchdog extends utils.Adapter {
 				device.meter.setPower(undefined, now);
 			}
 
+			if (status.failure) {
+				device.switchedOff = await this.isSwitchedOff(device);
+			}
+
 			const cost = costPerYear(status.standbyPower, this.price);
 			const texts = {
 				standby: `${device.name}: in standby with ${status.standbyPower} W (${cost} ${this.currency} per year)`,
-				failure: `${device.name}: possible failure, device is not running`,
+				failure: `${device.name}: ${device.switchedOff ? 'socket is switched off' : 'possible failure, device is not running'}`,
 				highPower: `${device.name}: unusually high consumption, above ${device.highPowerAbove} W for too long`,
 				noData: `${device.name}: no new values`,
 			};
@@ -595,13 +625,21 @@ class EnergyWatchdog extends utils.Adapter {
 		this.runSafely(this.notify(active));
 	}
 
+	private async isSwitchedOff({ related }: MonitoredDevice): Promise<boolean> {
+		return !!related.switchId && isOn((await this.getForeignStateAsync(related.switchId))?.val) === false;
+	}
+
+	private getLabel(device: MonitoredDevice, key: (typeof WARNINGS)[number]): string {
+		return this.translate(key === 'failure' && device.switchedOff ? SWITCHED_OFF : WARNING_LABELS[key]);
+	}
+
 	private getNotificationText(
 		device: MonitoredDevice,
 		key: (typeof WARNINGS)[number],
 		status: DeviceStatus,
 		cost: number,
 	): string {
-		const label = this.translate(WARNING_LABELS[key]);
+		const label = this.getLabel(device, key);
 		switch (key) {
 			case 'standby':
 				return `${device.name}: ${label} (${this.translate(
@@ -627,9 +665,7 @@ class EnergyWatchdog extends utils.Adapter {
 		if (this.config.notifyCleared) {
 			for (const device of this.devices) {
 				for (const key of WARNINGS.filter(entry => changes.cleared.includes(`${device.id}.${entry}`))) {
-					lines.push(
-						`${device.name}: ${this.translate('Warning is over: %s', this.translate(WARNING_LABELS[key]))}`,
-					);
+					lines.push(`${device.name}: ${this.translate('Warning is over: %s', this.getLabel(device, key))}`);
 				}
 			}
 		}

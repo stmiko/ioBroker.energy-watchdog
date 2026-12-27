@@ -65,5 +65,6 @@
 	"Standby power": "待机功率",
 	"Standby costs per year": "每年待机费用",
 	"Standby consumption": "待机用电量",
-	"Standby costs": "待机费用"
+	"Standby costs": "待机费用",
+	"Socket is switched off": "插座已关闭"
 }

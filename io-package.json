@@ -126,8 +126,8 @@
       "help": true,
       "stateUsages": true
     },
-    "connectionType": "local",
-    "dataSource": "push",
+    "connectionType": "none",
+    "dataSource": "none",
     "adminUI": {
       "config": "json"
     },

@@ -34,12 +34,12 @@ function isVoltage(id: string, obj: SourceObject): boolean {
 	return (
 		!INTERNAL_VOLTAGE.test(lastPart(id)) &&
 		!obj.common?.role?.includes('battery') &&
-		isMeasurement(id, obj, 'value.voltage', VOLTAGE_FACTORS, /(^|[_-])(voltage|spannung)$/i)
+		isMeasurement(id, obj, 'value.voltage', VOLTAGE_FACTORS, /(^|[_-])voltage$/i)
 	);
 }
 
 function isCurrent(id: string, obj: SourceObject): boolean {
-	return isMeasurement(id, obj, 'value.current', CURRENT_FACTORS, /(^|[_-])(current|strom)$/i);
+	return isMeasurement(id, obj, 'value.current', CURRENT_FACTORS, /(^|[_-])current$/i);
 }
 
 function isSwitch(id: string, obj: SourceObject): boolean {
@@ -50,9 +50,7 @@ function isSwitch(id: string, obj: SourceObject): boolean {
 	if (['switch', 'switch.power', 'switch.light'].includes(role)) {
 		return true;
 	}
-	return (
-		type === 'boolean' && ['', 'state'].includes(role) && /^(state|switch|on|onoff|schalter)$/i.test(lastPart(id))
-	);
+	return type === 'boolean' && ['', 'state'].includes(role) && /^(state|switch|on|onoff)$/i.test(lastPart(id));
 }
 
 // Closest scope first. Without a device object only the direct parent, the next level may hold other devices.
