@@ -163,7 +163,7 @@ on({ id: 'energy-watchdog.0.info.messages', change: 'ne' }, obj => {
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.1.3 (2026-12-27)
 * (stmiko) The warning says that the socket is switched off instead of reporting a possible failure
 * (stmiko) Objects of removed devices are kept if they have custom settings, e.g. history
 * (stmiko) Values of devices are only used if they are confirmed (ack)
