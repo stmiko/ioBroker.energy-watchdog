@@ -161,7 +161,7 @@ on({ id: 'energy-watchdog.0.info.messages', change: 'ne' }, obj => {
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.1.2 (2026-12-27)
 * (stmiko) js-controller 7.0.7 or newer is required
 * (stmiko) Fixed devices with names in other scripts, e.g. Cyrillic, that were not monitored
 * (stmiko) Fixed the overview that could stop updating after a restart of the adapter
