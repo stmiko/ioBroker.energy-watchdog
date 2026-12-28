@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "energy-watchdog",
-    "version": "0.3.1",
+    "version": "0.4.0",
     "news": {
+      "0.4.0": {
+        "en": "Standby is only reported if it is higher than usual, the overview shows the usual standby with its costs per year\nDevices that are online but only send changes are learned completely and not reported as missing\nNew devices are reported once and suggested for monitoring",
+        "de": "Nur wenn er höher als üblich ist, zeigt die Übersicht den normalen Standby mit seinen Kosten pro Jahr\nGeräte, die online sind, aber nur Änderungen senden, werden erkannt und nicht vermisst\nNeue Geräte werden einmal gemeldet und überwacht",
+        "ru": "Информация о режиме ожидания приводится только в том случае, если оно превышает обычное значение; в обзоре показан обычный резервный режим с указанием затрат в год\nУстройства, подключенные к сети, но отправляющие только изменения, полностью распознаются и не считаются пропавшими\nО новых устройствах сообщается один раз и предлагается для мониторинга",
+        "pt": "A espera só é relatada se for maior que o normal, a visão geral mostra a espera normal com seus custos por ano\nDispositivos online, mas que só enviam alterações, são aprendidos e não perdidos.\nNovos aparelhos são relatados uma vez e sugeridos",
+        "nl": "Stand-by wordt alleen gerapporteerd als deze hoger is dan normaal. Het overzicht toont de gebruikelijke stand-by met de kosten per jaar\nApparaten die online zijn, maar alleen wijzigingen verzenden, worden volledig aangeleerd en niet als vermist opgegeven\nNieuwe apparaten worden één keer gemeld en voorgesteld voor monitoring",
+        "fr": "La veille n'est signalée que si elle est plus élevée que d'habitude. L'aperçu indique les coûts annuels\nLes appareils en ligne qui n'envoient que des modifications sont appris et ne sont pas signalés comme manquants\nLes nouveaux appareils sont signalés et suggérés pour suivi",
+        "it": "Lo standby viene segnalato solo se è più alto del solito, la panoramica mostra i costi annui\nI dispositivi online che inviano solo modifiche vengono appresi e non risultano mancanti\nI nuovi dispositivi sono segnalati una volta e monitorati",
+        "es": "El modo de espera solo se indica si es superior a lo habitual. El resumen muestra el modo de espera habitual con sus costes anuales\nLos dispositivos que están en línea pero solo envían cambios se detectan por completo y no se notifican\nLos nuevos dispositivos se denuncian una vez y se sugieren",
+        "pl": "Tryb czuwania jest zgłaszany tylko wtedy, gdy jest wyższy niż zwykle, przegląd pokazuje zwykły tryb gotowości wraz z jego kosztami rocznymi\nUrządzenia, które są online, ale wysyłają tylko zmiany, są całkowicie uczone i nie są zgłaszane jako brakujące\nNowe urządzenia są zgłaszane raz i sugerowane do monitorowania",
+        "uk": "Режим очікування повідомляється лише в тому випадку, якщо він вищий, ніж зазвичай, огляд показує звичайний режим очікування з його витратами на рік\nПристрої, які перебувають в Інтернеті, але надсилають лише зміни, вивчаються повністю і не повідомляються як відсутні\nНові пристрої повідомляються один раз і пропонуються для моніторингу",
+        "zh-cn": "仅在待机时间高于平时时才报告待机状态，概述显示了通常的待机状态及其每年的成本\n联机但只能发送更改的设备会被完全识别，不会报告为丢失\n新设备只报告一次，建议进行监控"
+      },
       "0.3.1": {
         "en": "Standby is not reported anymore while the normal use of a device is being learned",
         "de": "Standby wird nicht mehr gemeldet, solange ein Gerät erlernt wird",
@@ -80,19 +93,6 @@
         "pl": "Wymagany jest js-controller 7.0.7 lub nowszy\nNaprawiono urządzenia z nazwami w innych skryptach, np. cyrylicy, które nie były monitorowane\nNaprawiono przegląd, który mógł zatrzymać aktualizację po ponownym uruchomieniu adaptera\nNazwy obiektów zmienionych przez użytkownika są przechowywane\nNazwy nowych obiektów są dostępne we wszystkich językach\nStany są pisane tylko wtedy, gdy coś się zmieniło\nAdministrator pokazuje, które punkty danych są używane przez adapter\nPrzegląd ukrywa brakujące wartości i urządzenia bez wartości mocy\nPunkty danych, które nigdy nie wysłały wartości, nie są już oferowane w wyborze urządzenia",
         "uk": "Потрібен js-контролер 7.0.7 або новішої версії\nВиправлені пристрої з іменами в інших скриптах, наприклад кирилиці, які не контролювалися\nВиправлено огляд, який може припинити оновлення після перезавантаження адаптера\nЗберігаються назви об'єктів, змінених користувачем\nНазви нових об'єктів доступні на всіх мовах\nСтани пишуться лише в тому випадку, якщо щось змінилося\nАдміністратор показує, які точки даних використовуються адаптером\nОгляд приховує відсутні значення та пристрої без значень потужності\nТочки даних, які ніколи не надсилали значення, більше не пропонуються у виборі пристрою",
         "zh-cn": "需要 js-controller 7.0.7 或更高版本\n修复了带有其他脚本（例如西里尔字母）名称但未被监控的设备\n修复了重新启动适配器后可能停止更新的概述\n保留用户更改的对象的名称\n所有语言均提供新对象的名称\n只有在发生变化时才写入状态\n管理员显示适配器使用了哪些数据点\n概述隐藏了缺失值和没有功率值的设备\n设备选择中不再提供从未发送过值的数据点"
-      },
-      "0.1.1": {
-        "en": "Fixed a test on Windows that prevented the publication of version 0.1.0",
-        "de": "Ein Windows-Test verhinderte die Veröffentlichung von Version 0.1.0",
-        "ru": "Исправлен тест в Windows, препятствовавший публикации версии 0.1.0",
-        "pt": "Corrigido um teste no Windows que impediu a publicação da versão 0.1.0",
-        "nl": "Een test op Windows opgelost die de publicatie van versie 0.1.0 verhinderde",
-        "fr": "Correction d'un test sur Windows qui empêchait la sortie de la version 0.1.0",
-        "it": "Risolto un test su Windows che impediva la pubblicazione 0.1.0",
-        "es": "Se corrigió una prueba en Windows que impedía publicar la versión 0.1.0",
-        "pl": "Naprawiono test w systemie Windows, który uniemożliwiał publikację wersji 0.1.0",
-        "uk": "Виправлено тест на Windows, який перешкоджав публікації версії 0.1.0",
-        "zh-cn": "修复了在 Windows 上阻止发布 0.1.0 版的测试"
       }
     },
     "titleLang": {

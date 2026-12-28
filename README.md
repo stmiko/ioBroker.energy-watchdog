@@ -192,7 +192,7 @@ on({ id: 'energy-watchdog.0.info.messages', change: 'ne' }, obj => {
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.4.0 (2026-12-28)
 * (stmiko) Standby is only reported if it is higher than usual, the overview shows the usual standby with its costs per year
 * (stmiko) Devices that are online but only send changes are learned completely and not reported as missing
 * (stmiko) New devices are reported once and suggested for monitoring
