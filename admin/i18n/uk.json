@@ -80,5 +80,15 @@
 	"Switch": "Вимикач",
 	"Higher standby than usual": "Споживання в режимі очікування вище за звичайне",
 	"Usual standby: %s, %s per year": "Звичайне очікування: %s, %s на рік",
-	"New device found: %s. You can add it in the settings.": "Знайдено новий пристрій: %s. Його можна додати в налаштуваннях."
+	"New device found: %s. You can add it in the settings.": "Знайдено новий пристрій: %s. Його можна додати в налаштуваннях.",
+	"Total": "Усього",
+	"Status": "Стан",
+	"Standby": "Очікування",
+	"In use": "Працює",
+	"learning %s": "навчання %s",
+	"Usual power": "Звичайна максимальна потужність",
+	"Usual standby power": "Звичайна потужність у режимі очікування",
+	"Usual standby costs per year": "Звичайні витрати на очікування на рік",
+	"Not included in the totals": "Не враховувати в сумах",
+	"Select meters that already contain other devices, e.g. the meter of the whole house. Otherwise the consumption is counted twice.": "Виберіть лічильники, які вже включають інші пристрої, наприклад лічильник усього будинку. Інакше споживання буде враховано двічі."
 }

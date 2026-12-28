@@ -80,5 +80,15 @@
 	"Switch": "Switch",
 	"Higher standby than usual": "Higher standby than usual",
 	"Usual standby: %s, %s per year": "Usual standby: %s, %s per year",
-	"New device found: %s. You can add it in the settings.": "New device found: %s. You can add it in the settings."
+	"New device found: %s. You can add it in the settings.": "New device found: %s. You can add it in the settings.",
+	"Total": "Total",
+	"Status": "Status",
+	"Standby": "Standby",
+	"In use": "In use",
+	"learning %s": "learning %s",
+	"Usual power": "Usual power",
+	"Usual standby power": "Usual standby power",
+	"Usual standby costs per year": "Usual standby costs per year",
+	"Not included in the totals": "Not included in the totals",
+	"Select meters that already contain other devices, e.g. the meter of the whole house. Otherwise the consumption is counted twice.": "Select meters that already contain other devices, e.g. the meter of the whole house. Otherwise the consumption is counted twice."
 }

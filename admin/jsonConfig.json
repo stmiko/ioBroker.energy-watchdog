@@ -57,7 +57,9 @@
 					"type": "textSendTo",
 					"command": "getSuggestions",
 					"jsonData": "{\"known\": \"${(data.selectedPowerIds || []).concat((data.devices || []).map(d => d.powerId)).join(',')}\"}",
-					"alsoDependsOn": ["selectedPowerIds"],
+					"alsoDependsOn": [
+						"selectedPowerIds"
+					],
 					"hidden": "!_alive",
 					"newLine": true,
 					"xs": 12,
@@ -140,6 +142,30 @@
 					"lg": 4,
 					"xl": 4
 				},
+				"excludedPowerIds": {
+					"type": "selectSendTo",
+					"label": "Not included in the totals",
+					"command": "getPowerSources",
+					"multiple": true,
+					"noTranslation": true,
+					"default": [],
+					"newLine": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 12,
+					"lg": 12,
+					"xl": 12
+				},
+				"_excludedHelp": {
+					"type": "staticText",
+					"text": "Select meters that already contain other devices, e.g. the meter of the whole house. Otherwise the consumption is counted twice.",
+					"newLine": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 12,
+					"lg": 12,
+					"xl": 12
+				},
 				"_notifications": {
 					"type": "header",
 					"text": "Notifications",
@@ -155,7 +181,13 @@
 					"type": "instance",
 					"label": "Send warnings with",
 					"help": "Each new warning is sent once with this messaging adapter",
-					"adapters": ["telegram", "pushover", "email", "signal-cmb", "whatsapp-cmb"],
+					"adapters": [
+						"telegram",
+						"pushover",
+						"email",
+						"signal-cmb",
+						"whatsapp-cmb"
+					],
 					"allowDeactivate": true,
 					"default": "",
 					"newLine": true,

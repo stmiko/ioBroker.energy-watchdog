@@ -80,5 +80,15 @@
 	"Switch": "Przełącznik",
 	"Higher standby than usual": "Wyższy pobór w trybie czuwania niż zwykle",
 	"Usual standby: %s, %s per year": "Zwykłe czuwanie: %s, %s rocznie",
-	"New device found: %s. You can add it in the settings.": "Znaleziono nowe urządzenie: %s. Można je dodać w ustawieniach."
+	"New device found: %s. You can add it in the settings.": "Znaleziono nowe urządzenie: %s. Można je dodać w ustawieniach.",
+	"Total": "Razem",
+	"Status": "Status",
+	"Standby": "Czuwanie",
+	"In use": "W użyciu",
+	"learning %s": "nauka %s",
+	"Usual power": "Zwykła moc maksymalna",
+	"Usual standby power": "Zwykła moc w trybie czuwania",
+	"Usual standby costs per year": "Zwykłe koszty czuwania rocznie",
+	"Not included in the totals": "Nie uwzględniaj w sumach",
+	"Select meters that already contain other devices, e.g. the meter of the whole house. Otherwise the consumption is counted twice.": "Wybierz liczniki, które już obejmują inne urządzenia, np. licznik całego domu. W przeciwnym razie zużycie zostanie policzone podwójnie."
 }

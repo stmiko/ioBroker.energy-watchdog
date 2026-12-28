@@ -80,5 +80,15 @@
 	"Switch": "Interrupteur",
 	"Higher standby than usual": "Veille plus élevée que d'habitude",
 	"Usual standby: %s, %s per year": "Veille habituelle : %s, %s par an",
-	"New device found: %s. You can add it in the settings.": "Nouvel appareil trouvé : %s. Il peut être ajouté dans les paramètres."
+	"New device found: %s. You can add it in the settings.": "Nouvel appareil trouvé : %s. Il peut être ajouté dans les paramètres.",
+	"Total": "Total",
+	"Status": "État",
+	"Standby": "En veille",
+	"In use": "En marche",
+	"learning %s": "apprentissage %s",
+	"Usual power": "Puissance maximale habituelle",
+	"Usual standby power": "Puissance habituelle en veille",
+	"Usual standby costs per year": "Coûts de veille habituels par an",
+	"Not included in the totals": "Non inclus dans les totaux",
+	"Select meters that already contain other devices, e.g. the meter of the whole house. Otherwise the consumption is counted twice.": "Sélectionnez les compteurs qui incluent déjà d'autres appareils, par ex. le compteur de toute la maison. Sinon, la consommation est comptée deux fois."
 }

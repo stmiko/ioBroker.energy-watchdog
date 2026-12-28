@@ -175,6 +175,7 @@
     "notifyInstance": "",
     "notifyCleared": false,
     "selectedPowerIds": [],
+    "excludedPowerIds": [],
     "devices": []
   },
   "objects": [],
@@ -246,6 +247,56 @@
         "read": true,
         "write": false,
         "def": ""
+      },
+      "native": {}
+    },
+    {
+      "_id": "info.localMessages",
+      "type": "state",
+      "common": {
+        "name": {
+          "en": "Active warnings in the system language",
+          "de": "Aktive Warnungen in der Systemsprache",
+          "ru": "Активные предупреждения на языке системы",
+          "pt": "Avisos ativos no idioma do sistema",
+          "nl": "Actieve waarschuwingen in de systeemtaal",
+          "fr": "Avertissements actifs dans la langue du système",
+          "it": "Avvisi attivi nella lingua del sistema",
+          "es": "Avisos activos en el idioma del sistema",
+          "pl": "Aktywne ostrzeżenia w języku systemu",
+          "uk": "Активні попередження мовою системи",
+          "zh-cn": "系统语言的活动警告"
+        },
+        "type": "string",
+        "role": "text",
+        "read": true,
+        "write": false,
+        "def": ""
+      },
+      "native": {}
+    },
+    {
+      "_id": "info.devicesJson",
+      "type": "state",
+      "common": {
+        "name": {
+          "en": "Devices as JSON table",
+          "de": "Geräte als JSON-Tabelle",
+          "ru": "Устройства в виде таблицы JSON",
+          "pt": "Dispositivos como tabela JSON",
+          "nl": "Apparaten als JSON-tabel",
+          "fr": "Appareils sous forme de tableau JSON",
+          "it": "Dispositivi come tabella JSON",
+          "es": "Dispositivos como tabla JSON",
+          "pl": "Urządzenia jako tabela JSON",
+          "uk": "Пристрої як таблиця JSON",
+          "zh-cn": "JSON 表格形式的设备"
+        },
+        "type": "string",
+        "role": "json",
+        "read": true,
+        "write": false,
+        "def": "[]"
       },
       "native": {}
     },

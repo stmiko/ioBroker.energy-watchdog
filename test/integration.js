@@ -309,6 +309,11 @@ tests.integration(path.join(__dirname, '..'), {
 					}
 				});
 
+				// changeAdapterConfig() breaks lists that an older instance does not have yet
+				const instanceId = 'system.adapter.energy-watchdog.0';
+				const instance = await harness.objects.getObjectAsync(instanceId);
+				instance.native.excludedPowerIds = [powerId];
+				await harness.objects.setObjectAsync(instanceId, instance);
 				await harness.changeAdapterConfig('energy-watchdog', {
 					native: {
 						selectedPowerIds: [powerId, pumpId, chargerId, radioId, tvId, ...onlineIds],
@@ -344,6 +349,36 @@ tests.integration(path.join(__dirname, '..'), {
 						['Printer', 0, undefined],
 					],
 				);
+				const getValue = async id => (await harness.states.getStateAsync(`energy-watchdog.0.${id}`))?.val;
+				await waitUntil(async () => (await getValue('info.devicesJson'))?.includes('Printer'));
+				const rows = JSON.parse(await getValue('info.devicesJson'));
+				assert.deepEqual(
+					rows.map(({ name, status, warning }) => [name, status, warning]),
+					[
+						['Freezer', 'Socket is switched off', true],
+						['Heater', 'Unusually high consumption', true],
+						['Pump', 'Possible failure', true],
+						['Charger', 'Standby (learning 0/7)', false],
+						['Radio', 'In standby for too long', true],
+						['TV', 'Higher standby than usual', true],
+						['Lamp', 'Off (learning 0/7)', false],
+						['Printer', 'No new values', true],
+					],
+				);
+				// charger, radio and TV, but not the excluded heater
+				assert.equal(await getValue('total.power'), 26);
+				assert.equal(await getValue('total.today.energy'), 0);
+				assert.match(await getValue('info.localMessages'), /Radio: In standby for too long \(3 W/);
+				const getLearned = name =>
+					Promise.all(
+						['usualPower', 'usualStandbyPower', 'usualStandbyCostPerYear'].map(key =>
+							getValue(`devices.0_userdata_0_${name}.${key}`),
+						),
+					);
+				assert.deepEqual(await getLearned('tv'), [120, 8, 17.52]);
+				assert.deepEqual(await getLearned('pump'), [80, 0, 0]);
+				assert.deepEqual(await getLearned('charger'), [null, null, null]);
+
 				const { standby } = devices.find(({ name }) => name === 'TV').learning;
 				assert.deepEqual([standby.power, standby.costPerYear.toFixed(2)], [8, '17.52']);
 				await waitUntil(() => found.length);

@@ -11,6 +11,7 @@ declare global {
 			notifyInstance: string; // e.g. telegram.0, empty = off
 			notifyCleared: boolean;
 			selectedPowerIds: string[]; // devices with default limits
+			excludedPowerIds: string[]; // not in the totals
 			devices: DeviceConfig[]; // individual settings
 		}
 	}

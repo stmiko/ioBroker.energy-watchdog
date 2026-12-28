@@ -30,8 +30,22 @@ function startPeriod(key: string): StoredConsumption {
 	return { key, energy: 0, cost: 0, standbyEnergy: 0, standbyCost: 0 };
 }
 
-function round(value: number, digits: number): number {
+export function round(value: number, digits: number): number {
 	return Math.round(value * 10 ** digits) / 10 ** digits;
+}
+
+export function addUp(entries: Consumption[]): Consumption {
+	const sum = (field: keyof Consumption, digits: number): number =>
+		round(
+			entries.reduce((result, entry) => result + entry[field], 0),
+			digits,
+		);
+	return {
+		energy: sum('energy', 3),
+		cost: sum('cost', 2),
+		standbyEnergy: sum('standbyEnergy', 3),
+		standbyCost: sum('standbyCost', 2),
+	};
 }
 
 function getNextMidnight(ts: number): number {
@@ -71,6 +85,11 @@ export class EnergyMeter {
 		this.power = power;
 	}
 
+	public get isStandby(): boolean {
+		const { power, standby } = this;
+		return power !== undefined && !!standby && power >= standby.min && power <= standby.max;
+	}
+
 	public setStandby(standby: EnergyMeterConfig['standby']): void {
 		this.standby = standby;
 	}
@@ -92,14 +111,8 @@ export class EnergyMeter {
 	}
 
 	public getConsumption(): Record<Period, Consumption> {
-		const roundAll = (entry: Consumption): Consumption => ({
-			energy: round(entry.energy, 3),
-			cost: round(entry.cost, 2),
-			standbyEnergy: round(entry.standbyEnergy, 3),
-			standbyCost: round(entry.standbyCost, 2),
-		});
 		const { today, month, year } = this.periods;
-		return { today: roundAll(today), month: roundAll(month), year: roundAll(year) };
+		return { today: addUp([today]), month: addUp([month]), year: addUp([year]) };
 	}
 
 	public getStored(): Record<Period, StoredConsumption> {
@@ -110,13 +123,11 @@ export class EnergyMeter {
 		// negative = generated (solar)
 		const energy = (Math.max(0, power) * duration) / KWH;
 		const cost = energy * this.config.price;
-		const { standby } = this;
-		const isStandby = !!standby && power >= standby.min && power <= standby.max;
 		for (const period of PERIODS) {
 			const entry = this.periods[period];
 			entry.energy += energy;
 			entry.cost += cost;
-			if (isStandby) {
+			if (this.isStandby) {
 				entry.standbyEnergy += energy;
 				entry.standbyCost += cost;
 			}

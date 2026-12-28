@@ -80,5 +80,15 @@
 	"Switch": "Schalter",
 	"Higher standby than usual": "Höherer Standby als sonst",
 	"Usual standby: %s, %s per year": "Normaler Standby: %s, %s pro Jahr",
-	"New device found: %s. You can add it in the settings.": "Neues Gerät gefunden: %s. Es kann in den Einstellungen hinzugefügt werden."
+	"New device found: %s. You can add it in the settings.": "Neues Gerät gefunden: %s. Es kann in den Einstellungen hinzugefügt werden.",
+	"Total": "Gesamt",
+	"Status": "Status",
+	"Standby": "Standby",
+	"In use": "In Betrieb",
+	"learning %s": "lernt %s",
+	"Usual power": "Normale Höchstleistung",
+	"Usual standby power": "Normale Leistung im Standby",
+	"Usual standby costs per year": "Normale Standby-Kosten pro Jahr",
+	"Not included in the totals": "Nicht in den Summen enthalten",
+	"Select meters that already contain other devices, e.g. the meter of the whole house. Otherwise the consumption is counted twice.": "Zähler auswählen, die andere Geräte schon enthalten, z. B. den Zähler für das ganze Haus. Sonst wird der Verbrauch doppelt gezählt."
 }

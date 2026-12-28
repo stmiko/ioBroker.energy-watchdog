@@ -80,5 +80,15 @@
 	"Switch": "开关",
 	"Higher standby than usual": "待机功率高于平常",
 	"Usual standby: %s, %s per year": "通常待机：%s，每年 %s",
-	"New device found: %s. You can add it in the settings.": "发现新设备：%s。可以在设置中添加。"
+	"New device found: %s. You can add it in the settings.": "发现新设备：%s。可以在设置中添加。",
+	"Total": "总计",
+	"Status": "状态",
+	"Standby": "待机",
+	"In use": "使用中",
+	"learning %s": "学习中 %s",
+	"Usual power": "通常最大功率",
+	"Usual standby power": "通常待机功率",
+	"Usual standby costs per year": "每年通常待机费用",
+	"Not included in the totals": "不计入总计",
+	"Select meters that already contain other devices, e.g. the meter of the whole house. Otherwise the consumption is counted twice.": "选择已包含其他设备的电表，例如整栋房屋的电表。否则用电量会被重复计算。"
 }

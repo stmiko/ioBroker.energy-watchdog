@@ -80,5 +80,15 @@
 	"Switch": "Interruptor",
 	"Higher standby than usual": "Consumo en espera más alto de lo habitual",
 	"Usual standby: %s, %s per year": "Espera habitual: %s, %s al año",
-	"New device found: %s. You can add it in the settings.": "Nuevo dispositivo encontrado: %s. Se puede añadir en los ajustes."
+	"New device found: %s. You can add it in the settings.": "Nuevo dispositivo encontrado: %s. Se puede añadir en los ajustes.",
+	"Total": "Total",
+	"Status": "Estado",
+	"Standby": "En espera",
+	"In use": "En uso",
+	"learning %s": "aprendiendo %s",
+	"Usual power": "Potencia máxima habitual",
+	"Usual standby power": "Potencia habitual en espera",
+	"Usual standby costs per year": "Costes habituales en espera al año",
+	"Not included in the totals": "No incluir en los totales",
+	"Select meters that already contain other devices, e.g. the meter of the whole house. Otherwise the consumption is counted twice.": "Selecciona los medidores que ya incluyen otros dispositivos, p. ej., el medidor de toda la casa. De lo contrario, el consumo se cuenta dos veces."
 }

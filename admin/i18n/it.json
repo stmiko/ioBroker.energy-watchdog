@@ -80,5 +80,15 @@
 	"Switch": "Interruttore",
 	"Higher standby than usual": "Standby più alto del solito",
 	"Usual standby: %s, %s per year": "Standby abituale: %s, %s all'anno",
-	"New device found: %s. You can add it in the settings.": "Nuovo dispositivo trovato: %s. Può essere aggiunto nelle impostazioni."
+	"New device found: %s. You can add it in the settings.": "Nuovo dispositivo trovato: %s. Può essere aggiunto nelle impostazioni.",
+	"Total": "Totale",
+	"Status": "Stato",
+	"Standby": "Standby",
+	"In use": "In uso",
+	"learning %s": "apprendimento %s",
+	"Usual power": "Potenza massima abituale",
+	"Usual standby power": "Potenza abituale in standby",
+	"Usual standby costs per year": "Costi abituali di standby all'anno",
+	"Not included in the totals": "Non inclusi nei totali",
+	"Select meters that already contain other devices, e.g. the meter of the whole house. Otherwise the consumption is counted twice.": "Seleziona i contatori che includono già altri dispositivi, ad es. il contatore di tutta la casa. Altrimenti il consumo viene contato due volte."
 }

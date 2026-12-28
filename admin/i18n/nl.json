@@ -80,5 +80,15 @@
 	"Switch": "Schakelaar",
 	"Higher standby than usual": "Hoger stand-byverbruik dan normaal",
 	"Usual standby: %s, %s per year": "Normaal stand-by: %s, %s per jaar",
-	"New device found: %s. You can add it in the settings.": "Nieuw apparaat gevonden: %s. Het kan in de instellingen worden toegevoegd."
+	"New device found: %s. You can add it in the settings.": "Nieuw apparaat gevonden: %s. Het kan in de instellingen worden toegevoegd.",
+	"Total": "Totaal",
+	"Status": "Status",
+	"Standby": "Stand-by",
+	"In use": "In gebruik",
+	"learning %s": "leert %s",
+	"Usual power": "Normaal maximaal vermogen",
+	"Usual standby power": "Normaal vermogen in stand-by",
+	"Usual standby costs per year": "Normale stand-bykosten per jaar",
+	"Not included in the totals": "Niet meetellen in de totalen",
+	"Select meters that already contain other devices, e.g. the meter of the whole house. Otherwise the consumption is counted twice.": "Selecteer meters die andere apparaten al bevatten, bijv. de meter van het hele huis. Anders wordt het verbruik dubbel geteld."
 }

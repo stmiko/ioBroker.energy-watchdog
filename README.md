@@ -77,6 +77,7 @@ The adapter records the power of each device and learns from the last 28 normal 
 | Setting | Description |
 | --- | --- |
 | Devices to monitor | Devices whose normal use is learned and monitored |
+| Not included in the totals | Meters that already contain other devices, e.g. the meter of the whole house. Otherwise `total` counts the consumption twice. |
 | Price per kWh | Used to calculate the costs |
 | Currency | Shown with the costs |
 | Report missing values after | Hours without a new value until "No new values" is reported, for all devices. 0 switches this check off. Nothing is reported as long as the device is [online](#meters-that-only-send-changes). |
@@ -151,6 +152,14 @@ The tab **Overview** shows voltage, current, power, consumption, active warnings
 | --- | --- |
 | `info.activeWarnings` | Number of active warnings |
 | `info.messages` | Active warnings as text, one per line |
+| `info.localMessages` | Active warnings in the language of your ioBroker system, one per line |
+| `info.devicesJson` | All devices as [table for visualizations](#visualization), updated every 30 seconds |
+| `total.power` | Current power of all devices in W |
+| `total.today.*`, `month.*`, `year.*` | [Consumption](#consumption) of all devices, with the same states as for a single device |
+| `devices.<device>.status` | Status as text: the active warning, otherwise off, standby or in use, with the progress of the learning |
+| `devices.<device>.usualPower` | Highest normal power in W, empty until it is learned |
+| `devices.<device>.usualStandbyPower` | Usual power in standby in W, 0 = no standby, empty until it is learned |
+| `devices.<device>.usualStandbyCostPerYear` | Costs per year of the usual standby, empty until they are learned |
 | `devices.<device>.power` | Current power in W |
 | `devices.<device>.standby` | Higher standby than usual, or in standby for too long |
 | `devices.<device>.failure` | Possible failure, or the socket was switched off for too long |
@@ -160,6 +169,9 @@ The tab **Overview** shows voltage, current, power, consumption, active warnings
 | `devices.<device>.today.*`, `month.*`, `year.*` | [Consumption](#consumption): `energy` (kWh), `cost`, `standbyEnergy` (kWh) and `standbyCost` |
 | `devices.<device>.standbyCostPerYear` | Costs per year if the device stayed in this standby all the time, otherwise 0 |
 
+### Visualization
+All states can be used directly in vis and other visualizations. For a list of all devices select `info.devicesJson` in a JSON table widget. New devices appear there by themselves. The columns are `name`, `status`, `power`, `energyToday`, `costToday`, `energyMonth`, `costMonth`, `energyYear`, `costYear`, `standbyCostPerYear` (usual standby) and `warning`.
+
 ### Consumption
 The adapter adds up the power of each device to the real consumption in kWh and its costs for today, this month and this year. The part that was used in standby is shown separately.
 
@@ -167,6 +179,7 @@ The adapter adds up the power of each device to the real consumption in kWh and 
 * The costs use the price at the time of the consumption. A new price does not change the past.
 * The time while the adapter is stopped and the time with the warning "No new values" are not counted.
 * Standby is counted from the first minute, but not for devices without standby and not with fixed limits without **Detect standby**.
+* The totals add up the devices that are monitored now. If you remove a device, its consumption is no longer included.
 * The accuracy depends on how often the meter sends its power. The values can differ slightly from the counter of the meter.
 
 ### Notifications
@@ -192,6 +205,12 @@ on({ id: 'energy-watchdog.0.info.messages', change: 'ne' }, obj => {
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+* (stmiko) Added the power, consumption and costs of all devices together, meters of the whole house can be excluded
+* (stmiko) Added the status as text and the learned values of each device
+* (stmiko) Added a JSON table of all devices for visualizations
+* (stmiko) Added the active warnings in the system language
+
 ### 0.4.0 (2026-12-28)
 * (stmiko) Standby is only reported if it is higher than usual, the overview shows the usual standby with its costs per year
 * (stmiko) Devices that are online but only send changes are learned completely and not reported as missing

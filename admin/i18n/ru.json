@@ -80,5 +80,15 @@
 	"Switch": "Выключатель",
 	"Higher standby than usual": "Потребление в режиме ожидания выше обычного",
 	"Usual standby: %s, %s per year": "Обычное ожидание: %s, %s в год",
-	"New device found: %s. You can add it in the settings.": "Найдено новое устройство: %s. Его можно добавить в настройках."
+	"New device found: %s. You can add it in the settings.": "Найдено новое устройство: %s. Его можно добавить в настройках.",
+	"Total": "Всего",
+	"Status": "Состояние",
+	"Standby": "Режим ожидания",
+	"In use": "Работает",
+	"learning %s": "обучение %s",
+	"Usual power": "Обычная максимальная мощность",
+	"Usual standby power": "Обычная мощность в режиме ожидания",
+	"Usual standby costs per year": "Обычные расходы на режим ожидания в год",
+	"Not included in the totals": "Не учитывать в суммах",
+	"Select meters that already contain other devices, e.g. the meter of the whole house. Otherwise the consumption is counted twice.": "Выберите счётчики, которые уже включают другие устройства, например счётчик всего дома. Иначе потребление будет учтено дважды."
 }

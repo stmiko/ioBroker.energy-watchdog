@@ -32,9 +32,12 @@ Commands (sendTo energy-watchdog.0):
 
 States (energy-watchdog.0.*):
 - info.activeWarnings: number of active warnings
-- info.messages: the active warnings as English text, one per line
+- info.messages: the active warnings as English text, one per line; info.localMessages: the same in the system language
+- info.devicesJson: JSON table of all devices for visualizations
+- total.power (W), total.today|month|year.*: all devices together, without the meters the user has excluded
 - devices.<device>.*: power (W), standby, failure, highPower, noData (true = warning; failure is also true if
-  the socket was switched off for too long, see info.messages), standbyPower (W), standbyCostPerYear
+  the socket was switched off for too long, see info.messages), standbyPower (W), standbyCostPerYear, status (text in the system
+  language), usualPower (W), usualStandbyPower (W), usualStandbyCostPerYear (learned, null = not known yet)
 - devices.<device>.today|month|year.*: energy (kWh), cost, standbyEnergy (kWh), standbyCost, calculated from the power
 
 Notes:
