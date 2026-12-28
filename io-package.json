@@ -170,6 +170,7 @@
   },
   "native": {
     "pricePerKwh": 0.3,
+    "priceId": "",
     "currency": "€",
     "noDataHours": 24,
     "notifyInstance": "",

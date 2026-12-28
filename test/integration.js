@@ -286,6 +286,30 @@ tests.integration(path.join(__dirname, '..'), {
 					path.join(directory, 'usage.json'),
 					JSON.stringify({ [pumpId]: days, [radioId]: unusedDays, [tvId]: tvDays }),
 				);
+				// the pump needs more every week
+				const today = new Date();
+				const archivedDays = Array.from({ length: 130 }, (_value, index) => ({
+					key: new Date(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate() - 130 + index))
+						.toISOString()
+						.slice(0, 10),
+					energy: index < 100 ? 0.5 : 0.8,
+					cost: 0,
+					standbyEnergy: 0,
+					standbyCost: 0,
+					hours: 24,
+				}));
+				await writeFile(
+					path.join(directory, 'archive.json'),
+					JSON.stringify({ [pumpId]: { days: archivedDays, months: [] } }),
+				);
+
+				const priceId = '0_userdata.0.price';
+				await harness.objects.setObjectAsync(priceId, {
+					type: 'state',
+					common: { name: 'Price', type: 'number', role: 'value', unit: 'ct/kWh', read: true, write: false },
+					native: {},
+				});
+				await harness.states.setStateAsync(priceId, { val: 40, ack: true });
 				await writeFile(
 					path.join(directory, 'suggestions.json'),
 					JSON.stringify({ known: ['test.0.Toaster.power'] }),
@@ -317,6 +341,7 @@ tests.integration(path.join(__dirname, '..'), {
 				await harness.changeAdapterConfig('energy-watchdog', {
 					native: {
 						selectedPowerIds: [powerId, pumpId, chargerId, radioId, tvId, ...onlineIds],
+						priceId,
 						notifyInstance: 'telegram.0',
 						devices: [
 							{
@@ -333,7 +358,7 @@ tests.integration(path.join(__dirname, '..'), {
 				await harness.startAdapterAndWait();
 				await waitUntil(() => received.length);
 				assert.deepEqual(received, [
-					'Energy watchdog\nFreezer: Socket is switched off\nHeater: Unusually high consumption (2500 W)\nPump: Possible failure\nRadio: In standby for too long (3 W, 7.88 € per year)\nTV: Higher standby than usual (20 W, 52.56 € per year)\nPrinter: No new values',
+					'Energy watchdog\nFreezer: Socket is switched off\nHeater: Unusually high consumption (2500 W)\nPump: Possible failure\nPump: Consumption is slowly rising (0.80 kWh per day, 3 months ago 0.50 kWh)\nRadio: In standby for too long (3 W, 7.88 € per year)\nTV: Higher standby than usual (20 W, 52.56 € per year)\nPrinter: No new values',
 				]);
 				const { devices } = await ask(harness, 'getDevices');
 				assert.deepEqual(
@@ -407,6 +432,22 @@ tests.integration(path.join(__dirname, '..'), {
 				await harness.states.setStateAsync(freezerId, { val: 0, ack: true });
 				await waitUntil(async () => (await getMessages()).includes('Freezer'));
 				assert.match(await getMessages(), /Freezer: possible failure/);
+
+				const measureCostPerKwh = async () => {
+					const getConsumption = async () =>
+						(await ask(harness, 'getDevices')).devices.find(({ name }) => name === 'Heater').consumption
+							.today;
+					const before = await getConsumption();
+					await harness.states.setStateAsync(powerId, { val: 1e10, ack: true });
+					await wait(300);
+					await harness.states.setStateAsync(powerId, { val: 2600, ack: true });
+					await waitUntil(async () => (await getConsumption()).energy > before.energy + 1);
+					const after = await getConsumption();
+					return ((after.cost - before.cost) / (after.energy - before.energy)).toFixed(2);
+				};
+				assert.equal(await measureCostPerKwh(), '0.40');
+				await harness.states.setStateAsync(priceId, { val: 25, ack: true });
+				assert.equal(await measureCostPerKwh(), '0.25');
 
 				const failed = await ask(harness, 'testNotification', { instance: 'pushover.0' });
 				assert.deepEqual(failed, { error: 'The messaging adapter is not running' });

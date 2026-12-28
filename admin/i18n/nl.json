@@ -90,5 +90,9 @@
 	"Usual standby power": "Normaal vermogen in stand-by",
 	"Usual standby costs per year": "Normale stand-bykosten per jaar",
 	"Not included in the totals": "Niet meetellen in de totalen",
-	"Select meters that already contain other devices, e.g. the meter of the whole house. Otherwise the consumption is counted twice.": "Selecteer meters die andere apparaten al bevatten, bijv. de meter van het hele huis. Anders wordt het verbruik dubbel geteld."
+	"Select meters that already contain other devices, e.g. the meter of the whole house. Otherwise the consumption is counted twice.": "Selecteer meters die andere apparaten al bevatten, bijv. de meter van het hele huis. Anders wordt het verbruik dubbel geteld.",
+	"Consumption is slowly rising": "Verbruik stijgt langzaam",
+	"%s kWh per day, 3 months ago %s kWh": "%s kWh per dag, 3 maanden geleden %s kWh",
+	"Data point with the current price": "Datapunt met de huidige prijs",
+	"Only for tariffs with a changing price. Leave it empty for a fixed price. The price per kWh above is then used for costs per year, enter your average price.": "Alleen voor tarieven met een wisselende prijs. Leeg laten bij een vaste prijs. De prijs per kWh hierboven geldt dan voor de kosten per jaar, vul daar de gemiddelde prijs in."
 }

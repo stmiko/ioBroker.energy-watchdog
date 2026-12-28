@@ -89,6 +89,34 @@ describe('EnergyMeter', () => {
 		assert.equal(new EnergyMeter(CONFIG, 0, stored).getConsumption().year.energy, 1);
 	});
 
+	it('uses a new price only from now on', () => {
+		const meter = new EnergyMeter(CONFIG, T0);
+		meter.setPower(1000, T0);
+		run(meter, T0, 60);
+		meter.setPrice(0.2, T0 + 60 * MIN);
+		run(meter, T0 + 60 * MIN, 60);
+		assert.equal(meter.getConsumption().today.cost, 0.7);
+	});
+
+	it('hands over completed days and months, also after a restart', () => {
+		const completed: unknown[] = [];
+		const onCompleted: EnergyMeterConfig['onCompleted'] = (period, { key, energy, hours }) =>
+			completed.push([period, key, energy, hours]);
+		const evening = new Date(2026, 5, 30, 22).getTime();
+		const meter = new EnergyMeter({ ...CONFIG, onCompleted }, evening);
+		meter.setPower(1000, evening);
+		run(meter, evening, 60);
+		assert.deepEqual(completed, []);
+		new EnergyMeter({ ...CONFIG, onCompleted }, evening + 180 * MIN, meter.getStored());
+		run(meter, evening + 60 * MIN, 61);
+		assert.deepEqual(completed, [
+			['today', '2026-06-30', 1, 1],
+			['month', '2026-06', 1, 1],
+			['today', '2026-06-30', 2, 2],
+			['month', '2026-06', 2, 2],
+		]);
+	});
+
 	it('ignores invalid stored data', () => {
 		for (const stored of [null, 'x', { today: 1 }, { year: { key: '2026', energy: null } }]) {
 			assert.equal(new EnergyMeter(CONFIG, T0, stored).getConsumption().year.energy, 0);

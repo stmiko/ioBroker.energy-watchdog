@@ -13,10 +13,12 @@ import {
 	type DeviceConfig,
 	type DeviceStatus,
 } from './lib/deviceMonitor';
-import { EnergyMeter, PERIODS, round, type Consumption, type Period } from './lib/energyMeter';
+import { ConsumptionArchive, type Trend } from './lib/consumptionArchive';
+import { EnergyMeter, getKeys, PERIODS, round, type Consumption, type Period } from './lib/energyMeter';
 import { COMMANDS, HELP } from './lib/help';
 import { createMessage, getErrorMessage, getSendError, isMessenger, NotificationTracker } from './lib/notifications';
 import { PowerHistory } from './lib/powerHistory';
+import { getPriceFactor } from './lib/price';
 import {
 	findPowerSources,
 	getDeviceName,
@@ -53,6 +55,7 @@ const SEARCH_CACHE = 10_000; // the settings page asks several times in a row
 const HISTORY_FILE = 'history.json';
 const CONSUMPTION_FILE = 'consumption.json';
 const USAGE_FILE = 'usage.json';
+const ARCHIVE_FILE = 'archive.json';
 const SUGGESTIONS_FILE = 'suggestions.json';
 const USAGE_SAVE_INTERVAL = 3_600_000; // the largest file
 
@@ -64,13 +67,14 @@ const START_LIMITS = { checkStandby: true, checkFailure: false, checkHighPower: 
 
 const PERIOD_LABELS: Record<Period, string> = { today: 'Today', month: 'This month', year: 'This year' };
 
-const WARNINGS = ['standby', 'failure', 'highPower', 'noData'] as const;
+const WARNINGS = ['standby', 'failure', 'highPower', 'rising', 'noData'] as const;
 
 // keys of admin/i18n
 const WARNING_LABELS: Record<(typeof WARNINGS)[number], string> = {
 	standby: 'In standby for too long',
 	failure: 'Possible failure',
 	highPower: 'Unusually high consumption',
+	rising: 'Consumption is slowly rising',
 	noData: 'No new values',
 };
 const HIGHER_STANDBY = 'Higher standby than usual'; // as soon as the usual standby is known
@@ -105,6 +109,8 @@ interface MonitoredDevice {
 	offBelow: number; // W
 	history: PowerHistory;
 	meter: EnergyMeter;
+	archive: ConsumptionArchive;
+	rise?: Trend;
 	related: RelatedStates;
 	reachability?: Reachability;
 	highPowerAbove: number; // W
@@ -112,7 +118,7 @@ interface MonitoredDevice {
 	profile?: UsageProfile;
 	excess?: Excess; // when the high consumption was detected
 	switchedOff?: boolean; // during the last failure
-	status?: DeviceStatus; // undefined until the first evaluation
+	status?: DeviceStatus & { rising: boolean }; // undefined until the first evaluation
 }
 
 interface LearnedValues {
@@ -132,7 +138,10 @@ type Excess = [text: string, ...values: (string | number)[]];
 class EnergyWatchdog extends utils.Adapter {
 	private devices: MonitoredDevice[] = [];
 	// by power data point, undefined until loaded
-	private stored?: Record<'history' | 'consumption' | 'usage', Record<string, unknown>>;
+	private stored?: Record<'history' | 'consumption' | 'usage' | 'archive', Record<string, unknown>>;
+	private archiveChanged = false;
+	private currentPrice = 0; // per kWh
+	private priceFactor = 1;
 	private usageSavedAt = Date.now();
 	private started = false;
 	private search?: { startedAt: number; result: Promise<SearchResult> };
@@ -169,7 +178,9 @@ class EnergyWatchdog extends utils.Adapter {
 			history: await this.loadFile(HISTORY_FILE),
 			consumption: await this.loadFile(CONSUMPTION_FILE),
 			usage: await this.loadFile(USAGE_FILE),
+			archive: await this.loadFile(ARCHIVE_FILE),
 		};
+		await this.loadPrice();
 
 		for (const entry of configured) {
 			if (!entry.name?.trim() || !entry.powerId) {
@@ -215,6 +226,10 @@ class EnergyWatchdog extends utils.Adapter {
 			await this.subscribeForeignStatesAsync(powerId);
 		}
 
+		if (this.config.priceId) {
+			await this.subscribeForeignStatesAsync(this.config.priceId);
+		}
+
 		this.log.info(`Monitoring ${this.devices.length} of ${ids.size} active device(s)`);
 		await this.evaluateAll();
 		await this.writeConsumption();
@@ -235,6 +250,35 @@ class EnergyWatchdog extends utils.Adapter {
 			powerId,
 			...START_LIMITS,
 		};
+	}
+
+	private async loadPrice(): Promise<void> {
+		this.currentPrice = this.price;
+		const { priceId } = this.config;
+		if (!priceId) {
+			return;
+		}
+		const source = await this.getForeignObjectAsync(priceId);
+		const state = await this.getForeignStateAsync(priceId);
+		this.priceFactor = getPriceFactor(source?.common.unit);
+		if (!state || !this.updatePrice(state)) {
+			this.log.warn(
+				`Data point "${priceId}" has no price yet. ${this.price} ${this.currency} per kWh is used until it sends one.`,
+			);
+		}
+	}
+
+	private updatePrice(state: ioBroker.State): boolean {
+		const price = isMeasured(this.config.priceId, state) ? parseValue(state.val) : undefined;
+		if (price === undefined) {
+			return false;
+		}
+		this.currentPrice = price * this.priceFactor;
+		for (const device of this.devices) {
+			device.meter.setPrice(this.currentPrice, Date.now());
+		}
+		this.log.debug(`Price is now ${this.currentPrice} ${this.currency} per kWh`);
+		return true;
 	}
 
 	private async getWithParents(objectId: string): Promise<Record<string, SourceObject>> {
@@ -295,11 +339,12 @@ class EnergyWatchdog extends utils.Adapter {
 		}
 		const now = Date.now();
 		// keep the consumption of devices that are not monitored right now
-		const { history, consumption, usage } = this.stored;
+		const { history, consumption, usage, archive } = this.stored;
 		for (const device of this.devices) {
 			device.meter.advance(now);
 			history[device.powerId] = device.history.get(now);
 			consumption[device.powerId] = device.meter.getStored();
+			archive[device.powerId] = device.archive.getStored();
 			if (device.learner) {
 				usage[device.powerId] = device.learner.getStored();
 			}
@@ -307,6 +352,11 @@ class EnergyWatchdog extends utils.Adapter {
 		const monitored = new Set(this.devices.map(device => device.powerId));
 		const getCurrent = (entries: Record<string, unknown>): Record<string, unknown> =>
 			Object.fromEntries(Object.entries(entries).filter(([powerId]) => monitored.has(powerId) || !this.started));
+		// first, otherwise a crash before the next file would lose the completed day
+		if (this.archiveChanged) {
+			await this.saveFile(ARCHIVE_FILE, archive);
+			this.archiveChanged = false;
+		}
 		await this.saveFile(CONSUMPTION_FILE, consumption);
 		await this.saveFile(HISTORY_FILE, getCurrent(history));
 		if (withUsage || now - this.usageSavedAt >= USAGE_SAVE_INTERVAL) {
@@ -386,7 +436,7 @@ class EnergyWatchdog extends utils.Adapter {
 		const powers = new Map<string, number>();
 		for (const { value: id } of sources) {
 			const state = await this.getForeignStateAsync(id);
-			const power = state && isMeasured(id, state) ? parsePower(state.val) : undefined;
+			const power = state && isMeasured(id, state) ? parseValue(state.val) : undefined;
 			if (power !== undefined) {
 				powers.set(id, power * (UNIT_FACTORS[objects[id].common?.unit ?? 'W'] ?? 1));
 			}
@@ -444,6 +494,7 @@ class EnergyWatchdog extends utils.Adapter {
 		return this.config.currency || '€';
 	}
 
+	// also the average for costs per year, a changing price says nothing about a whole year
 	private get price(): number {
 		return toNumber(this.config.pricePerKwh, 0);
 	}
@@ -550,7 +601,8 @@ class EnergyWatchdog extends utils.Adapter {
 			name: this.devices.find(device => device.powerId === powerId)?.name ?? powerId,
 			powerId,
 		}));
-		return getStateUsages(this.namespace, [...(this.config.devices ?? []), ...selected], request?.ids);
+		const price = { enabled: true, name: 'Price per kWh', powerId: this.config.priceId };
+		return getStateUsages(this.namespace, [...(this.config.devices ?? []), ...selected, price], request?.ids);
 	}
 
 	private async addDevice(id: string, entry: DeviceConfig, isAutomatic: boolean): Promise<void> {
@@ -582,6 +634,7 @@ class EnergyWatchdog extends utils.Adapter {
 		for (const key of Object.keys(DEFAULT_LIMITS) as (keyof typeof DEFAULT_LIMITS)[]) {
 			config[key] = toNumber(entry[key], DEFAULT_LIMITS[key]);
 		}
+		const archive = new ConsumptionArchive(this.stored?.archive[entry.powerId]);
 		const device: MonitoredDevice = {
 			id,
 			name: entry.name,
@@ -591,9 +644,18 @@ class EnergyWatchdog extends utils.Adapter {
 			highPowerAbove: config.highPowerAbove,
 			offBelow: config.standbyMin,
 			history: new PowerHistory(this.stored?.history[entry.powerId]),
+			archive,
 			meter: new EnergyMeter(
 				{
-					price: this.price,
+					price: this.currentPrice,
+					onCompleted: (period, consumption) => {
+						if (period === 'today') {
+							archive.addDay(consumption);
+						} else if (period === 'month') {
+							archive.addMonth(consumption);
+						}
+						this.archiveChanged = true;
+					},
 					standby: config.checkStandby ? { min: config.standbyMin, max: config.standbyMax } : undefined,
 				},
 				Date.now(),
@@ -667,6 +729,7 @@ class EnergyWatchdog extends utils.Adapter {
 			standby: indicator(WARNING_LABELS.standby),
 			failure: indicator(WARNING_LABELS.failure),
 			highPower: indicator(WARNING_LABELS.highPower),
+			rising: indicator(WARNING_LABELS.rising),
 			noData: indicator(WARNING_LABELS.noData),
 			standbyPower: this.getNumberState('Standby power', 'value.power', 'W'),
 			standbyCostPerYear: this.getNumberState('Standby costs per year', 'value', this.currency),
@@ -728,6 +791,9 @@ class EnergyWatchdog extends utils.Adapter {
 	}
 
 	private onStateChange(id: string, state: ioBroker.State | null | undefined): void {
+		if (state && id === this.config.priceId) {
+			this.updatePrice(state);
+		}
 		if (state && isMeasured(id, state)) {
 			this.runSafely(this.handleValue(id, state));
 		}
@@ -741,7 +807,7 @@ class EnergyWatchdog extends utils.Adapter {
 	}
 
 	private async takeValue(device: MonitoredDevice, state: ioBroker.State, since?: number): Promise<void> {
-		const raw = parsePower(state.val);
+		const raw = parseValue(state.val);
 		if (raw === undefined) {
 			this.log.debug(`Ignoring value "${state.val}" of ${device.powerId}: not a number`);
 			return;
@@ -833,7 +899,9 @@ class EnergyWatchdog extends utils.Adapter {
 		for (const device of this.devices) {
 			device.learner?.advance(now);
 			this.applyProfile(device);
-			const status = device.monitor.evaluate(now);
+			// other devices need more simply because they are used more
+			device.rise = device.profile?.failureMinutes ? device.archive.getRise(getKeys(now).today) : undefined;
+			const status = { ...device.monitor.evaluate(now), rising: !!device.rise };
 			if (status.failure) {
 				await this.checkSwitch(device, status, now);
 			}
@@ -863,6 +931,7 @@ class EnergyWatchdog extends utils.Adapter {
 				standby: `${device.name}: ${device.profile ? 'higher standby than usual' : 'in standby'} with ${status.standbyPower} W (${cost} ${this.currency} per year)`,
 				failure: `${device.name}: ${device.switchedOff ? 'socket is switched off' : 'possible failure, device is not running'}`,
 				highPower: `${device.name}: unusually high consumption, ${formatText(...(device.excess ?? ['']))}`,
+				rising: `${device.name}: consumption is slowly rising, ${formatText(...getRiseText(device.rise))}`,
 				noData: `${device.name}: no new values`,
 			};
 
@@ -970,6 +1039,8 @@ class EnergyWatchdog extends utils.Adapter {
 						? this.translate(...device.excess)
 						: `${Math.round(device.power ?? 0)} W`
 				})`;
+			case 'rising':
+				return `${device.name}: ${label} (${this.translate(...getRiseText(device.rise))})`;
 			default:
 				return `${device.name}: ${label}`;
 		}
@@ -1050,11 +1121,15 @@ class EnergyWatchdog extends utils.Adapter {
 	}
 }
 
+function getRiseText(rise: Trend = { recent: 0, before: 0 }): Excess {
+	return ['%s kWh per day, 3 months ago %s kWh', rise.recent.toFixed(2), rise.before.toFixed(2)];
+}
+
 function formatText(text: string, ...values: (string | number)[]): string {
 	return values.reduce<string>((result, value) => result.replace('%s', String(value)), text);
 }
 
-function parsePower(value: ioBroker.StateValue | undefined): number | undefined {
+function parseValue(value: ioBroker.StateValue | undefined): number | undefined {
 	const number = typeof value === 'string' ? parseFloat(value) : value;
 	return typeof number === 'number' && Number.isFinite(number) ? number : undefined;
 }

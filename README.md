@@ -22,6 +22,7 @@ Smart plugs and energy meters deliver the current power of a device, but nobody 
 | Standby | The device needs more power in standby than usual, or it is hardly used and only draws standby power. The adapter calculates what this costs per year. | The TV does not switch off completely anymore and draws 20 W instead of 8 W |
 | Failure | A device that has to run regularly has not been running for too long. | The freezer has stopped cooling |
 | Unusually high consumption | The device needs much more power than usual, runs much longer or has used much more energy today. | Somebody forgot to switch off the fan heater |
+| Slowly rising consumption | A device that runs around the clock needs more and more energy over the months. | The freezer is iced up or its seal is getting old |
 | No new values | The meter has stopped sending values. | The plug has lost its Wi-Fi connection |
 
 The adapter does not talk to the devices itself. It uses data points that already exist in ioBroker, no matter which adapter they belong to (e.g. Shelly, Zigbee, Homematic, Tasmota or MQTT). The only requirement is a data point with the current power in W, kW or mW.
@@ -73,16 +74,32 @@ The adapter records the power of each device and learns from the last 28 normal 
 * Days with a warning are not learned. If the higher consumption lasts for a whole week, it becomes the new normal. A failure never becomes normal.
 * If something unusual happens in the first week, e.g. during a holiday, the limits get better as soon as normal days follow.
 
+#### Slowly rising consumption
+The learned values follow a slow change, so the adapter also compares longer periods: the average of the last 28 days with the same period 3 months ago. A rise of more than 25 % and at least 0.1 kWh per day is reported.
+
+* Only devices that run around the clock are checked. Other devices often need more simply because they are used more.
+* The first result is available after about 4 months. Only days with at least 20 recorded hours count, 21 of them in each period.
+* As soon as there is data from the year before, the consumption must also be higher than at that time. Until then the warning can appear in summer, when a freezer normally needs more.
+* If the consumption stays at the higher level, the warning ends after about 3 months.
+
 ### Settings
 | Setting | Description |
 | --- | --- |
 | Devices to monitor | Devices whose normal use is learned and monitored |
 | Not included in the totals | Meters that already contain other devices, e.g. the meter of the whole house. Otherwise `total` counts the consumption twice. |
-| Price per kWh | Used to calculate the costs |
+| Price per kWh | Used to calculate the costs. With a changing price enter your average price, it is used for costs per year. |
 | Currency | Shown with the costs |
 | Report missing values after | Hours without a new value until "No new values" is reported, for all devices. 0 switches this check off. Nothing is reported as long as the device is [online](#meters-that-only-send-changes). |
+| Data point with the current price | Only for tariffs with a [changing price](#changing-price), otherwise empty |
 | Send warnings with | Messaging adapter for the [notifications](#notifications), empty = off |
 | Also report when a warning is over | Sends a second message as soon as the condition is no longer met |
+
+#### Changing price
+For tariffs whose price changes, e.g. every hour, select a data point that always contains the current price, e.g. from the adapter tibberlink. The consumption is then calculated with the price of that time.
+
+* Prices in cents (ct, cent, øre) or per MWh are converted if the unit of the data point is set correctly. Without a unit the price has to be in your currency per kWh.
+* The last price stays valid until a new one arrives. If there is none yet, **Price per kWh** is used.
+* Costs per year are always calculated with **Price per kWh**, because the price of a single hour says nothing about a whole year.
 
 #### Meters that only send changes
 Some meters send nothing while the power stays the same, e.g. at a socket that is switched off. If the device has a data point that shows whether it is online, the last value stays valid as long as the device is online and its adapter is running. The adapter keeps learning and counting, and nothing is reported.
@@ -164,6 +181,7 @@ The tab **Overview** shows voltage, current, power, consumption, active warnings
 | `devices.<device>.standby` | Higher standby than usual, or in standby for too long |
 | `devices.<device>.failure` | Possible failure, or the socket was switched off for too long |
 | `devices.<device>.highPower` | Unusually high consumption |
+| `devices.<device>.rising` | Slowly rising consumption |
 | `devices.<device>.noData` | No new values |
 | `devices.<device>.standbyPower` | Average power in W during the reported standby, otherwise 0 |
 | `devices.<device>.today.*`, `month.*`, `year.*` | [Consumption](#consumption): `energy` (kWh), `cost`, `standbyEnergy` (kWh) and `standbyCost` |
@@ -179,6 +197,7 @@ The adapter adds up the power of each device to the real consumption in kWh and 
 * The costs use the price at the time of the consumption. A new price does not change the past.
 * The time while the adapter is stopped and the time with the warning "No new values" are not counted.
 * Standby is counted from the first minute, but not for devices without standby and not with fixed limits without **Detect standby**.
+* Completed days are kept for 400 days and completed months for 5 years, also for devices that are not monitored anymore. They are used to detect a slowly rising consumption.
 * The totals add up the devices that are monitored now. If you remove a device, its consumption is no longer included.
 * The accuracy depends on how often the meter sends its power. The values can differ slightly from the counter of the meter.
 
@@ -205,6 +224,11 @@ on({ id: 'energy-watchdog.0.info.messages', change: 'ne' }, obj => {
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+* (stmiko) The consumption of completed days and months is stored
+* (stmiko) A slowly rising consumption of devices that run around the clock is reported
+* (stmiko) The price can be read from a data point for tariffs with a changing price
+
 ### 0.5.0 (2026-12-28)
 * (stmiko) Added the power, consumption and costs of all devices together, meters of the whole house can be excluded
 * (stmiko) Added the status as text and the learned values of each device

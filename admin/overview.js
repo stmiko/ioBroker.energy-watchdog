@@ -10,6 +10,7 @@
 		standby: 'In standby for too long',
 		failure: 'Possible failure',
 		highPower: 'Unusually high consumption',
+		rising: 'Consumption is slowly rising',
 		noData: 'No new values',
 	};
 	const PERIODS = { today: 'Today', month: 'This month', year: 'This year' };

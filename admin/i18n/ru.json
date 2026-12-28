@@ -90,5 +90,9 @@
 	"Usual standby power": "Обычная мощность в режиме ожидания",
 	"Usual standby costs per year": "Обычные расходы на режим ожидания в год",
 	"Not included in the totals": "Не учитывать в суммах",
-	"Select meters that already contain other devices, e.g. the meter of the whole house. Otherwise the consumption is counted twice.": "Выберите счётчики, которые уже включают другие устройства, например счётчик всего дома. Иначе потребление будет учтено дважды."
+	"Select meters that already contain other devices, e.g. the meter of the whole house. Otherwise the consumption is counted twice.": "Выберите счётчики, которые уже включают другие устройства, например счётчик всего дома. Иначе потребление будет учтено дважды.",
+	"Consumption is slowly rising": "Потребление постепенно растёт",
+	"%s kWh per day, 3 months ago %s kWh": "%s кВт·ч в день, 3 месяца назад %s кВт·ч",
+	"Data point with the current price": "Точка данных с текущей ценой",
+	"Only for tariffs with a changing price. Leave it empty for a fixed price. The price per kWh above is then used for costs per year, enter your average price.": "Только для тарифов с меняющейся ценой. При фиксированной цене оставьте поле пустым. Цена за кВт·ч выше тогда используется для расходов за год, укажите там среднюю цену."
 }

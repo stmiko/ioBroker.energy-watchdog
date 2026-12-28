@@ -90,5 +90,9 @@
 	"Usual standby power": "通常待机功率",
 	"Usual standby costs per year": "每年通常待机费用",
 	"Not included in the totals": "不计入总计",
-	"Select meters that already contain other devices, e.g. the meter of the whole house. Otherwise the consumption is counted twice.": "选择已包含其他设备的电表，例如整栋房屋的电表。否则用电量会被重复计算。"
+	"Select meters that already contain other devices, e.g. the meter of the whole house. Otherwise the consumption is counted twice.": "选择已包含其他设备的电表，例如整栋房屋的电表。否则用电量会被重复计算。",
+	"Consumption is slowly rising": "用电量正在缓慢上升",
+	"%s kWh per day, 3 months ago %s kWh": "每天 %s kWh，3 个月前 %s kWh",
+	"Data point with the current price": "当前电价的数据点",
+	"Only for tariffs with a changing price. Leave it empty for a fixed price. The price per kWh above is then used for costs per year, enter your average price.": "仅用于价格变动的电价方案。固定电价请留空。此时上方的每 kWh 价格用于计算每年费用，请填写平均价格。"
 }

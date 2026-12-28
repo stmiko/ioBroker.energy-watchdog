@@ -142,6 +142,27 @@
 					"lg": 4,
 					"xl": 4
 				},
+				"priceId": {
+					"type": "objectId",
+					"label": "Data point with the current price",
+					"default": "",
+					"newLine": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 12,
+					"lg": 12,
+					"xl": 12
+				},
+				"_priceHelp": {
+					"type": "staticText",
+					"text": "Only for tariffs with a changing price. Leave it empty for a fixed price. The price per kWh above is then used for costs per year, enter your average price.",
+					"newLine": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 12,
+					"lg": 12,
+					"xl": 12
+				},
 				"excludedPowerIds": {
 					"type": "selectSendTo",
 					"label": "Not included in the totals",

@@ -90,5 +90,9 @@
 	"Usual standby power": "Potencia habitual en espera",
 	"Usual standby costs per year": "Costes habituales en espera al año",
 	"Not included in the totals": "No incluir en los totales",
-	"Select meters that already contain other devices, e.g. the meter of the whole house. Otherwise the consumption is counted twice.": "Selecciona los medidores que ya incluyen otros dispositivos, p. ej., el medidor de toda la casa. De lo contrario, el consumo se cuenta dos veces."
+	"Select meters that already contain other devices, e.g. the meter of the whole house. Otherwise the consumption is counted twice.": "Selecciona los medidores que ya incluyen otros dispositivos, p. ej., el medidor de toda la casa. De lo contrario, el consumo se cuenta dos veces.",
+	"Consumption is slowly rising": "El consumo aumenta lentamente",
+	"%s kWh per day, 3 months ago %s kWh": "%s kWh al día, hace 3 meses %s kWh",
+	"Data point with the current price": "Punto de datos con el precio actual",
+	"Only for tariffs with a changing price. Leave it empty for a fixed price. The price per kWh above is then used for costs per year, enter your average price.": "Solo para tarifas con precio variable. Déjalo vacío si el precio es fijo. El precio por kWh de arriba se usa entonces para los costes al año, introduce ahí el precio medio."
 }

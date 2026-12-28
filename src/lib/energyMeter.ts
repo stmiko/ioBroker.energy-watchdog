@@ -8,18 +8,23 @@ export interface Consumption {
 	standbyCost: number;
 }
 
-export type StoredConsumption = Consumption & { key: string }; // key: day, month or year, e.g. "2026-12"
+export interface StoredConsumption extends Consumption {
+	key: string; // day, month or year, e.g. "2026-12"
+	hours?: number; // with a known power, missing in old files
+}
 
 const FIELDS = ['energy', 'cost', 'standbyEnergy', 'standbyCost'] as const;
-const KWH = 3_600_000_000; // W * ms
+const HOUR = 3_600_000;
+const KWH = 1000 * HOUR; // W * ms
 const MAX_GAP = 5 * 60_000; // updates come every 30 s, a longer gap means suspend or a clock change
 
 export interface EnergyMeterConfig {
 	price: number; // per kWh
 	standby?: { min: number; max: number }; // W
+	onCompleted?: (period: Period, consumption: StoredConsumption) => void;
 }
 
-function getKeys(ts: number): Record<Period, string> {
+export function getKeys(ts: number): Record<Period, string> {
 	const date = new Date(ts);
 	const year = String(date.getFullYear());
 	const month = `${year}-${String(date.getMonth() + 1).padStart(2, '0')}`;
@@ -27,7 +32,7 @@ function getKeys(ts: number): Record<Period, string> {
 }
 
 function startPeriod(key: string): StoredConsumption {
-	return { key, energy: 0, cost: 0, standbyEnergy: 0, standbyCost: 0 };
+	return { key, energy: 0, cost: 0, standbyEnergy: 0, standbyCost: 0, hours: 0 };
 }
 
 export function round(value: number, digits: number): number {
@@ -53,20 +58,16 @@ function getNextMidnight(ts: number): number {
 	return new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1).getTime();
 }
 
-function restore(stored: unknown): StoredConsumption | undefined {
-	if (!stored || typeof stored !== 'object') {
-		return undefined;
-	}
-	const entry = stored as Partial<StoredConsumption>;
-	return typeof entry.key === 'string' && FIELDS.every(field => Number.isFinite(entry[field]))
-		? { ...(entry as StoredConsumption) }
-		: undefined;
+export function isStored(entry: unknown): entry is StoredConsumption {
+	const { key, ...values } = (entry ?? {}) as Partial<StoredConsumption>;
+	return typeof key === 'string' && FIELDS.every(field => Number.isFinite(values[field]));
 }
 
 export class EnergyMeter {
 	private power: number | undefined;
 	private readonly periods: Record<Period, StoredConsumption>;
 	private standby: EnergyMeterConfig['standby'];
+	private price: number;
 
 	public constructor(
 		private readonly config: EnergyMeterConfig,
@@ -74,8 +75,12 @@ export class EnergyMeter {
 		stored?: unknown,
 	) {
 		this.standby = config.standby;
+		this.price = config.price;
 		const entries = (stored && typeof stored === 'object' ? stored : {}) as Partial<Record<Period, unknown>>;
-		const create = (period: Period): StoredConsumption => restore(entries[period]) ?? startPeriod('');
+		const create = (period: Period): StoredConsumption => {
+			const entry = entries[period];
+			return isStored(entry) ? { ...entry } : startPeriod('');
+		};
 		this.periods = { today: create('today'), month: create('month'), year: create('year') };
 		this.startPeriods(lastUpdate);
 	}
@@ -83,6 +88,11 @@ export class EnergyMeter {
 	public setPower(power: number | undefined, now: number): void {
 		this.advance(now);
 		this.power = power;
+	}
+
+	public setPrice(price: number, now: number): void {
+		this.advance(now);
+		this.price = price;
 	}
 
 	public get isStandby(): boolean {
@@ -122,11 +132,12 @@ export class EnergyMeter {
 	private add(power: number, duration: number): void {
 		// negative = generated (solar)
 		const energy = (Math.max(0, power) * duration) / KWH;
-		const cost = energy * this.config.price;
+		const cost = energy * this.price;
 		for (const period of PERIODS) {
 			const entry = this.periods[period];
 			entry.energy += energy;
 			entry.cost += cost;
+			entry.hours = (entry.hours ?? 0) + duration / HOUR;
 			if (this.isStandby) {
 				entry.standbyEnergy += energy;
 				entry.standbyCost += cost;
@@ -138,7 +149,12 @@ export class EnergyMeter {
 	private startPeriods(ts: number): void {
 		const keys = getKeys(ts);
 		for (const period of PERIODS) {
-			if (keys[period] > this.periods[period].key) {
+			const { key, hours = 0 } = this.periods[period];
+			if (keys[period] > key) {
+				if (key) {
+					const completed = { key, ...addUp([this.periods[period]]), hours: round(hours, 1) };
+					this.config.onCompleted?.(period, completed);
+				}
 				this.periods[period] = startPeriod(keys[period]);
 			}
 		}

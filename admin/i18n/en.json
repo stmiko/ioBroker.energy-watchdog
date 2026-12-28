@@ -90,5 +90,9 @@
 	"Usual standby power": "Usual standby power",
 	"Usual standby costs per year": "Usual standby costs per year",
 	"Not included in the totals": "Not included in the totals",
-	"Select meters that already contain other devices, e.g. the meter of the whole house. Otherwise the consumption is counted twice.": "Select meters that already contain other devices, e.g. the meter of the whole house. Otherwise the consumption is counted twice."
+	"Select meters that already contain other devices, e.g. the meter of the whole house. Otherwise the consumption is counted twice.": "Select meters that already contain other devices, e.g. the meter of the whole house. Otherwise the consumption is counted twice.",
+	"Consumption is slowly rising": "Consumption is slowly rising",
+	"%s kWh per day, 3 months ago %s kWh": "%s kWh per day, 3 months ago %s kWh",
+	"Data point with the current price": "Data point with the current price",
+	"Only for tariffs with a changing price. Leave it empty for a fixed price. The price per kWh above is then used for costs per year, enter your average price.": "Only for tariffs with a changing price. Leave it empty for a fixed price. The price per kWh above is then used for costs per year, enter your average price."
 }

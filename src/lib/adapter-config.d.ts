@@ -6,6 +6,7 @@ declare global {
 	namespace ioBroker {
 		interface AdapterConfig {
 			pricePerKwh: number; // per kWh
+			priceId: string; // changing price, empty = always pricePerKwh
 			currency: string;
 			noDataHours: number; // 0 = off
 			notifyInstance: string; // e.g. telegram.0, empty = off

@@ -90,5 +90,9 @@
 	"Usual standby power": "Звичайна потужність у режимі очікування",
 	"Usual standby costs per year": "Звичайні витрати на очікування на рік",
 	"Not included in the totals": "Не враховувати в сумах",
-	"Select meters that already contain other devices, e.g. the meter of the whole house. Otherwise the consumption is counted twice.": "Виберіть лічильники, які вже включають інші пристрої, наприклад лічильник усього будинку. Інакше споживання буде враховано двічі."
+	"Select meters that already contain other devices, e.g. the meter of the whole house. Otherwise the consumption is counted twice.": "Виберіть лічильники, які вже включають інші пристрої, наприклад лічильник усього будинку. Інакше споживання буде враховано двічі.",
+	"Consumption is slowly rising": "Споживання поступово зростає",
+	"%s kWh per day, 3 months ago %s kWh": "%s кВт·год на день, 3 місяці тому %s кВт·год",
+	"Data point with the current price": "Точка даних із поточною ціною",
+	"Only for tariffs with a changing price. Leave it empty for a fixed price. The price per kWh above is then used for costs per year, enter your average price.": "Лише для тарифів зі змінною ціною. За фіксованої ціни залиште порожнім. Ціна за кВт·год вище тоді використовується для витрат на рік, вкажіть там середню ціну."
 }

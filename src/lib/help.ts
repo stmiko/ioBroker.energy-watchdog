@@ -11,7 +11,7 @@ export const COMMANDS: { command: string; write: boolean }[] = [
 ];
 
 export const HELP = `ioBroker.energy-watchdog: monitors the power of metered devices and warns about unusual standby, failures,
-unusually high consumption and missing values. The active warnings can be read from the states; the adapter does not switch devices.
+unusually high or slowly rising consumption and missing values. The active warnings can be read from the states; the adapter does not switch devices.
 
 Commands (sendTo energy-watchdog.0):
 - help {}: this text; answer {help, commands}
@@ -35,7 +35,7 @@ States (energy-watchdog.0.*):
 - info.messages: the active warnings as English text, one per line; info.localMessages: the same in the system language
 - info.devicesJson: JSON table of all devices for visualizations
 - total.power (W), total.today|month|year.*: all devices together, without the meters the user has excluded
-- devices.<device>.*: power (W), standby, failure, highPower, noData (true = warning; failure is also true if
+- devices.<device>.*: power (W), standby, failure, highPower, rising, noData (true = warning; failure is also true if
   the socket was switched off for too long, see info.messages), standbyPower (W), standbyCostPerYear, status (text in the system
   language), usualPower (W), usualStandbyPower (W), usualStandbyCostPerYear (learned, null = not known yet)
 - devices.<device>.today|month|year.*: energy (kWh), cost, standbyEnergy (kWh), standbyCost, calculated from the power
