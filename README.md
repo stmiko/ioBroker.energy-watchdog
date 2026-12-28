@@ -224,7 +224,7 @@ on({ id: 'energy-watchdog.0.info.messages', change: 'ne' }, obj => {
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.6.0 (2026-12-28)
 * (stmiko) The consumption of completed days and months is stored
 * (stmiko) A slowly rising consumption of devices that run around the clock is reported
 * (stmiko) The price can be read from a data point for tariffs with a changing price

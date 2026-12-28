@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "energy-watchdog",
-    "version": "0.5.0",
+    "version": "0.6.0",
     "news": {
+      "0.6.0": {
+        "en": "The consumption of completed days and months is stored\nA slowly rising consumption of devices that run around the clock is reported\nThe price can be read from a data point for tariffs with a changing price",
+        "de": "Der Verbrauch der letzten Tage und Monate wird gespeichert\nEs wird ein langsam steigender Verbrauch rund um die Uhr laufender Geräte gemeldet\nDer Preis ist an einem Datenpunkt für Tarife mit wechselndem Preis abzulesen",
+        "ru": "Сохраняется потребление за полные дни и месяцы\nСообщается о медленном росте потребления устройств, работающих круглосуточно.\nЦену можно прочитать из точки данных для тарифов с изменяющейся ценой",
+        "pt": "O consumo de dias e meses completos é armazenado\nÉ relatado um consumo lento de dispositivos que funcionam 24 horas\nO preço pode ser lido em um ponto de dados para tarifas variáveis",
+        "nl": "Het verbruik van voltooide dagen en maanden wordt opgeslagen\nEr wordt melding gemaakt van een langzaam stijgend verbruik van apparaten die 24 uur per dag draaien\nDe prijs kan op een datapunt worden afgelezen voor tarieven met een wijzigende prijs",
+        "fr": "La consommation des jours et mois complets est enregistrée\nUne faible consommation d'appareils fonctionnant 24 heures sur 24 est signalée\nLe prix peut être lu à partir d'un point de données pour les tarifs changeants",
+        "it": "Il consumo di giorni e mesi completi è memorizzato\nSi segnala un lento aumento del consumo di dispositivi 24 ore su 24\nIl prezzo può essere letto da un dato per le tariffe variabili",
+        "es": "El consumo de días y meses completos está almacenado\nSe informa de un lento aumento del consumo de dispositivos que funcionan 24 horas\nEl precio se puede leer en un punto de datos de tarifas con un precio variable",
+        "pl": "Zużycie ukończonych dni i miesięcy jest przechowywane\nZgłaszane jest powoli rosnące zużycie urządzeń działających przez całą dobę\nCena może być odczytana z punktu danych dla taryf ze zmieniającą się ceną",
+        "uk": "Споживання завершених днів і місяців зберігається\nПовідомляється про повільно зростаюче споживання пристроїв, які працюють цілодобово\nЦіна може бути прочитана з точки даних для тарифів зі зміною ціни",
+        "zh-cn": "存储已完成的天数和月份的消耗量\n据报道，全天候运行的设备的消耗量正在缓慢上升\n可以从价格变化的费率的数据点读取价格"
+      },
       "0.5.0": {
         "en": "Added the power, consumption and costs of all devices together, meters of the whole house can be excluded\nAdded the status as text and the learned values of each device\nAdded a JSON table of all devices for visualizations\nAdded the active warnings in the system language",
         "de": "Strom, Verbrauch und Kosten aller Geräte addiert, ohne Zähler im ganzen Haus\nStatus und Lernwerte jedes Geräts als Text hinzugefügt\nJSON-Tabelle aller Geräte für Visualisierungen hinzugefügt\nAktive Warnungen in Systemsprache hinzugefügt",
@@ -80,19 +93,6 @@
         "pl": "Adapter uczy się normalnego użytkowania każdego urządzenia i zgłasza odchylenia, nie trzeba ustawiać żadnych ograniczeń\nAwarie urządzeń działających przez całą dobę są wykrywane automatycznie\nPoszczególne urządzenia bez aktywowanej reguły są monitorowane z wyuczonymi granicami",
         "uk": "Адаптер дізнається нормальне використання кожного пристрою та повідомляє про відхилення, обмежень не потрібно встановлювати\nЗбої пристроїв, що працюють цілодобово, виявляються автоматично\nОкремі пристрої без активованого правила контролюються з вивченими лімітами",
         "zh-cn": "适配器了解每台设备的正常使用情况并报告偏差，无需设置限制\n自动检测全天候运行的设备的故障\n未激活规则的单个设备将受到学习限制的监控"
-      },
-      "0.1.3": {
-        "en": "The warning says that the socket is switched off instead of reporting a possible failure\nObjects of removed devices are kept if they have custom settings, e.g. history\nValues of devices are only used if they are confirmed (ack)\nDevices whose IDs differ only in upper and lower case are reported as duplicates\nData points without unit and role are only found by English names\nAdded an own icon",
-        "de": "Die Warnung besagt, dass die Steckdose abgeschaltet ist, statt einen Fehler zu melden\nObjekte entfernter Geräte bleiben mit eigenen Einstellungen, z. B. Verlauf\nGerätewerte werden nur bestätigt (ack)\nGeräte mit nur Groß- und Kleinschreibung werden als Duplikate gemeldet\nDatenpunkte ohne Einheit und Rolle gibt es nur in Englisch\nEigenes Icon hinzugefügt",
-        "ru": "В предупреждении указано, что розетка выключена, а не сообщение о возможном сбое\nОбъекты удаленных устройств сохраняются, если они имеют собственные настройки, например историю\nЗначения устройств используются только в том случае, если они подтверждены (ack)\nУстройства, идентификаторы которых различаются только в верхнем и нижнем регистре, указываются как дубликаты\nТочки данных без единиц измерения и роли можно найти только по английским именам\nДобавлен собственный значок",
-        "pt": "O aviso diz que o soquete está desligado em vez de relatar uma possível falha\nObjetos de dispositivos removidos são mantidos com ajustes, ex: histórico\nOs valores dos aparelhos só são confirmados (ack)\nDispositivos cujos IDs só diferem em maiúsculas e minúsculas são duplicados\nOs dados sem unidade e função só têm nomes em inglês\nAdicionou um ícone",
-        "nl": "De waarschuwing zegt dat het stopcontact is uitgeschakeld in plaats van een mogelijke storing te melden\nObjecten van verwijderde apparaten worden bewaard als ze aangepaste instellingen hebben, zoals de geschiedenis\nDe waarden van apparaten worden alleen gebruikt als ze zijn bevestigd (ack)\nApparaten waarvan de ID's alleen in hoofdletters en kleine letters verschillen, worden als duplicaten gerapporteerd.\nDatapunten zonder eenheid en rol worden alleen met Engelse namen gevonden\nEen eigen icoon toegevoegd",
-        "fr": "L'avertissement indique que la prise est éteinte au lieu de signaler une éventuelle panne\nLes objets des appareils supprimés sont conservés s'ils ont un historique\nLes valeurs des appareils ne sont utilisées que confirmées (ack)\nLes appareils dont l'ID diffère en majuscules et en minuscules sont doublons\nLes points de données sans unité ni rôle ne sont nommés qu'en anglais\nUne icône a été ajoutée",
-        "it": "L'avviso dice che la presa è spenta invece di segnalare un possibile guasto\nGli oggetti rimossi vengono salvati se personalizzati, ad es. cronologia\nI valori dei dispositivi sono usati solo se confermati\nI dispositivi con ID diversi solo in maiuscolo e minuscolo sono duplicati\nI dati senza unità e ruolo si trovano solo con nomi inglesi\nAggiunta icona",
-        "es": "El aviso dice que la toma está apagada en lugar de informar de un posible fallo\nLos objetos de los dispositivos retirados se guardan si son personalizados, p. ej. historial\nLos valores de los dispositivos solo se usan si se confirman (ack)\nLos dispositivos cuyo ID solo difiere en mayúsculas y minúsculas se registran como duplicados\nLos puntos de datos sin unidad ni rol solo se encuentran con nombres en inglés\nAñadió un icono",
-        "pl": "Ostrzeżenie mówi, że gniazdo jest wyłączone zamiast zgłaszać możliwą awarię\nObiekty usuniętych urządzeń są przechowywane, jeśli mają niestandardowe ustawienia, np. historię\nWartości urządzeń są używane tylko wtedy, gdy są potwierdzone (ack)\nUrządzenia, których identyfikatory różnią się tylko wielkimi i małymi literami, są zgłaszane jako duplikaty\nPunkty danych bez jednostki i roli można znaleźć tylko w angielskich nazwach\nDodano własną ikonę",
-        "uk": "Попередження говорить, що розетка вимкнена замість того, щоб повідомляти про можливий збій\nОб'єкти видалених пристроїв зберігаються, якщо вони мають власні налаштування, наприклад, історія\nЗначення пристроїв використовуються лише за умови їх підтвердження (ack)\nПристрої, ідентифікатори яких відрізняються лише великими та малими літерами, повідомляються як дублікати\nТочки даних без одиниці та ролі зустрічаються лише за англійськими назвами\nДодано власну іконку",
-        "zh-cn": "警告说插槽已关闭，而不是报告可能的故障\n如果已移除设备的对象具有自定义设置，例如历史记录，则会被保留\n设备值仅在确认后才使用（ack）\nID 仅有大写和小写不同的设备被报告为重复项\n没有单位和角色的数据点只能通过英文名称找到\n添加了自己的图标"
       }
     },
     "titleLang": {
