@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { UsageLearner } from './usageLearner';
-import type { UsageProfile } from './usageProfile';
+import { getLimits, type UsageProfile } from './usageProfile';
 
 const MIN = 60_000;
 const DAY = 1440;
@@ -62,6 +62,15 @@ describe('UsageLearner', () => {
 		assert.ok(profile.standbyMax && profile.standbyMax > 8 && profile.standbyMax < 120);
 		assert.equal(profile.failureMinutes, undefined);
 		assert.equal(profile.runLimit, 480);
+	});
+
+	it('accepts the usual standby', () => {
+		const profile = getProfile(tv);
+		assert.equal(profile.standbyPower, 8);
+		assert.ok(Math.abs((profile.standbyEnergy ?? 0) - 0.16) < 0.001);
+		const { checkStandby, standbyMin } = getLimits(profile);
+		assert.deepEqual([checkStandby, standbyMin], [true, 12]);
+		assert.equal(getLimits(getProfile(router)).checkStandby, false);
 	});
 
 	it('does not take a router for a device in standby', () => {

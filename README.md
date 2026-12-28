@@ -19,7 +19,7 @@ Smart plugs and energy meters deliver the current power of a device, but nobody 
 
 | Warning | Meaning | Example |
 | --- | --- | --- |
-| Standby | The device has only been drawing standby power for a long time. The adapter calculates what this costs per year. | The TV draws 8 W all day long |
+| Standby | The device needs more power in standby than usual, or it is hardly used and only draws standby power. The adapter calculates what this costs per year. | The TV does not switch off completely anymore and draws 20 W instead of 8 W |
 | Failure | A device that has to run regularly has not been running for too long. | The freezer has stopped cooling |
 | Unusually high consumption | The device needs much more power than usual, runs much longer or has used much more energy today. | Somebody forgot to switch off the fan heater |
 | No new values | The meter has stopped sending values. | The plug has lost its Wi-Fi connection |
@@ -52,12 +52,15 @@ These meters are not suggested, but can still be selected in **Devices to monito
 
 A meter for the whole house cannot be recognized. Remove it from the selection if you only want to monitor single devices.
 
+#### New devices
+The adapter searches for new devices when it starts and then every hour. Each new device is reported once in the log and, if you have selected a [messaging adapter](#notifications), also on your phone. It is not monitored until you add it. Devices that already exist at the first search are only shown in the settings.
+
 ### Learning
 The adapter records the power of each device and learns from the last 28 normal days:
 
 | Learned from the device | Warning |
 | --- | --- |
-| Power in standby and in use | **Standby**: in standby for 2 hours. Devices that always need the same power, e.g. a router, and devices that run around the clock are not reported. |
+| Power in standby and in use | **Standby**: for 2 hours more than 1.5 times the usual standby power, and at least 2 W more. The usual standby is not reported, the overview shows it with its costs per year. Devices that always need the same power, e.g. a router, and devices that run around the clock are not reported. |
 | Longest pause between two runs | **Failure**: the pause is twice as long as usual, at least 1 hour. Only for devices that run around the clock, e.g. a freezer, a pump or a server. |
 | Highest power | **Unusually high consumption**: more than 1.5 times the usual power for 10 minutes |
 | Longest running time | **Unusually high consumption**: running for twice as long as usual, e.g. a forgotten fan heater |
@@ -76,9 +79,14 @@ The adapter records the power of each device and learns from the last 28 normal 
 | Devices to monitor | Devices whose normal use is learned and monitored |
 | Price per kWh | Used to calculate the costs |
 | Currency | Shown with the costs |
-| Report missing values after | Hours without a new value until "No new values" is reported, for all devices. 0 switches this check off. Increase the value if a meter only sends values when they change. |
+| Report missing values after | Hours without a new value until "No new values" is reported, for all devices. 0 switches this check off. Nothing is reported as long as the device is [online](#meters-that-only-send-changes). |
 | Send warnings with | Messaging adapter for the [notifications](#notifications), empty = off |
 | Also report when a warning is over | Sends a second message as soon as the condition is no longer met |
+
+#### Meters that only send changes
+Some meters send nothing while the power stays the same, e.g. at a socket that is switched off. If the device has a data point that shows whether it is online, the last value stays valid as long as the device is online and its adapter is running. The adapter keeps learning and counting, and nothing is reported.
+
+Without such a data point the adapter cannot tell a lost meter from an unchanged value. Increase **Report missing values after** for these devices or switch it off with 0. A meter that is online but has stopped measuring cannot be detected.
 
 ### Individual settings
 Most devices do not need an individual entry. Use one if you want to
@@ -133,7 +141,7 @@ This coffee machine draws 2.4 W in standby and should be reported after 30 minut
 The tab **Overview** shows voltage, current, power, consumption, active warnings and the power curve of the last 1, 6 or 24 hours of each monitored device. Devices with a switch can be switched on and off there.
 
 * The adapter records the curve itself. It starts when a device is added.
-* Below the consumption you see the progress of the learning, later the highest normal power and consumption per day.
+* Below the consumption you see the progress of the learning, later the highest normal power and consumption per day, and the usual standby with its costs per year. These costs only include the time the device is usually in standby.
 * Only existing values are shown. Devices without any power value are only listed by name below the others.
 * If voltage, current or switch are missing, the adapter could not assign them clearly, e.g. for a plug with several sockets. Select them in the individual settings.
 * Devices without a switch only show whether they are on or off, based on their power and the limit **Off below**.
@@ -144,7 +152,7 @@ The tab **Overview** shows voltage, current, power, consumption, active warnings
 | `info.activeWarnings` | Number of active warnings |
 | `info.messages` | Active warnings as text, one per line |
 | `devices.<device>.power` | Current power in W |
-| `devices.<device>.standby` | In standby for too long |
+| `devices.<device>.standby` | Higher standby than usual, or in standby for too long |
 | `devices.<device>.failure` | Possible failure, or the socket was switched off for too long |
 | `devices.<device>.highPower` | Unusually high consumption |
 | `devices.<device>.noData` | No new values |
@@ -157,7 +165,7 @@ The adapter adds up the power of each device to the real consumption in kWh and 
 
 * The values start at 0 when you install this version or add a device. Nothing is calculated for the time before.
 * The costs use the price at the time of the consumption. A new price does not change the past.
-* The time while the adapter is stopped and the time without new values are not counted.
+* The time while the adapter is stopped and the time with the warning "No new values" are not counted.
 * Standby is counted from the first minute, but not for devices without standby and not with fixed limits without **Detect standby**.
 * The accuracy depends on how often the meter sends its power. The values can differ slightly from the counter of the meter.
 
@@ -184,6 +192,11 @@ on({ id: 'energy-watchdog.0.info.messages', change: 'ne' }, obj => {
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+* (stmiko) Standby is only reported if it is higher than usual, the overview shows the usual standby with its costs per year
+* (stmiko) Devices that are online but only send changes are learned completely and not reported as missing
+* (stmiko) New devices are reported once and suggested for monitoring
+
 ### 0.3.1 (2026-12-28)
 * (stmiko) Standby is not reported anymore while the normal use of a device is being learned
 

@@ -162,6 +162,7 @@ dd {
 .learning {
 	margin: 0 0 8px;
 	font-size: 12px;
+	white-space: pre-line;
 }
 .chart {
 	position: relative;

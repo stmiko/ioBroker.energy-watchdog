@@ -19,6 +19,8 @@ export interface UsageDay {
 export interface UsageProfile {
 	runningAbove: number; // W
 	standbyMax?: number; // W, undefined = has no standby
+	standbyPower?: number; // W, usual power in standby
+	standbyEnergy?: number; // kWh, average of a normal day
 	failureMinutes?: number; // undefined = does not run around the clock
 	power: number; // W, highest normal value
 	powerLimit: number;
@@ -58,6 +60,16 @@ function findLevels(powers: number[]): number[] {
 		}
 	}
 	return levels;
+}
+
+// Slots at the change between standby and use are too high, so the highest values do not count
+function getStandby(days: UsageDay[], max: number): Pick<UsageProfile, 'standbyPower' | 'standbyEnergy'> {
+	const isStandby = (value: number | null): value is number => value !== null && value >= OFF_BELOW && value <= max;
+	const values = days.flatMap(day => day.values.filter(isStandby)).sort((a, b) => a - b);
+	return {
+		standbyPower: values[Math.floor(values.length * 0.9)],
+		standbyEnergy: getEnergy(values) / days.length,
+	};
 }
 
 function findLongest(days: UsageDay[], runningAbove: number): { run: number; pause: number } {
@@ -102,14 +114,16 @@ export function createProfile(days: UsageDay[]): UsageProfile | undefined {
 
 	const { run, pause } = findLongest(days, runningAbove);
 	const isRegular = usedDays === days.length && pause <= MAX_REGULAR_PAUSE && (high ?? low) >= MIN_REGULAR_POWER;
+	// the pauses of a freezer are not standby
+	const standbyMax = high && low <= MAX_STANDBY && !isRegular ? runningAbove : undefined;
 	const toMinutes = (slots: number): number => (slots * SLOT) / 60_000;
 	const power = active.reduce((max, value) => Math.max(max, value), 0);
 	const energy = Math.max(...days.map(day => getEnergy(day.values)));
 	const runMinutes = toMinutes(run);
 	return {
 		runningAbove,
-		// the pauses of a freezer are not standby
-		standbyMax: high && low <= MAX_STANDBY && !isRegular ? runningAbove : undefined,
+		standbyMax,
+		...(standbyMax && getStandby(days, standbyMax)),
 		failureMinutes: isRegular ? Math.max(60, 2 * toMinutes(pause)) : undefined,
 		power,
 		powerLimit: Math.max(1.5 * power, power + 20),
@@ -121,10 +135,13 @@ export function createProfile(days: UsageDay[]): UsageProfile | undefined {
 }
 
 export function getLimits(profile: UsageProfile): Partial<DeviceLimits> {
-	const { runningAbove, standbyMax, failureMinutes, powerLimit, runLimit } = profile;
+	const { runningAbove, standbyMax = 0, standbyPower = 0, failureMinutes, powerLimit, runLimit } = profile;
+	const standbyMin = Math.max(1.5 * standbyPower, standbyPower + 2);
 	return {
-		checkStandby: standbyMax !== undefined,
-		standbyMax: standbyMax ?? 0,
+		// the usual standby is only shown with its costs
+		checkStandby: standbyMin < standbyMax,
+		standbyMin,
+		standbyMax,
 		checkFailure: failureMinutes !== undefined,
 		failureBelow: runningAbove,
 		failureMinutes: failureMinutes ?? 0,

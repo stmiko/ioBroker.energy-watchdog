@@ -10,7 +10,7 @@ export const COMMANDS: { command: string; write: boolean }[] = [
 	{ command: 'testNotification', write: true },
 ];
 
-export const HELP = `ioBroker.energy-watchdog: monitors the power of metered devices and warns about long standby, failures,
+export const HELP = `ioBroker.energy-watchdog: monitors the power of metered devices and warns about unusual standby, failures,
 unusually high consumption and missing values. The active warnings can be read from the states; the adapter does not switch devices.
 
 Commands (sendTo energy-watchdog.0):
@@ -21,8 +21,8 @@ Commands (sendTo energy-watchdog.0):
 - addSuggestions: only for the settings page
 - getDevices {}: monitored devices with their current values; answer {language, currency, devices: [{id, name, power (W), voltage (V),
   current (A), on, switch, warnings, learning, consumption: {today, month, year}}]}, unknown values are null. Each period has
-  {energy (kWh), cost, standbyEnergy (kWh), standbyCost}; standby is a part of energy and cost. learning: {days, needed, power, energy} =
-  normal days learned so far and needed, highest normal power (W) and consumption per day (kWh), null = fixed limits set by the user. switch = data point that switches the device
+  {energy (kWh), cost, standbyEnergy (kWh), standbyCost}; standby is a part of energy and cost. learning: {days, needed, power, energy, standby: {power, costPerYear}} =
+  normal days learned so far and needed, highest normal power (W) and consumption per day (kWh), usual standby (W), null = fixed limits set by the user. switch = data point that switches the device
 - getPowerHistory {id}: power of a device of the last 24 hours, id from getDevices; answer {points: [[time in ms, W], ...]},
   a value is valid until the next one
 - getOverviewUrl: only for the settings page

@@ -77,5 +77,8 @@
 	"Add all suggestions": "Add all suggestions",
 	"Adds them to the selection above. Remove what you do not need and save.": "Adds them to the selection above. Remove what you do not need and save.",
 	"No other suitable devices found": "No other suitable devices found",
-	"Switch": "Switch"
+	"Switch": "Switch",
+	"Higher standby than usual": "Higher standby than usual",
+	"Usual standby: %s, %s per year": "Usual standby: %s, %s per year",
+	"New device found: %s. You can add it in the settings.": "New device found: %s. You can add it in the settings."
 }

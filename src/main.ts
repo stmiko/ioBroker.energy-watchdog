@@ -29,11 +29,13 @@ import {
 } from './lib/powerSources';
 import {
 	CURRENT_FACTORS,
+	findReachability,
 	findRelatedStates,
 	getScopes,
 	getSwitchValue,
 	isOn,
 	VOLTAGE_FACTORS,
+	type Reachability,
 	type RelatedStates,
 } from './lib/relatedStates';
 import { getStateUsages } from './lib/stateUsages';
@@ -43,12 +45,14 @@ import { DAYS_TO_LEARN, getLimits, SLOT, type UsageProfile } from './lib/usagePr
 
 const CHECK_INTERVAL = 30_000; // rules depend on time, so check them even without new values
 const SAVE_INTERVAL = 10 * 60_000;
+const NEW_DEVICES_INTERVAL = 3_600_000;
 const SEND_TIMEOUT = 60_000;
 const SEARCH_CACHE = 10_000; // the settings page asks several times in a row
 
 const HISTORY_FILE = 'history.json';
 const CONSUMPTION_FILE = 'consumption.json';
 const USAGE_FILE = 'usage.json';
+const SUGGESTIONS_FILE = 'suggestions.json';
 const USAGE_SAVE_INTERVAL = 3_600_000; // the largest file
 
 // users can rename objects
@@ -68,6 +72,7 @@ const WARNING_LABELS: Record<(typeof WARNINGS)[number], string> = {
 	highPower: 'Unusually high consumption',
 	noData: 'No new values',
 };
+const HIGHER_STANDBY = 'Higher standby than usual'; // as soon as the usual standby is known
 const SWITCHED_OFF = 'Socket is switched off'; // instead of a failure
 
 interface DeviceOverview {
@@ -80,7 +85,13 @@ interface DeviceOverview {
 	switch: { id: string; onValue: ioBroker.StateValue; offValue: ioBroker.StateValue } | null;
 	warnings: string[];
 	consumption: Record<Period, Consumption>;
-	learning: { days: number; needed: number; power?: number; energy?: number } | null; // null = fixed limits
+	learning: {
+		days: number;
+		needed: number;
+		power?: number;
+		energy?: number;
+		standby?: { power: number; costPerYear: number };
+	} | null; // null = fixed limits
 }
 
 interface MonitoredDevice {
@@ -94,6 +105,7 @@ interface MonitoredDevice {
 	history: PowerHistory;
 	meter: EnergyMeter;
 	related: RelatedStates;
+	reachability?: Reachability;
 	highPowerAbove: number; // W
 	learner?: UsageLearner; // undefined = fixed limits
 	profile?: UsageProfile;
@@ -197,6 +209,8 @@ class EnergyWatchdog extends utils.Adapter {
 			this.runSafely(this.writeConsumption());
 		}, CHECK_INTERVAL);
 		this.setInterval(() => this.runSafely(this.saveData(false)), SAVE_INTERVAL);
+		this.runSafely(this.reportNewDevices());
+		this.setInterval(() => this.runSafely(this.reportNewDevices()), NEW_DEVICES_INTERVAL);
 	}
 
 	private async createDefaultConfig(powerId: string): Promise<DeviceConfig> {
@@ -223,15 +237,19 @@ class EnergyWatchdog extends utils.Adapter {
 	}
 
 	// manually selected data points win
-	private async getRelatedStates(entry: DeviceConfig): Promise<RelatedStates> {
-		const scopes = getScopes(entry.powerId, await this.getWithParents(entry.powerId));
+	private async getRelated(entry: DeviceConfig): Promise<Pick<MonitoredDevice, 'related' | 'reachability'>> {
+		const parents = await this.getWithParents(entry.powerId);
+		const scopes = getScopes(entry.powerId, parents);
 		const widest = scopes.at(-1);
 		const objects = widest ? await this.getForeignObjectsAsync(`${widest}.*`, 'state') : {};
 		const found = findRelatedStates(entry.powerId, scopes, objects);
 		return {
-			voltageId: entry.voltageId || found.voltageId,
-			currentId: entry.currentId || found.currentId,
-			switchId: entry.switchId || found.switchId,
+			related: {
+				voltageId: entry.voltageId || found.voltageId,
+				currentId: entry.currentId || found.currentId,
+				switchId: entry.switchId || found.switchId,
+			},
+			reachability: findReachability(scopes, parents, objects),
 		};
 	}
 
@@ -324,9 +342,17 @@ class EnergyWatchdog extends utils.Adapter {
 						needed: DAYS_TO_LEARN,
 						power: device.profile?.power,
 						energy: device.profile?.energy,
+						standby: this.getUsualStandby(device.profile),
 					}
 				: null,
 		};
+	}
+
+	private getUsualStandby(profile: UsageProfile | undefined): { power: number; costPerYear: number } | undefined {
+		const { standbyPower, standbyEnergy } = profile ?? {};
+		return standbyPower && standbyEnergy
+			? { power: standbyPower, costPerYear: standbyEnergy * 365 * this.price }
+			: undefined;
 	}
 
 	private searchSources(): Promise<SearchResult> {
@@ -357,15 +383,47 @@ class EnergyWatchdog extends utils.Adapter {
 	// known: comma separated IDs from the settings page, they may not be saved yet
 	private async getSuggestions(message: ioBroker.MessagePayload): Promise<Suggestion[]> {
 		const known = (message as { known?: unknown } | undefined)?.known;
-		const ids =
-			typeof known === 'string'
-				? known.split(',')
-				: [
-						...(this.config.selectedPowerIds ?? []),
-						...(this.config.devices ?? []).map(({ powerId }) => powerId),
-					];
+		const ids = typeof known === 'string' ? known.split(',') : this.getConfiguredIds();
 		const { objects, sources, powers } = await this.searchSources();
 		return findSuggestions(sources, objects, powers, ids);
+	}
+
+	private getConfiguredIds(): string[] {
+		return [...(this.config.selectedPowerIds ?? []), ...(this.config.devices ?? []).map(({ powerId }) => powerId)];
+	}
+
+	// Each device only once. Devices that existed before the first search are only shown in the settings.
+	private async reportNewDevices(): Promise<void> {
+		const { known } = await this.loadFile(SUGGESTIONS_FILE);
+		const reported = new Set<unknown>(Array.isArray(known) ? known : []);
+		const suggestions = await this.getSuggestions(undefined);
+		const added = Array.isArray(known) ? suggestions.filter(({ powerId }) => !reported.has(powerId)) : [];
+		const instance = this.config.notifyInstance;
+		if (added.length && isMessenger(instance)) {
+			// the next search tries again
+			if (!(await this.isAlive(instance))) {
+				return;
+			}
+			const lines = added.map(({ name, power }) =>
+				this.translate(
+					'New device found: %s. You can add it in the settings.',
+					`${name} (${Math.round(power * 10) / 10} W)`,
+				),
+			);
+			const error = await this.sendNotification(instance, lines.join('\n'));
+			if (error) {
+				this.log.warn(
+					`Cannot report new devices with ${instance}: ${error}. Please check its settings and log.`,
+				);
+			}
+		}
+		for (const { name, powerId } of added) {
+			this.log.info(`New device found: ${name} (${powerId}). It can be added in the settings.`);
+		}
+		const ids = [...suggestions.map(({ powerId }) => powerId), ...this.getConfiguredIds()];
+		if (!Array.isArray(known) || ids.some(id => !reported.has(id))) {
+			await this.saveFile(SUGGESTIONS_FILE, { known: [...new Set([...reported, ...ids])] });
+		}
 	}
 
 	private get currency(): string {
@@ -527,7 +585,7 @@ class EnergyWatchdog extends utils.Adapter {
 				Date.now(),
 				this.stored?.consumption[entry.powerId],
 			),
-			related: await this.getRelatedStates(entry),
+			...(await this.getRelated(entry)),
 		};
 		if (isAutomatic) {
 			const now = Date.now();
@@ -696,11 +754,14 @@ class EnergyWatchdog extends utils.Adapter {
 			if (status.failure) {
 				await this.checkSwitch(device, status, now);
 			}
+			if (status.noData && (await this.isReachable(device))) {
+				status.noData = false;
+			}
 			const previous = device.status;
 			const excess = this.getExcess(device, status);
 			status.highPower = !!excess;
 			device.excess = excess && (device.excess ?? excess);
-			if (device.profile && (status.failure || status.highPower)) {
+			if (device.profile && (status.failure || status.highPower || status.standby)) {
 				device.learner?.markToday(status.failure ? 'failure' : 'high');
 			}
 			device.status = status;
@@ -708,11 +769,15 @@ class EnergyWatchdog extends utils.Adapter {
 				// too old to keep counting
 				device.meter.setPower(undefined, now);
 				device.learner?.setPower(undefined, now);
+			} else if (previous?.noData) {
+				// reachable again, maybe without a new value
+				device.meter.setPower(device.power, now);
+				device.learner?.setPower(device.power, now);
 			}
 
 			const cost = costPerYear(status.standbyPower, this.price);
 			const texts = {
-				standby: `${device.name}: in standby with ${status.standbyPower} W (${cost} ${this.currency} per year)`,
+				standby: `${device.name}: ${device.profile ? 'higher standby than usual' : 'in standby'} with ${status.standbyPower} W (${cost} ${this.currency} per year)`,
 				failure: `${device.name}: ${device.switchedOff ? 'socket is switched off' : 'possible failure, device is not running'}`,
 				highPower: `${device.name}: unusually high consumption, ${formatText(...(device.excess ?? ['']))}`,
 				noData: `${device.name}: no new values`,
@@ -766,6 +831,22 @@ class EnergyWatchdog extends utils.Adapter {
 			: undefined;
 	}
 
+	// some meters only send changes, then an old value is still valid
+	private async isReachable({ reachability }: MonitoredDevice): Promise<boolean> {
+		if (!reachability) {
+			return false;
+		}
+		const { id, onlineValue } = reachability;
+		const instance = id.split('.').slice(0, 2).join('.');
+		const [state, alive, connection] = await Promise.all(
+			[id, `system.adapter.${instance}.alive`, `${instance}.info.connection`].map(entry =>
+				this.getForeignStateAsync(entry),
+			),
+		);
+		// a stopped adapter does not update the state anymore
+		return isOn(state?.val) === onlineValue && isOn(alive?.val) !== false && isOn(connection?.val) !== false;
+	}
+
 	private async checkSwitch(device: MonitoredDevice, status: DeviceStatus, now: number): Promise<void> {
 		const { switchId } = device.related;
 		const state = switchId ? await this.getForeignStateAsync(switchId) : null;
@@ -778,6 +859,9 @@ class EnergyWatchdog extends utils.Adapter {
 	}
 
 	private getLabel(device: MonitoredDevice, key: (typeof WARNINGS)[number]): string {
+		if (key === 'standby' && device.profile) {
+			return this.translate(HIGHER_STANDBY);
+		}
 		return this.translate(key === 'failure' && device.switchedOff ? SWITCHED_OFF : WARNING_LABELS[key]);
 	}
 

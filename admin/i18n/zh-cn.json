@@ -77,5 +77,8 @@
 	"Add all suggestions": "添加所有推荐设备",
 	"Adds them to the selection above. Remove what you do not need and save.": "将它们添加到上面的选择中。删除不需要的设备并保存。",
 	"No other suitable devices found": "未找到其他合适的设备",
-	"Switch": "开关"
+	"Switch": "开关",
+	"Higher standby than usual": "待机功率高于平常",
+	"Usual standby: %s, %s per year": "通常待机：%s，每年 %s",
+	"New device found: %s. You can add it in the settings.": "发现新设备：%s。可以在设置中添加。"
 }

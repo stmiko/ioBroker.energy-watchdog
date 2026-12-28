@@ -6,6 +6,11 @@ export interface RelatedStates {
 	switchId?: string;
 }
 
+export interface Reachability {
+	id: string;
+	onlineValue: boolean;
+}
+
 export const VOLTAGE_FACTORS: Record<string, number> = { mV: 0.001, V: 1, kV: 1000 };
 export const CURRENT_FACTORS: Record<string, number> = { mA: 0.001, A: 1 };
 
@@ -91,6 +96,43 @@ export function findRelatedStates(
 		}
 	}
 	return result;
+}
+
+function getReachability(id: string, obj: SourceObject): Reachability | undefined {
+	const { type, role = '' } = obj.common ?? {};
+	const name = lastPart(id);
+	// STICKY_UNREACH of Homematic stays true until the user resets it
+	if (obj.type !== 'state' || type !== 'boolean' || /sticky/i.test(name)) {
+		return undefined;
+	}
+	if (['indicator.maintenance.unreach', 'indicator.unreach'].includes(role)) {
+		return { id, onlineValue: false };
+	}
+	const hasName = ['', 'state', 'indicator'].includes(role) && /^(online|available|reachable|alive)$/i.test(name);
+	return role === 'indicator.reachable' || hasName ? { id, onlineValue: true } : undefined;
+}
+
+// Finds out where the device reports if it is online, closest scope first
+export function findReachability(
+	scopes: string[],
+	parents: Record<string, SourceObject>,
+	objects: Record<string, SourceObject>,
+): Reachability | undefined {
+	for (const scope of scopes) {
+		const { onlineId, offlineId } = parents[scope]?.common?.statusStates ?? {};
+		const id = onlineId || offlineId;
+		if (id) {
+			// short IDs are relative to the device
+			return { id: id.split('.').length > 2 ? id : `${scope}.${id}`, onlineValue: !!onlineId };
+		}
+		for (const id of Object.keys(objects).sort()) {
+			const found = id.startsWith(`${scope}.`) && getReachability(id, objects[id]);
+			if (found) {
+				return found;
+			}
+		}
+	}
+	return undefined;
 }
 
 export function isOn(value: unknown): boolean | null {

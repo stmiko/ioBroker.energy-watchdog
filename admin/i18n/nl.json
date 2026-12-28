@@ -77,5 +77,8 @@
 	"Add all suggestions": "Alle suggesties toevoegen",
 	"Adds them to the selection above. Remove what you do not need and save.": "Voegt ze toe aan de selectie hierboven. Verwijder wat je niet nodig hebt en sla op.",
 	"No other suitable devices found": "Geen andere geschikte apparaten gevonden",
-	"Switch": "Schakelaar"
+	"Switch": "Schakelaar",
+	"Higher standby than usual": "Hoger stand-byverbruik dan normaal",
+	"Usual standby: %s, %s per year": "Normaal stand-by: %s, %s per jaar",
+	"New device found: %s. You can add it in the settings.": "Nieuw apparaat gevonden: %s. Het kan in de instellingen worden toegevoegd."
 }

@@ -34,8 +34,8 @@
 	// <admin>/adapter/energy-watchdog/overview.html, maybe behind a proxy with a sub path
 	const socket = io.connect(new URL('../../', location.href).href.split('?')[0], { name: 'energy-watchdog' });
 
-	function t(key, value) {
-		return (texts[key] || key).replace('%s', () => value);
+	function t(key, ...values) {
+		return values.reduce((text, value) => text.replace('%s', () => value), texts[key] || key);
 	}
 
 	function element(tag, className, text) {
@@ -281,17 +281,27 @@
 		return card;
 	}
 
-	function getLearningText(learning) {
+	function getLearningText(learning, currency) {
 		if (!learning) {
 			return '';
 		}
-		const { days, needed, power, energy } = learning;
+		const { days, needed, power, energy, standby } = learning;
 		if (power !== undefined) {
-			return t('Usually up to %s', `${formatPower(power)}, ${format(energy, 'kWh', 2)} / 24 h`);
+			const usual = t('Usually up to %s', `${formatPower(power)}, ${format(energy, 'kWh', 2)} / 24 h`);
+			return standby
+				? `${usual}\n${t('Usual standby: %s, %s per year', formatPower(standby.power), format(standby.costPerYear, currency, 2))}`
+				: usual;
 		}
 		return days < needed
 			? t('Learning the normal use: %s days', `${days}/${needed}`)
 			: t('Not used often enough to learn the normal use');
+	}
+
+	function getWarningText(key, isOff, learning) {
+		if (key === 'failure' && isOff) {
+			return 'Socket is switched off';
+		}
+		return key === 'standby' && learning?.power !== undefined ? 'Higher standby than usual' : WARNINGS[key];
 	}
 
 	function updateCard(card, device, currency) {
@@ -319,10 +329,10 @@
 		}
 		const isOff = device.switch && device.on === false;
 		card.warning.textContent = device.warnings
-			.map(key => t(isOff && key === 'failure' ? 'Socket is switched off' : WARNINGS[key]))
+			.map(key => t(getWarningText(key, isOff, device.learning)))
 			.join(', ');
 		card.warning.hidden = !device.warnings.length;
-		card.learning.textContent = getLearningText(device.learning);
+		card.learning.textContent = getLearningText(device.learning, currency);
 		card.learning.hidden = !device.learning;
 	}
 

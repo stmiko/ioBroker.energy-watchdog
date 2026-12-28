@@ -9,6 +9,12 @@ const waitUntil = async condition => {
 		await wait(100);
 	}
 };
+// the test directory keeps the objects of the last run
+const removeTestDevices = async ({ objects }) => {
+	for (const id of (await objects.getKeysAsync('test.0.*')) ?? []) {
+		await objects.delObjectAsync(id);
+	}
+};
 const ask = (harness, command, message = {}) =>
 	new Promise(resolve => harness.sendTo('energy-watchdog.0', command, message, resolve));
 
@@ -21,6 +27,7 @@ tests.integration(path.join(__dirname, '..'), {
 			it('finds a power meter and monitors it after it was selected', async function () {
 				this.timeout(60000);
 				const harness = getHarness();
+				await removeTestDevices(harness);
 				await harness.objects.setObjectAsync('0_userdata.0.plug', {
 					type: 'device',
 					common: { name: 'Test plug' },
@@ -167,6 +174,7 @@ tests.integration(path.join(__dirname, '..'), {
 			it('sends a new warning once with the selected messaging adapter', async function () {
 				this.timeout(60000);
 				const harness = getHarness();
+				await removeTestDevices(harness);
 				const powerId = '0_userdata.0.heater';
 				await harness.objects.setObjectAsync(powerId, {
 					type: 'state',
@@ -207,19 +215,54 @@ tests.integration(path.join(__dirname, '..'), {
 				});
 				await harness.states.setStateAsync(pumpId, { val: 0, ack: true, ts: since, lc: since });
 
-				// both in standby, but only the radio had a week to learn
+				// all in standby, but only the charger is still learning and only the TV has a usual standby
+				const tvId = '0_userdata.0.tv';
 				const chargerId = '0_userdata.0.charger';
 				const radioId = '0_userdata.0.radio';
-				for (const [id, name] of [
-					[chargerId, 'Charger'],
-					[radioId, 'Radio'],
+				for (const [id, name, val] of [
+					[chargerId, 'Charger', 3],
+					[radioId, 'Radio', 3],
+					[tvId, 'TV', 20],
 				]) {
 					await harness.objects.setObjectAsync(id, {
 						type: 'state',
 						common: { name, type: 'number', role: 'value.power', unit: 'W', read: true, write: false },
 						native: {},
 					});
-					await harness.states.setStateAsync(id, { val: 3, ack: true, ts: since, lc: since });
+					await harness.states.setStateAsync(id, { val, ack: true, ts: since, lc: since });
+				}
+
+				// no new values for days, only the lamp is still online
+				const old = Date.now() - 50 * 3600000;
+				const onlineIds = [];
+				for (const [name, online] of [
+					['Lamp', true],
+					['Printer', false],
+				]) {
+					const deviceId = `test.0.${name}`;
+					await harness.objects.setObjectAsync(deviceId, { type: 'device', common: { name }, native: {} });
+					for (const [key, common, state] of [
+						['power', { type: 'number', role: 'value.power', unit: 'W' }, { val: 0, ts: old, lc: old }],
+						['online', { type: 'boolean', role: 'indicator.reachable' }, { val: online }],
+					]) {
+						await harness.objects.setObjectAsync(`${deviceId}.${key}`, {
+							type: 'state',
+							common: { name: key, read: true, write: false, ...common },
+							native: {},
+						});
+						await harness.states.setStateAsync(`${deviceId}.${key}`, { ...state, ack: true });
+					}
+					onlineIds.push(`${deviceId}.power`);
+				}
+
+				// neither selected, only the kettle is new
+				for (const name of ['Kettle', 'Toaster']) {
+					await harness.objects.setObjectAsync(`test.0.${name}.power`, {
+						type: 'state',
+						common: { name, type: 'number', role: 'value.power', unit: 'W', read: true, write: false },
+						native: {},
+					});
+					await harness.states.setStateAsync(`test.0.${name}.power`, { val: 5, ack: true });
 				}
 
 				const days = [];
@@ -233,20 +276,30 @@ tests.integration(path.join(__dirname, '..'), {
 					});
 				}
 				const unusedDays = days.map(({ start }) => ({ start, values: Array(288).fill(0) }));
+				const tvDays = days.map(({ start }) => ({
+					start,
+					values: Array.from({ length: 288 }, (_value, slot) => (slot >= 228 && slot < 276 ? 120 : 8)),
+				}));
 				const directory = path.join(harness.testDir, 'iobroker-data', 'energy-watchdog.0');
 				await mkdir(directory, { recursive: true });
 				await writeFile(
 					path.join(directory, 'usage.json'),
-					JSON.stringify({ [pumpId]: days, [radioId]: unusedDays }),
+					JSON.stringify({ [pumpId]: days, [radioId]: unusedDays, [tvId]: tvDays }),
+				);
+				await writeFile(
+					path.join(directory, 'suggestions.json'),
+					JSON.stringify({ known: ['test.0.Toaster.power'] }),
 				);
 
 				// fake messenger
 				const received = [];
+				const found = [];
 				await harness.states.setStateAsync('system.adapter.telegram.0.alive', { val: true, ack: true });
 				await harness.states.subscribeMessage('system.adapter.telegram.0');
 				harness.on('stateChange', (id, obj) => {
 					if (id === 'messagebox.system.adapter.telegram.0' && obj?.command === 'send') {
-						received.push(obj.message.text);
+						const { text } = obj.message;
+						(text.includes('New device') ? found : received).push(text);
 						void harness.states.pushMessage(obj.from, {
 							command: obj.command,
 							message: 1,
@@ -258,7 +311,7 @@ tests.integration(path.join(__dirname, '..'), {
 
 				await harness.changeAdapterConfig('energy-watchdog', {
 					native: {
-						selectedPowerIds: [powerId, pumpId, chargerId, radioId],
+						selectedPowerIds: [powerId, pumpId, chargerId, radioId, tvId, ...onlineIds],
 						notifyInstance: 'telegram.0',
 						devices: [
 							{
@@ -275,7 +328,7 @@ tests.integration(path.join(__dirname, '..'), {
 				await harness.startAdapterAndWait();
 				await waitUntil(() => received.length);
 				assert.deepEqual(received, [
-					'Energy watchdog\nFreezer: Socket is switched off\nHeater: Unusually high consumption (2500 W)\nPump: Possible failure\nRadio: In standby for too long (3 W, 7.88 € per year)',
+					'Energy watchdog\nFreezer: Socket is switched off\nHeater: Unusually high consumption (2500 W)\nPump: Possible failure\nRadio: In standby for too long (3 W, 7.88 € per year)\nTV: Higher standby than usual (20 W, 52.56 € per year)\nPrinter: No new values',
 				]);
 				const { devices } = await ask(harness, 'getDevices');
 				assert.deepEqual(
@@ -286,8 +339,16 @@ tests.integration(path.join(__dirname, '..'), {
 						['Pump', 8, 80],
 						['Charger', 0, undefined],
 						['Radio', 8, undefined],
+						['TV', 8, 120],
+						['Lamp', 0, undefined],
+						['Printer', 0, undefined],
 					],
 				);
+				const { standby } = devices.find(({ name }) => name === 'TV').learning;
+				assert.deepEqual([standby.power, standby.costPerYear.toFixed(2)], [8, '17.52']);
+				await waitUntil(() => found.length);
+				assert.equal(found.length, 1);
+				assert.match(found[0], /\nNew device found: .*Kettle.* \(5 W\)\. You can add it in the settings\.$/);
 
 				// still above the limit, no second message
 				await harness.states.setStateAsync(powerId, { val: 2600, ack: true });

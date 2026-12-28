@@ -77,5 +77,8 @@
 	"Add all suggestions": "Добавить все предложения",
 	"Adds them to the selection above. Remove what you do not need and save.": "Добавляет их к выбору выше. Удалите ненужное и сохраните.",
 	"No other suitable devices found": "Других подходящих устройств не найдено",
-	"Switch": "Выключатель"
+	"Switch": "Выключатель",
+	"Higher standby than usual": "Потребление в режиме ожидания выше обычного",
+	"Usual standby: %s, %s per year": "Обычное ожидание: %s, %s в год",
+	"New device found: %s. You can add it in the settings.": "Найдено новое устройство: %s. Его можно добавить в настройках."
 }

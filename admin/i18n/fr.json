@@ -77,5 +77,8 @@
 	"Add all suggestions": "Ajouter toutes les suggestions",
 	"Adds them to the selection above. Remove what you do not need and save.": "Les ajoute à la sélection ci-dessus. Supprimez ce dont vous n'avez pas besoin et enregistrez.",
 	"No other suitable devices found": "Aucun autre appareil approprié trouvé",
-	"Switch": "Interrupteur"
+	"Switch": "Interrupteur",
+	"Higher standby than usual": "Veille plus élevée que d'habitude",
+	"Usual standby: %s, %s per year": "Veille habituelle : %s, %s par an",
+	"New device found: %s. You can add it in the settings.": "Nouvel appareil trouvé : %s. Il peut être ajouté dans les paramètres."
 }

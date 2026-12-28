@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict';
 import type { SourceObject } from './powerSources';
-import { findRelatedStates, getScopes, getSwitchValue, isOn, type RelatedStates } from './relatedStates';
+import {
+	findReachability,
+	findRelatedStates,
+	getScopes,
+	getSwitchValue,
+	isOn,
+	type Reachability,
+	type RelatedStates,
+} from './relatedStates';
 
 function state(common: SourceObject['common']): SourceObject {
 	return { type: 'state', common: { type: 'number', read: true, ...common } };
@@ -68,6 +76,50 @@ describe('relatedStates => findRelatedStates', () => {
 		const objects = { 'mqtt.0.home.plug.power': power, 'mqtt.0.home.lamp.state': toggle };
 		assert.equal(find('mqtt.0.home.plug.power', objects).switchId, undefined);
 		assert.deepEqual(getScopes('0_userdata.0.power', {}), []);
+	});
+});
+
+describe('relatedStates => findReachability', () => {
+	const flag = (role: string): SourceObject => state({ type: 'boolean', role });
+	const findOnline = (powerId: string, objects: Record<string, SourceObject>): Reachability | undefined =>
+		findReachability(getScopes(powerId, objects), objects, objects);
+
+	it('finds the usual roles and names', () => {
+		assert.deepEqual(
+			findOnline('hm-rpc.0.ABC.6.POWER', {
+				'hm-rpc.0.ABC': device,
+				'hm-rpc.0.ABC.0.STICKY_UNREACH': flag('indicator.maintenance.unreach'),
+				'hm-rpc.0.ABC.0.UNREACH': flag('indicator.maintenance.unreach'),
+			}),
+			{ id: 'hm-rpc.0.ABC.0.UNREACH', onlineValue: false },
+		);
+		for (const [name, role] of [
+			['status', 'indicator.reachable'],
+			['online', 'state'],
+		]) {
+			const id = `a.0.plug.${name}`;
+			assert.deepEqual(findOnline('a.0.plug.power', { [id]: flag(role) }), { id, onlineValue: true });
+		}
+	});
+
+	it('uses the status of the device object first', () => {
+		const objects = (statusStates: object): Record<string, SourceObject> => ({
+			'a.0.plug': { type: 'device', common: { statusStates } },
+			'a.0.plug.online': flag('indicator.reachable'),
+		});
+		assert.deepEqual(findOnline('a.0.plug.power', objects({ offlineId: 'info.lost' })), {
+			id: 'a.0.plug.info.lost',
+			onlineValue: false,
+		});
+		assert.deepEqual(findOnline('a.0.plug.power', objects({ onlineId: 'a.0.plug.info.link' })), {
+			id: 'a.0.plug.info.link',
+			onlineValue: true,
+		});
+	});
+
+	it('ignores other devices and other flags', () => {
+		const objects = { 'a.0.lamp.online': flag('indicator.reachable'), 'a.0.plug.cloud': flag('indicator') };
+		assert.equal(findOnline('a.0.plug.power', objects), undefined);
 	});
 });
 
