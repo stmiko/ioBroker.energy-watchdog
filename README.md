@@ -205,7 +205,7 @@ on({ id: 'energy-watchdog.0.info.messages', change: 'ne' }, obj => {
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.5.0 (2026-12-28)
 * (stmiko) Added the power, consumption and costs of all devices together, meters of the whole house can be excluded
 * (stmiko) Added the status as text and the learned values of each device
 * (stmiko) Added a JSON table of all devices for visualizations
