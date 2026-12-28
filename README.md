@@ -184,7 +184,7 @@ on({ id: 'energy-watchdog.0.info.messages', change: 'ne' }, obj => {
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.3.1 (2026-12-28)
 * (stmiko) Standby is not reported anymore while the normal use of a device is being learned
 
 ### 0.3.0 (2026-12-27)

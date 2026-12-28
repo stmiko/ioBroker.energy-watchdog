@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "energy-watchdog",
-    "version": "0.3.0",
+    "version": "0.3.1",
     "news": {
+      "0.3.1": {
+        "en": "Standby is not reported anymore while the normal use of a device is being learned",
+        "de": "Standby wird nicht mehr gemeldet, solange ein Gerät erlernt wird",
+        "ru": "Пока устройство изучается в обычном режиме, о режиме ожидания больше не сообщается.",
+        "pt": "O modo de espera não é mais relatado ao aprender o uso normal de um dispositivo",
+        "nl": "Stand-by wordt niet meer gerapporteerd terwijl het normale gebruik van een apparaat wordt geleerd",
+        "fr": "La veille n'est plus signalée pendant l'apprentissage de l'usage normal d'un appareil",
+        "it": "Lo standby non viene più segnalato mentre si impara l'uso normale di un dispositivo",
+        "es": "El modo de espera ya no se informa mientras se aprende el uso normal de un dispositivo",
+        "pl": "Tryb czuwania nie jest już zgłaszany podczas uczenia się normalnego korzystania z urządzenia",
+        "uk": "Режим очікування більше не повідомляється, поки вивчається нормальне використання пристрою",
+        "zh-cn": "在学习设备的正常使用情况时，不再报告待机状态"
+      },
       "0.3.0": {
         "en": "The settings suggest suitable devices with their data points\nThe help for the device selection is shown in all languages",
         "de": "Die Einstellungen schlagen passende Geräte mit Datenpunkten vor\nDie Hilfe zur Geräteauswahl ist in allen Sprachen",
@@ -80,19 +93,6 @@
         "pl": "Naprawiono test w systemie Windows, który uniemożliwiał publikację wersji 0.1.0",
         "uk": "Виправлено тест на Windows, який перешкоджав публікації версії 0.1.0",
         "zh-cn": "修复了在 Windows 上阻止发布 0.1.0 版的测试"
-      },
-      "0.0.3": {
-        "en": "Updated the contact address",
-        "de": "Kontaktadresse geändert",
-        "ru": "Обновлен контактный адрес",
-        "pt": "Atualizou o contato",
-        "nl": "Het contactadres is bijgewerkt",
-        "fr": "Adresse de contact mise à jour",
-        "it": "Aggiornato il recapito",
-        "es": "Actualizó la dirección de contacto",
-        "pl": "Zaktualizowano adres kontaktowy",
-        "uk": "Оновлено контактну адресу",
-        "zh-cn": "更新了联系地址"
       }
     },
     "titleLang": {
