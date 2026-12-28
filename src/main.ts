@@ -547,8 +547,16 @@ class EnergyWatchdog extends utils.Adapter {
 	}
 
 	private applyProfile(device: MonitoredDevice): void {
-		const profile = device.learner?.profile;
-		if (!profile || profile === device.profile) {
+		if (!device.learner) {
+			return;
+		}
+		const { profile, isLearning } = device.learner;
+		if (!profile) {
+			// nobody knows yet if a long standby is normal
+			device.monitor.setLimits({ checkStandby: !isLearning });
+			return;
+		}
+		if (profile === device.profile) {
 			return;
 		}
 		device.profile = profile;

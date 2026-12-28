@@ -39,6 +39,14 @@ describe('UsageLearner', () => {
 		assert.ok(learn(freezer, 7).profile);
 	});
 
+	it('stops learning after a week, also without a profile', () => {
+		const unused: Usage = () => 0;
+		assert.equal(learn(unused, 6).isLearning, true);
+		assert.equal(learn(unused, 7).isLearning, false);
+		assert.equal(learn(unused, 7).profile, undefined);
+		assert.equal(learn(freezer, 7).isLearning, false);
+	});
+
 	it('learns the pauses of a freezer', () => {
 		const profile = getProfile(freezer);
 		assert.equal(profile.failureMinutes, 60);

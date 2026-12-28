@@ -51,6 +51,11 @@ export class UsageLearner {
 		return this.days.filter(day => !day.anomaly).length;
 	}
 
+	// ends after a week, even if the device was not used often enough for a profile
+	public get isLearning(): boolean {
+		return !this.learned && this.normalDays < DAYS_TO_LEARN;
+	}
+
 	public setPower(power: number | undefined, now: number): void {
 		this.advance(now);
 		// negative = generated (solar)

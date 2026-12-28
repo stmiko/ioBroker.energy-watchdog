@@ -64,7 +64,9 @@ The adapter records the power of each device and learns from the last 28 normal 
 | Consumption per day | **Unusually high consumption**: more than 1.5 times the highest normal day, e.g. a freezer with a broken seal |
 
 * Learning takes 7 complete days, and the device must have been used on at least 3 of them. The overview shows the progress.
-* Until then standby is reported at 0.5 to 15 W for 2 hours and high consumption above 2000 W for 1 hour. Failures are not detected yet.
+* Only days from midnight to midnight count, so the first day appears in the overview after the first full day.
+* While learning, only high consumption above 2000 W for 1 hour is reported. Standby and failures are not reported yet.
+* If a device was not used often enough within these 7 days, standby is reported at 0.5 to 15 W for 2 hours until its normal use is known.
 * Days with a warning are not learned. If the higher consumption lasts for a whole week, it becomes the new normal. A failure never becomes normal.
 * If something unusual happens in the first week, e.g. during a holiday, the limits get better as soon as normal days follow.
 
@@ -182,6 +184,9 @@ on({ id: 'energy-watchdog.0.info.messages', change: 'ne' }, obj => {
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+* (stmiko) Standby is not reported anymore while the normal use of a device is being learned
+
 ### 0.3.0 (2026-12-27)
 * (stmiko) The settings suggest suitable devices with their data points
 * (stmiko) The help for the device selection is shown in all languages

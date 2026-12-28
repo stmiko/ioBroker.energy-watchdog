@@ -206,6 +206,22 @@ tests.integration(path.join(__dirname, '..'), {
 					native: {},
 				});
 				await harness.states.setStateAsync(pumpId, { val: 0, ack: true, ts: since, lc: since });
+
+				// both in standby, but only the radio had a week to learn
+				const chargerId = '0_userdata.0.charger';
+				const radioId = '0_userdata.0.radio';
+				for (const [id, name] of [
+					[chargerId, 'Charger'],
+					[radioId, 'Radio'],
+				]) {
+					await harness.objects.setObjectAsync(id, {
+						type: 'state',
+						common: { name, type: 'number', role: 'value.power', unit: 'W', read: true, write: false },
+						native: {},
+					});
+					await harness.states.setStateAsync(id, { val: 3, ack: true, ts: since, lc: since });
+				}
+
 				const days = [];
 				for (let ago = 8; ago > 0; ago--) {
 					const start = new Date();
@@ -216,9 +232,13 @@ tests.integration(path.join(__dirname, '..'), {
 						values: Array.from({ length: 288 }, (_value, slot) => (slot % 9 < 3 ? 80 : 0)),
 					});
 				}
+				const unusedDays = days.map(({ start }) => ({ start, values: Array(288).fill(0) }));
 				const directory = path.join(harness.testDir, 'iobroker-data', 'energy-watchdog.0');
 				await mkdir(directory, { recursive: true });
-				await writeFile(path.join(directory, 'usage.json'), JSON.stringify({ [pumpId]: days }));
+				await writeFile(
+					path.join(directory, 'usage.json'),
+					JSON.stringify({ [pumpId]: days, [radioId]: unusedDays }),
+				);
 
 				// fake messenger
 				const received = [];
@@ -238,7 +258,7 @@ tests.integration(path.join(__dirname, '..'), {
 
 				await harness.changeAdapterConfig('energy-watchdog', {
 					native: {
-						selectedPowerIds: [powerId, pumpId],
+						selectedPowerIds: [powerId, pumpId, chargerId, radioId],
 						notifyInstance: 'telegram.0',
 						devices: [
 							{
@@ -255,7 +275,7 @@ tests.integration(path.join(__dirname, '..'), {
 				await harness.startAdapterAndWait();
 				await waitUntil(() => received.length);
 				assert.deepEqual(received, [
-					'Energy watchdog\nFreezer: Socket is switched off\nHeater: Unusually high consumption (2500 W)\nPump: Possible failure',
+					'Energy watchdog\nFreezer: Socket is switched off\nHeater: Unusually high consumption (2500 W)\nPump: Possible failure\nRadio: In standby for too long (3 W, 7.88 € per year)',
 				]);
 				const { devices } = await ask(harness, 'getDevices');
 				assert.deepEqual(
@@ -264,6 +284,8 @@ tests.integration(path.join(__dirname, '..'), {
 						['Freezer', undefined, undefined],
 						['Heater', 0, undefined],
 						['Pump', 8, 80],
+						['Charger', 0, undefined],
+						['Radio', 8, undefined],
 					],
 				);
 
