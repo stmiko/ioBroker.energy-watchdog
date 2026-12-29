@@ -11,6 +11,13 @@ export interface Suggestion extends RelatedStates, Reading {
 	name: string;
 }
 
+export interface SuggestionTexts {
+	value: string;
+	hint: string | undefined;
+	location: string;
+	details: string;
+}
+
 // often sums or copies of other meters
 const CALCULATED =
 	/^(0_userdata|javascript|sourceanalytix|statistics|linkeddevices|energiefluss(-erweitert)?|virtualpowermeter)\./;
@@ -46,25 +53,35 @@ export function findSuggestions(
 	});
 }
 
-export function formatSuggestions(
-	suggestions: Suggestion[],
+function getCommonParent(ids: string[]): string {
+	const parts = ids[0].split('.').slice(0, -1);
+	while (parts.length && !ids.every(id => id.startsWith(`${parts.join('.')}.`))) {
+		parts.pop();
+	}
+	return parts.join('.');
+}
+
+// Texts for the settings page
+export function describeSuggestion(
+	{ power, updatedAt, powerId, voltageId, currentId, switchId }: Suggestion,
 	translate: (text: string, ...values: string[]) => string,
 	language: string,
 	now: number,
-): string {
-	return suggestions
-		.map(({ name, power, updatedAt, powerId, voltageId, currentId, switchId }) => {
-			const dataPoints = [
-				['Power', powerId],
-				['Voltage', voltageId],
-				['Electric current', currentId],
-				['Switch', switchId],
-			].flatMap(([label, id]) => (label && id ? [`${translate(label)}: ${id}`] : []));
-			const title = `${name} (${Math.round(power * 10) / 10} W)`;
-			const date = new Date(updatedAt).toLocaleDateString(language);
-			const hint =
-				now - updatedAt > MAX_VALUE_AGE ? [translate('No new value since %s, check the meter', date)] : [];
-			return [title, ...hint, ...dataPoints].join('\n');
-		})
-		.join('\n\n');
+): SuggestionTexts {
+	const dataPoints = [
+		{ label: 'Power', id: powerId },
+		{ label: 'Voltage', id: voltageId },
+		{ label: 'Electric current', id: currentId },
+		{ label: 'Switch', id: switchId },
+	].flatMap(({ label, id }) => (id ? [{ label, id }] : []));
+	const location = getCommonParent(dataPoints.map(({ id }) => id));
+	const date = new Date(updatedAt).toLocaleDateString(language);
+	return {
+		value: `${(Math.round(power * 10) / 10).toLocaleString(language)} W`,
+		hint: now - updatedAt > MAX_VALUE_AGE ? translate('No new value since %s, check the meter', date) : undefined,
+		location,
+		details: dataPoints
+			.map(({ label, id }) => `${translate(label)}: ${id.slice(location ? location.length + 1 : 0)}`)
+			.join(', '),
+	};
 }

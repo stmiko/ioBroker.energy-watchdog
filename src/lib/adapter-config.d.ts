@@ -13,6 +13,7 @@ declare global {
 			notifyCleared: boolean;
 			monthlyReport: boolean;
 			selectedPowerIds: string[]; // devices with default limits
+			ignoredPowerIds: string[]; // never suggested
 			excludedPowerIds: string[]; // not in the totals
 			devices: DeviceConfig[]; // individual settings
 		}

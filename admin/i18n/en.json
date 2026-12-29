@@ -74,8 +74,10 @@
 	"Learning the normal use: %s days": "Learning the normal use: %s days",
 	"Not used often enough to learn the normal use": "Not used often enough to learn the normal use",
 	"Suggested devices": "Suggested devices",
-	"Add all suggestions": "Add all suggestions",
-	"Adds them to the selection above. Remove what you do not need and save.": "Adds them to the selection above. Remove what you do not need and save.",
+	"Monitor": "Monitor",
+	"Ignore": "Ignore",
+	"Monitor all": "Monitor all",
+	"\"Monitor\" adds a device to the selection above, \"Ignore\" to the ignored devices. Then save.": "\"Monitor\" adds a device to the selection above, \"Ignore\" to the ignored devices. Then save.",
 	"No other suitable devices found": "No other suitable devices found",
 	"Switch": "Switch",
 	"Higher standby than usual": "Higher standby than usual",
@@ -106,5 +108,7 @@
 	"Compared with the month before: %s": "Compared with the month before: %s",
 	"Not all devices were recorded for the whole month.": "Not all devices were recorded for the whole month.",
 	"Largest consumers": "Largest consumers",
-	"Send a monthly report": "Send a monthly report"
+	"Send a monthly report": "Send a monthly report",
+	"Ignored devices": "Ignored devices",
+	"Devices selected here are not suggested anymore. Remove one from the selection to get it suggested again.": "Devices selected here are not suggested anymore. Remove one from the selection to get it suggested again."
 }

@@ -37,13 +37,15 @@ The adapter only reports. It never switches a device on its own.
 
 ### Quick start
 1. Open the settings of the instance. The instance has to be running, otherwise the list of devices stays empty.
-2. Look at **Suggested devices**. Click on **Add all suggestions**, or select single devices in the list **Devices to monitor**. A meter appears there as soon as it has sent its first value.
+2. Look at **Suggested devices**. Click on **Monitor** next to a device, or on **Monitor all**. You can also select devices in the list **Devices to monitor**. A meter appears there as soon as it has sent its first value.
 3. Enter your price per kWh and save.
 
 That is all. The adapter [learns](#learning) what is normal for each device and reports deviations.
 
 ### Suggested devices
-The adapter searches all data points in ioBroker for meters that are not monitored yet. The settings show each device it found with its current power and the data points for power, voltage, current and switch. Nothing is monitored until you add the devices and save.
+The adapter searches all data points in ioBroker for meters that are not monitored yet. The settings show each device it found with its current power and the data points for power, voltage, current and switch. **Monitor** adds a device to **Devices to monitor**, **Ignore** adds it to **Ignored devices**. Nothing changes until you save.
+
+An ignored device disappears from the suggestions and is not reported as a new device. Remove it from **Ignored devices** to get it suggested again.
 
 These meters are not suggested, but can still be selected in **Devices to monitor**:
 
@@ -88,6 +90,7 @@ The learned values follow a slow change, so the adapter also compares longer per
 | Setting | Description |
 | --- | --- |
 | Devices to monitor | Devices whose normal use is learned and monitored |
+| Ignored devices | Devices that are not suggested anymore |
 | Not included in the totals | Meters that already contain other devices, e.g. the meter of the whole house. Otherwise `total` counts the consumption twice. |
 | Price per kWh | Used to calculate the costs. With a changing price enter your average price, it is used for costs per year. |
 | Currency | Shown with the costs |
@@ -232,6 +235,10 @@ on({ id: 'energy-watchdog.0.info.messages', change: 'ne' }, obj => {
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+* (stmiko) The suggested devices are easier to read and can be added to the monitored devices with one click
+* (stmiko) Suggested devices can be ignored, they are not suggested or reported anymore
+
 ### 0.6.3 (2026-12-29)
 * (stmiko) Added the consumption of yesterday and last month as states
 * (stmiko) A monthly report can be sent with the messaging adapter

@@ -177,6 +177,7 @@
     "notifyCleared": false,
     "monthlyReport": false,
     "selectedPowerIds": [],
+    "ignoredPowerIds": [],
     "excludedPowerIds": [],
     "devices": []
   },

@@ -74,8 +74,10 @@
 	"Learning the normal use: %s days": "Normaal gebruik wordt geleerd: %s dagen",
 	"Not used often enough to learn the normal use": "Te weinig gebruikt om het normale gebruik te leren",
 	"Suggested devices": "Voorgestelde apparaten",
-	"Add all suggestions": "Alle suggesties toevoegen",
-	"Adds them to the selection above. Remove what you do not need and save.": "Voegt ze toe aan de selectie hierboven. Verwijder wat je niet nodig hebt en sla op.",
+	"Monitor": "Bewaken",
+	"Ignore": "Negeren",
+	"Monitor all": "Alles bewaken",
+	"\"Monitor\" adds a device to the selection above, \"Ignore\" to the ignored devices. Then save.": "\"Bewaken\" voegt een apparaat toe aan de selectie hierboven, \"Negeren\" aan de genegeerde apparaten. Sla daarna op.",
 	"No other suitable devices found": "Geen andere geschikte apparaten gevonden",
 	"Switch": "Schakelaar",
 	"Higher standby than usual": "Hoger stand-byverbruik dan normaal",
@@ -106,5 +108,7 @@
 	"Compared with the month before: %s": "Vergeleken met de maand ervoor: %s",
 	"Not all devices were recorded for the whole month.": "Niet alle apparaten zijn de hele maand geregistreerd.",
 	"Largest consumers": "Grootste verbruikers",
-	"Send a monthly report": "Maandrapport verzenden"
+	"Send a monthly report": "Maandrapport verzenden",
+	"Ignored devices": "Genegeerde apparaten",
+	"Devices selected here are not suggested anymore. Remove one from the selection to get it suggested again.": "Hier geselecteerde apparaten worden niet meer voorgesteld. Verwijder een apparaat uit de selectie om het weer voor te stellen."
 }

@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict';
 import { findPowerSources, type SourceObject } from './powerSources';
-import { findSuggestions, formatSuggestions, type Reading, type Suggestion } from './suggestions';
+import {
+	describeSuggestion,
+	findSuggestions,
+	type Reading,
+	type Suggestion,
+	type SuggestionTexts,
+} from './suggestions';
 
 const state = (role: string, unit?: string, common: SourceObject['common'] = {}): SourceObject => ({
 	type: 'state',
@@ -84,24 +90,26 @@ describe('suggestions', () => {
 		assert.equal(found.length, 1);
 	});
 
-	it('shows only the data points that exist', () => {
-		const text = formatSuggestions(
-			suggest(['shelly.0.plug2.power'], { 'shelly.0.plug.power': 85.26 }),
-			key => key,
-			'en',
-			NOW,
-		);
-		assert.equal(
-			text,
-			'Fridge (85.3 W)\nPower: shelly.0.plug.power\nVoltage: shelly.0.plug.voltage\nSwitch: shelly.0.plug.on',
-		);
+	const getTexts = (suggestion: Suggestion): SuggestionTexts =>
+		describeSuggestion(suggestion, (text, ...values) => [text, ...values].join(' '), 'en', NOW);
+
+	it('shows the data points that exist below their common parent', () => {
+		const [fridge] = suggest(['shelly.0.plug2.power'], { 'shelly.0.plug.power': 85.26 });
+		assert.deepEqual(getTexts(fridge), {
+			value: '85.3 W',
+			hint: undefined,
+			location: 'shelly.0.plug',
+			details: 'Power: power, Voltage: voltage, Switch: on',
+		});
+		const { location, details } = getTexts({ ...fridge, voltageId: undefined, switchId: 'shelly.0.plug10.on' });
+		assert.equal(location, 'shelly.0');
+		assert.equal(details, 'Power: plug.power, Switch: plug10.on');
 	});
 
 	it('points out meters that have stopped sending', () => {
-		const [suggestion] = suggest(['shelly.0.plug.power']);
-		const getText = (updatedAt: number): string =>
-			formatSuggestions([{ ...suggestion, updatedAt }], (key, date) => `${key} ${date ?? ''}`, 'en', NOW);
-		assert.match(getText(new Date(2024, 1, 3).getTime()), /^TV .*\nNo new value since %s.* 2\/3\/2024\n/);
-		assert.doesNotMatch(getText(NOW - 6 * 86_400_000), /No new value/);
+		const [suggestion] = suggest();
+		const updatedAt = new Date(2024, 1, 3).getTime();
+		assert.match(getTexts({ ...suggestion, updatedAt }).hint ?? '', /No new value since %s.* 2\/3\/2024/);
+		assert.equal(getTexts({ ...suggestion, updatedAt: NOW - 6 * 86_400_000 }).hint, undefined);
 	});
 });

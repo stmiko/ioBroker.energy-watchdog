@@ -74,8 +74,10 @@
 	"Learning the normal use: %s days": "Изучение обычного использования: %s дней",
 	"Not used often enough to learn the normal use": "Используется слишком редко, чтобы изучить обычное использование",
 	"Suggested devices": "Предлагаемые устройства",
-	"Add all suggestions": "Добавить все предложения",
-	"Adds them to the selection above. Remove what you do not need and save.": "Добавляет их к выбору выше. Удалите ненужное и сохраните.",
+	"Monitor": "Контролировать",
+	"Ignore": "Игнорировать",
+	"Monitor all": "Контролировать все",
+	"\"Monitor\" adds a device to the selection above, \"Ignore\" to the ignored devices. Then save.": "«Контролировать» добавляет устройство в список выше, «Игнорировать» — в игнорируемые устройства. Затем сохраните.",
 	"No other suitable devices found": "Других подходящих устройств не найдено",
 	"Switch": "Выключатель",
 	"Higher standby than usual": "Потребление в режиме ожидания выше обычного",
@@ -106,5 +108,7 @@
 	"Compared with the month before: %s": "По сравнению с предыдущим месяцем: %s",
 	"Not all devices were recorded for the whole month.": "Не все устройства записывались весь месяц.",
 	"Largest consumers": "Крупнейшие потребители",
-	"Send a monthly report": "Отправлять отчёт за месяц"
+	"Send a monthly report": "Отправлять отчёт за месяц",
+	"Ignored devices": "Игнорируемые устройства",
+	"Devices selected here are not suggested anymore. Remove one from the selection to get it suggested again.": "Выбранные здесь устройства больше не предлагаются. Уберите устройство из выбора, чтобы оно снова предлагалось."
 }

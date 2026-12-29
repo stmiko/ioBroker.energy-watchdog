@@ -74,8 +74,10 @@
 	"Learning the normal use: %s days": "Apprentissage de l'utilisation normale : %s jours",
 	"Not used often enough to learn the normal use": "Trop rarement utilisé pour apprendre l'utilisation normale",
 	"Suggested devices": "Appareils suggérés",
-	"Add all suggestions": "Ajouter toutes les suggestions",
-	"Adds them to the selection above. Remove what you do not need and save.": "Les ajoute à la sélection ci-dessus. Supprimez ce dont vous n'avez pas besoin et enregistrez.",
+	"Monitor": "Surveiller",
+	"Ignore": "Ignorer",
+	"Monitor all": "Tout surveiller",
+	"\"Monitor\" adds a device to the selection above, \"Ignore\" to the ignored devices. Then save.": "« Surveiller » ajoute un appareil à la sélection ci-dessus, « Ignorer » aux appareils ignorés. Enregistrez ensuite.",
 	"No other suitable devices found": "Aucun autre appareil approprié trouvé",
 	"Switch": "Interrupteur",
 	"Higher standby than usual": "Veille plus élevée que d'habitude",
@@ -106,5 +108,7 @@
 	"Compared with the month before: %s": "Par rapport au mois précédent : %s",
 	"Not all devices were recorded for the whole month.": "Tous les appareils n'ont pas été enregistrés pendant tout le mois.",
 	"Largest consumers": "Plus gros consommateurs",
-	"Send a monthly report": "Envoyer un rapport mensuel"
+	"Send a monthly report": "Envoyer un rapport mensuel",
+	"Ignored devices": "Appareils ignorés",
+	"Devices selected here are not suggested anymore. Remove one from the selection to get it suggested again.": "Les appareils sélectionnés ici ne sont plus proposés. Retirez un appareil de la sélection pour qu'il soit de nouveau proposé."
 }

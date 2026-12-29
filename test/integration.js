@@ -117,14 +117,20 @@ tests.integration(path.join(__dirname, '..'), {
 					false,
 				);
 
-				const { text, suggestions } = await ask(harness, 'getSuggestions');
+				const { suggestions } = await ask(harness, 'getSuggestions');
 				assert.deepEqual(
 					suggestions.map(suggestion => [suggestion.powerId, suggestion.switchId]),
 					[['test.0.lamp.power', 'test.0.lamp.switch']],
 				);
-				assert.match(text, /^Lamp \(7 W\)\n/);
-				const added = await ask(harness, 'addSuggestions', { known: powerId, selected: powerId });
-				assert.deepEqual(added.native.selectedPowerIds, [powerId, 'test.0.lamp.power']);
+				assert.equal(suggestions[0].name, 'Lamp');
+				assert.equal(suggestions[0].value, '7 W');
+				const ignorable = await ask(harness, 'getIgnorableSources', { known: powerId });
+				assert.deepEqual(
+					ignorable.map(({ value }) => value),
+					['test.0.lamp.power'],
+				);
+				const known = `${powerId},test.0.lamp.power`;
+				assert.deepEqual((await ask(harness, 'getSuggestions', { known })).suggestions, []);
 
 				const id = 'energy-watchdog.0.devices.0_userdata_0_plug_power.power';
 				// 0 until the adapter has read the source

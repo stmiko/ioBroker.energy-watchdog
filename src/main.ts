@@ -55,7 +55,7 @@ import {
 } from './lib/relatedStates';
 import { getStateUsages } from './lib/stateUsages';
 import { getCounted, getTable, getTotal, type DeviceSummary, type Total } from './lib/summary';
-import { findSuggestions, formatSuggestions, type Reading, type Suggestion } from './lib/suggestions';
+import { findSuggestions, describeSuggestion, type Reading, type Suggestion } from './lib/suggestions';
 import { MIN_HOURS, UsageLearner } from './lib/usageLearner';
 import { DAYS_TO_LEARN, getLimits, SLOT, type UsageProfile } from './lib/usageProfile';
 
@@ -519,7 +519,11 @@ class EnergyWatchdog extends utils.Adapter {
 	}
 
 	private getConfiguredIds(): string[] {
-		return [...(this.config.selectedPowerIds ?? []), ...(this.config.devices ?? []).map(({ powerId }) => powerId)];
+		return [
+			...(this.config.selectedPowerIds ?? []),
+			...(this.config.devices ?? []).map(({ powerId }) => powerId),
+			...(this.config.ignoredPowerIds ?? []),
+		];
 	}
 
 	// Each device only once. Devices that existed before the first search are only shown in the settings.
@@ -602,22 +606,26 @@ class EnergyWatchdog extends utils.Adapter {
 				}
 				break;
 			case 'getSuggestions': {
+				const language = await this.getLanguage();
 				const suggestions = await this.getSuggestions(obj.message);
-				const text =
-					formatSuggestions(suggestions, this.translate, await this.getLanguage(), Date.now()) ||
-					this.translate('No other suitable devices found');
-				respond({ text, suggestions, style: { whiteSpace: 'pre-line', overflowWrap: 'anywhere' } });
+				respond({
+					suggestions: suggestions.map(suggestion => ({
+						...suggestion,
+						...describeSuggestion(suggestion, this.translate, language, Date.now()),
+					})),
+					labels: {
+						monitor: this.translate('Monitor'),
+						ignore: this.translate('Ignore'),
+						monitorAll: this.translate('Monitor all'),
+						empty: this.translate('No other suitable devices found'),
+					},
+				});
 				break;
 			}
-			case 'addSuggestions': {
-				const selected = (obj.message as { selected?: unknown } | undefined)?.selected;
-				const suggestions = await this.getSuggestions(obj.message);
-				const ids = typeof selected === 'string' ? selected.split(',').filter(Boolean) : [];
-				respond(
-					suggestions.length
-						? { native: { selectedPowerIds: [...ids, ...suggestions.map(({ powerId }) => powerId)] } }
-						: { result: this.translate('No other suitable devices found') },
-				);
+			case 'getIgnorableSources': {
+				const suggested = new Set((await this.getSuggestions(obj.message)).map(({ powerId }) => powerId));
+				const { sources } = await this.searchSources();
+				respond(sources.filter(({ value }) => suggested.has(value)));
 				break;
 			}
 			case 'getDevices':

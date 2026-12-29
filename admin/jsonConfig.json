@@ -54,13 +54,40 @@
 					"xl": 12
 				},
 				"_suggestions": {
-					"type": "textSendTo",
-					"command": "getSuggestions",
+					"type": "custom",
+					"url": "suggestions.js",
+					"name": "EnergyWatchdog/Components/Suggestions",
+					"bundlerType": "module",
+					"guiApi": 2,
+					"newLine": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 12,
+					"lg": 12,
+					"xl": 12
+				},
+				"_suggestionsHelp": {
+					"type": "staticText",
+					"text": "\"Monitor\" adds a device to the selection above, \"Ignore\" to the ignored devices. Then save.",
+					"hidden": "!_alive",
+					"newLine": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 12,
+					"lg": 12,
+					"xl": 12
+				},
+				"ignoredPowerIds": {
+					"type": "selectSendTo",
+					"label": "Ignored devices",
+					"command": "getIgnorableSources",
 					"jsonData": "{\"known\": \"${(data.selectedPowerIds || []).concat((data.devices || []).map(d => d.powerId)).join(',')}\"}",
 					"alsoDependsOn": [
 						"selectedPowerIds"
 					],
-					"hidden": "!_alive",
+					"multiple": true,
+					"noTranslation": true,
+					"default": [],
 					"newLine": true,
 					"xs": 12,
 					"sm": 12,
@@ -68,27 +95,9 @@
 					"lg": 12,
 					"xl": 12
 				},
-				"_addSuggestions": {
-					"type": "sendTo",
-					"label": "Add all suggestions",
-					"command": "addSuggestions",
-					"jsonData": "{\"known\": \"${(data.selectedPowerIds || []).concat((data.devices || []).map(d => d.powerId)).join(',')}\", \"selected\": \"${(data.selectedPowerIds || []).join(',')}\"}",
-					"icon": "search",
-					"variant": "outlined",
-					"useNative": true,
-					"showProcess": true,
-					"hidden": "!_alive",
-					"newLine": true,
-					"xs": 12,
-					"sm": 12,
-					"md": 12,
-					"lg": 12,
-					"xl": 12
-				},
-				"_addSuggestionsHelp": {
+				"_ignoredHelp": {
 					"type": "staticText",
-					"text": "Adds them to the selection above. Remove what you do not need and save.",
-					"hidden": "!_alive",
+					"text": "Devices selected here are not suggested anymore. Remove one from the selection to get it suggested again.",
 					"newLine": true,
 					"xs": 12,
 					"sm": 12,

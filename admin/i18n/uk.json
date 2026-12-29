@@ -74,8 +74,10 @@
 	"Learning the normal use: %s days": "Вивчення звичайного використання: %s днів",
 	"Not used often enough to learn the normal use": "Використовується надто рідко, щоб вивчити звичайне використання",
 	"Suggested devices": "Запропоновані пристрої",
-	"Add all suggestions": "Додати всі пропозиції",
-	"Adds them to the selection above. Remove what you do not need and save.": "Додає їх до вибору вище. Видаліть непотрібне та збережіть.",
+	"Monitor": "Контролювати",
+	"Ignore": "Ігнорувати",
+	"Monitor all": "Контролювати всі",
+	"\"Monitor\" adds a device to the selection above, \"Ignore\" to the ignored devices. Then save.": "«Контролювати» додає пристрій до списку вище, «Ігнорувати» — до ігнорованих пристроїв. Потім збережіть.",
 	"No other suitable devices found": "Інших відповідних пристроїв не знайдено",
 	"Switch": "Вимикач",
 	"Higher standby than usual": "Споживання в режимі очікування вище за звичайне",
@@ -106,5 +108,7 @@
 	"Compared with the month before: %s": "Порівняно з попереднім місяцем: %s",
 	"Not all devices were recorded for the whole month.": "Не всі пристрої записувалися весь місяць.",
 	"Largest consumers": "Найбільші споживачі",
-	"Send a monthly report": "Надсилати звіт за місяць"
+	"Send a monthly report": "Надсилати звіт за місяць",
+	"Ignored devices": "Ігноровані пристрої",
+	"Devices selected here are not suggested anymore. Remove one from the selection to get it suggested again.": "Вибрані тут пристрої більше не пропонуються. Приберіть пристрій із вибору, щоб він знову пропонувався."
 }

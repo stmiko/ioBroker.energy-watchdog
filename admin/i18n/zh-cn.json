@@ -74,8 +74,10 @@
 	"Learning the normal use: %s days": "正在学习正常使用情况：%s 天",
 	"Not used often enough to learn the normal use": "使用次数太少，无法学习正常使用情况",
 	"Suggested devices": "推荐设备",
-	"Add all suggestions": "添加所有推荐设备",
-	"Adds them to the selection above. Remove what you do not need and save.": "将它们添加到上面的选择中。删除不需要的设备并保存。",
+	"Monitor": "监控",
+	"Ignore": "忽略",
+	"Monitor all": "全部监控",
+	"\"Monitor\" adds a device to the selection above, \"Ignore\" to the ignored devices. Then save.": "“监控”将设备添加到上方的选择中，“忽略”将其添加到忽略的设备中。然后保存。",
 	"No other suitable devices found": "未找到其他合适的设备",
 	"Switch": "开关",
 	"Higher standby than usual": "待机功率高于平常",
@@ -106,5 +108,7 @@
 	"Compared with the month before: %s": "与前一个月相比：%s",
 	"Not all devices were recorded for the whole month.": "并非所有设备都记录了整个月。",
 	"Largest consumers": "用电量最大的设备",
-	"Send a monthly report": "发送月度报告"
+	"Send a monthly report": "发送月度报告",
+	"Ignored devices": "已忽略的设备",
+	"Devices selected here are not suggested anymore. Remove one from the selection to get it suggested again.": "此处选择的设备不再被推荐。从选择中移除后会重新推荐。"
 }

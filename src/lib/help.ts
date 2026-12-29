@@ -2,7 +2,7 @@ export const COMMANDS: { command: string; write: boolean }[] = [
 	{ command: 'help', write: false },
 	{ command: 'getPowerSources', write: false },
 	{ command: 'getSuggestions', write: false },
-	{ command: 'addSuggestions', write: false },
+	{ command: 'getIgnorableSources', write: false },
 	{ command: 'getDevices', write: false },
 	{ command: 'getPowerHistory', write: false },
 	{ command: 'getOverviewUrl', write: false },
@@ -16,9 +16,9 @@ unusually high or slowly rising consumption and missing values. The active warni
 Commands (sendTo energy-watchdog.0):
 - help {}: this text; answer {help, commands}
 - getPowerSources: only for the settings page
-- getSuggestions {}: metered devices that are not monitored yet; answer {text, suggestions: [{powerId, name, power (W), updatedAt (time in ms), voltageId,
+- getSuggestions {}: metered devices that are neither monitored nor ignored; answer {suggestions: [{powerId, name, power (W), updatedAt (time in ms), voltageId,
   currentId, switchId}]}. The user adds them in the settings of the instance
-- addSuggestions: only for the settings page
+- getIgnorableSources: only for the settings page
 - getDevices {}: monitored devices with their current values; answer {language, currency, devices: [{id, name, power (W), voltage (V),
   current (A), on, switch, warnings, lastValue (time in ms), learning, consumption: {today, month, year}}]}, unknown values are null. Each period has
   {energy (kWh), cost, standbyEnergy (kWh), standbyCost}; standby is a part of energy and cost. learning: {days, needed, hoursToday, hoursNeeded, power, energy, standby: {power, costPerYear}} =

@@ -14,7 +14,7 @@ export default [
 	},
 	{
 		// Runs in the browser, "io" comes from the socket library of admin
-		files: ['admin/*.js'],
+		files: ['admin/overview.js'],
 		languageOptions: {
 			sourceType: 'script',
 			globals: {
@@ -26,6 +26,10 @@ export default [
 				window: 'readonly',
 			},
 		},
+	},
+	{
+		files: ['admin/suggestions.js'],
+		languageOptions: { globals: { console: 'readonly' } },
 	},
 	{
 		// Functions provided by the test runner
