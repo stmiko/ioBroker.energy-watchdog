@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "energy-watchdog",
-    "version": "0.6.0",
+    "version": "0.6.1",
     "news": {
+      "0.6.1": {
+        "en": "Old values of a device that is online are not used anymore after 7 days or if its socket is switched off",
+        "de": "Alte Werte eines Geräts, das online ist, nutzt es nach 7 Tagen oder ausgeschalteter Steckdose",
+        "ru": "Старые значения устройства, подключенного к сети, больше не используются через 7 дней или если его розетка выключена",
+        "pt": "Valores antigos de um aparelho online não são mais usados após 7 dias ou com o soquete desligado",
+        "nl": "Oude waarden van een apparaat dat online is, worden niet meer gebruikt na 7 dagen of als het stopcontact is uitgeschakeld",
+        "fr": "Les anciennes valeurs d'un appareil en ligne ne sont plus utilisées après 7 jours ou si sa prise est éteinte",
+        "it": "I vecchi valori di un dispositivo online non si usano più dopo 7 giorni o se la presa è spenta",
+        "es": "Los valores antiguos de un dispositivo en línea ya no se usan después de 7 días o si su enchufe está apagado",
+        "pl": "Stare wartości urządzenia, które jest online, nie są już używane po 7 dniach lub jeśli jego gniazdo jest wyłączone",
+        "uk": "Старі значення пристрою, який знаходиться в мережі, більше не використовуються через 7 днів або якщо його розетка вимкнена",
+        "zh-cn": "7 天后或插座关闭后，联机设备的旧值将不再使用"
+      },
       "0.6.0": {
         "en": "The consumption of completed days and months is stored\nA slowly rising consumption of devices that run around the clock is reported\nThe price can be read from a data point for tariffs with a changing price",
         "de": "Der Verbrauch der letzten Tage und Monate wird gespeichert\nEs wird ein langsam steigender Verbrauch rund um die Uhr laufender Geräte gemeldet\nDer Preis ist an einem Datenpunkt für Tarife mit wechselndem Preis abzulesen",
@@ -80,19 +93,6 @@
         "pl": "Brak awarii nie jest zgłaszany zaraz po włączeniu gniazda, czas zaczyna się od nowa",
         "uk": "Відразу після включення розетки не повідомляється про збій, час починається знову",
         "zh-cn": "开启插槽后没有立即报告故障，时间又开始了"
-      },
-      "0.2.0": {
-        "en": "The adapter learns the normal use of each device and reports deviations, no limits have to be set\nFailures of devices that run around the clock are detected automatically\nIndividual devices without an activated rule are monitored with learned limits",
-        "de": "Der Adapter lernt, wie jedes Gerät benutzt wird und meldet Abweichungen.\nAusfälle von Geräten, die rund um die Uhr laufen, werden automatisch erkannt\nEinzelne Geräte ohne aktivierte Regel werden anhand gelernter Grenzen überwacht",
-        "ru": "Адаптер изучает нормальное использование каждого устройства и сообщает об отклонениях, никаких ограничений устанавливать не нужно\nСбои устройств, которые работают круглосуточно, обнаруживаются автоматически\nОтдельные устройства без активированного правила отслеживаются с использованием заученных ограничений",
-        "pt": "O adaptador aprende o uso normal de cada dispositivo e relata desvios, sem limites\nFalhas de dispositivos ininterruptos são detectadas automaticamente\nCada dispositivo sem uma regra ativa é monitorado com limites aprendidos",
-        "nl": "De adapter leert het normale gebruik van elk apparaat kennen en rapporteert afwijkingen; er hoeven geen limieten te worden ingesteld\nStoringen van apparaten die de klok rond draaien, worden automatisch gedetecteerd\nIndividuele apparaten zonder een geactiveerde regel worden bewaakt met aangeleerde limieten",
-        "fr": "L'adaptateur apprend l'usage normal de chaque appareil et signale les écarts, sans limite\nLes pannes des appareils fonctionnant 24 heures sur 24 sont détectées automatiquement\nLes appareils sans règle activée sont surveillés avec des limites apprises",
-        "it": "L'adattatore impara l'uso normale di ogni dispositivo e segnala deviazioni, senza limiti\nI guasti dei dispositivi attivi 24 ore su 24 sono rilevati automaticamente\nI singoli dispositivi senza regola attiva sono monitorati con limiti appresi",
-        "es": "El adaptador aprende el uso normal de cada dispositivo y notifica las desviaciones, sin límites\nLos fallos de los dispositivos que funcionan 24 horas se detectan automáticamente\nLos dispositivos individuales sin una regla activada se monitorizan con límites aprendidos",
-        "pl": "Adapter uczy się normalnego użytkowania każdego urządzenia i zgłasza odchylenia, nie trzeba ustawiać żadnych ograniczeń\nAwarie urządzeń działających przez całą dobę są wykrywane automatycznie\nPoszczególne urządzenia bez aktywowanej reguły są monitorowane z wyuczonymi granicami",
-        "uk": "Адаптер дізнається нормальне використання кожного пристрою та повідомляє про відхилення, обмежень не потрібно встановлювати\nЗбої пристроїв, що працюють цілодобово, виявляються автоматично\nОкремі пристрої без активованого правила контролюються з вивченими лімітами",
-        "zh-cn": "适配器了解每台设备的正常使用情况并报告偏差，无需设置限制\n自动检测全天候运行的设备的故障\n未激活规则的单个设备将受到学习限制的监控"
       }
     },
     "titleLang": {

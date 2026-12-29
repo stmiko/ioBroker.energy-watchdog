@@ -226,7 +226,7 @@ on({ id: 'energy-watchdog.0.info.messages', change: 'ne' }, obj => {
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.6.1 (2026-12-29)
 * (stmiko) Old values of a device that is online are not used anymore after 7 days or if its socket is switched off
 
 ### 0.6.0 (2026-12-28)
