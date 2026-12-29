@@ -89,7 +89,7 @@ The learned values follow a slow change, so the adapter also compares longer per
 | Not included in the totals | Meters that already contain other devices, e.g. the meter of the whole house. Otherwise `total` counts the consumption twice. |
 | Price per kWh | Used to calculate the costs. With a changing price enter your average price, it is used for costs per year. |
 | Currency | Shown with the costs |
-| Report missing values after | Hours without a new value until "No new values" is reported, for all devices. 0 switches this check off. Nothing is reported as long as the device is [online](#meters-that-only-send-changes). |
+| Report missing values after | Hours without a new value until "No new values" is reported, for all devices. 0 switches this check off. For devices that are [online](#meters-that-only-send-changes) an unchanged value is accepted for up to 7 days. |
 | Data point with the current price | Only for tariffs with a [changing price](#changing-price), otherwise empty |
 | Send warnings with | Messaging adapter for the [notifications](#notifications), empty = off |
 | Also report when a warning is over | Sends a second message as soon as the condition is no longer met |
@@ -104,7 +104,9 @@ For tariffs whose price changes, e.g. every hour, select a data point that alway
 #### Meters that only send changes
 Some meters send nothing while the power stays the same, e.g. at a socket that is switched off. If the device has a data point that shows whether it is online, the last value stays valid as long as the device is online and its adapter is running. The adapter keeps learning and counting, and nothing is reported.
 
-Without such a data point the adapter cannot tell a lost meter from an unchanged value. Increase **Report missing values after** for these devices or switch it off with 0. A meter that is online but has stopped measuring cannot be detected.
+The value is no longer trusted and "No new values" is reported if it is older than 7 days, or if it shows a running device although its socket is switched off. Some devices stay online although their meter has stopped sending.
+
+Without such a data point the adapter cannot tell a lost meter from an unchanged value. Increase **Report missing values after** for these devices or switch it off with 0.
 
 ### Individual settings
 Most devices do not need an individual entry. Use one if you want to
@@ -224,6 +226,9 @@ on({ id: 'energy-watchdog.0.info.messages', change: 'ne' }, obj => {
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+* (stmiko) Old values of a device that is online are not used anymore after 7 days or if its socket is switched off
+
 ### 0.6.0 (2026-12-28)
 * (stmiko) The consumption of completed days and months is stored
 * (stmiko) A slowly rising consumption of devices that run around the clock is reported

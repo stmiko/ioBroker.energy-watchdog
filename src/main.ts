@@ -36,6 +36,7 @@ import {
 	getScopes,
 	getSwitchValue,
 	isOn,
+	isStillValid,
 	VOLTAGE_FACTORS,
 	type Reachability,
 	type RelatedStates,
@@ -106,6 +107,7 @@ interface MonitoredDevice {
 	factor: number; // to W
 	monitor: DeviceMonitor;
 	power?: number; // W
+	updatedAt?: number; // of the power
 	offBelow: number; // W
 	history: PowerHistory;
 	meter: EnergyMeter;
@@ -814,6 +816,7 @@ class EnergyWatchdog extends utils.Adapter {
 		}
 		const power = raw * device.factor;
 		device.power = power;
+		device.updatedAt = state.ts;
 		device.history.add(since ?? state.ts, power);
 		device.monitor.update(power, state.ts, since);
 		device.meter.setPower(power, Date.now());
@@ -905,7 +908,7 @@ class EnergyWatchdog extends utils.Adapter {
 			if (status.failure) {
 				await this.checkSwitch(device, status, now);
 			}
-			if (status.noData && (await this.isReachable(device))) {
+			if (status.noData && (await this.isUnchanged(device, now))) {
 				status.noData = false;
 			}
 			const previous = device.status;
@@ -986,8 +989,13 @@ class EnergyWatchdog extends utils.Adapter {
 	}
 
 	// some meters only send changes, then an old value is still valid
-	private async isReachable({ reachability }: MonitoredDevice): Promise<boolean> {
+	private async isUnchanged(device: MonitoredDevice, now: number): Promise<boolean> {
+		const { reachability, related, power = 0, updatedAt = 0, offBelow } = device;
 		if (!reachability) {
+			return false;
+		}
+		const switchState = related.switchId ? await this.getForeignStateAsync(related.switchId) : null;
+		if (!isStillValid({ isRunning: Math.abs(power) >= offBelow, updatedAt }, switchState, now)) {
 			return false;
 		}
 		const { id, onlineValue } = reachability;

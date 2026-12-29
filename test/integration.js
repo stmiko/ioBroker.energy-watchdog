@@ -232,17 +232,19 @@ tests.integration(path.join(__dirname, '..'), {
 					await harness.states.setStateAsync(id, { val, ack: true, ts: since, lc: since });
 				}
 
-				// no new values for days, only the lamp is still online
+				// no new values for days, only the lamp is online and its value plausible
 				const old = Date.now() - 50 * 3600000;
 				const onlineIds = [];
-				for (const [name, online] of [
-					['Lamp', true],
-					['Printer', false],
+				for (const [name, online, val] of [
+					['Lamp', true, 0],
+					['Printer', false, 0],
+					['Strip', true, 15],
 				]) {
 					const deviceId = `test.0.${name}`;
 					await harness.objects.setObjectAsync(deviceId, { type: 'device', common: { name }, native: {} });
 					for (const [key, common, state] of [
-						['power', { type: 'number', role: 'value.power', unit: 'W' }, { val: 0, ts: old, lc: old }],
+						['power', { type: 'number', role: 'value.power', unit: 'W' }, { val, ts: old, lc: old }],
+						['switch', { type: 'boolean', role: 'switch', write: true }, { val: false, ts: old, lc: old }],
 						['online', { type: 'boolean', role: 'indicator.reachable' }, { val: online }],
 					]) {
 						await harness.objects.setObjectAsync(`${deviceId}.${key}`, {
@@ -358,7 +360,7 @@ tests.integration(path.join(__dirname, '..'), {
 				await harness.startAdapterAndWait();
 				await waitUntil(() => received.length);
 				assert.deepEqual(received, [
-					'Energy watchdog\nFreezer: Socket is switched off\nHeater: Unusually high consumption (2500 W)\nPump: Possible failure\nPump: Consumption is slowly rising (0.80 kWh per day, 3 months ago 0.50 kWh)\nRadio: In standby for too long (3 W, 7.88 € per year)\nTV: Higher standby than usual (20 W, 52.56 € per year)\nPrinter: No new values',
+					'Energy watchdog\nFreezer: Socket is switched off\nHeater: Unusually high consumption (2500 W)\nPump: Possible failure\nPump: Consumption is slowly rising (0.80 kWh per day, 3 months ago 0.50 kWh)\nRadio: In standby for too long (3 W, 7.88 € per year)\nTV: Higher standby than usual (20 W, 52.56 € per year)\nPrinter: No new values\nStrip: No new values',
 				]);
 				const { devices } = await ask(harness, 'getDevices');
 				assert.deepEqual(
@@ -372,10 +374,11 @@ tests.integration(path.join(__dirname, '..'), {
 						['TV', 8, 120],
 						['Lamp', 0, undefined],
 						['Printer', 0, undefined],
+						['Strip', 0, undefined],
 					],
 				);
 				const getValue = async id => (await harness.states.getStateAsync(`energy-watchdog.0.${id}`))?.val;
-				await waitUntil(async () => (await getValue('info.devicesJson'))?.includes('Printer'));
+				await waitUntil(async () => (await getValue('info.devicesJson'))?.includes('Strip'));
 				const rows = JSON.parse(await getValue('info.devicesJson'));
 				assert.deepEqual(
 					rows.map(({ name, status, warning }) => [name, status, warning]),
@@ -388,6 +391,7 @@ tests.integration(path.join(__dirname, '..'), {
 						['TV', 'Higher standby than usual', true],
 						['Lamp', 'Off (learning 0/7)', false],
 						['Printer', 'No new values', true],
+						['Strip', 'No new values', true],
 					],
 				);
 				// charger, radio and TV, but not the excluded heater

@@ -6,6 +6,7 @@ import {
 	getScopes,
 	getSwitchValue,
 	isOn,
+	isStillValid,
 	type Reachability,
 	type RelatedStates,
 } from './relatedStates';
@@ -120,6 +121,32 @@ describe('relatedStates => findReachability', () => {
 	it('ignores other devices and other flags', () => {
 		const objects = { 'a.0.lamp.online': flag('indicator.reachable'), 'a.0.plug.cloud': flag('indicator') };
 		assert.equal(findOnline('a.0.plug.power', objects), undefined);
+	});
+});
+
+describe('relatedStates => isStillValid', () => {
+	const HOUR = 3_600_000;
+	const now = Date.UTC(2026, 11, 29);
+	const check = (isRunning: boolean, ageHours: number, on?: boolean, switchedHours = 48): boolean =>
+		isStillValid(
+			{ isRunning, updatedAt: now - ageHours * HOUR },
+			on === undefined ? null : { val: on, lc: now - switchedHours * HOUR },
+			now,
+		);
+
+	it('accepts an unchanged value for a week', () => {
+		assert.equal(check(false, 7 * 24), true);
+		assert.equal(check(false, 7 * 24 + 1), false);
+		assert.equal(check(true, 30), true);
+	});
+
+	it('does not believe in a running device behind a switched off socket', () => {
+		assert.equal(check(true, 30, false), false);
+		assert.equal(check(true, 30, false, 0.01), true);
+		assert.equal(check(true, 30, true), true);
+		assert.equal(check(false, 30, false), true);
+		// switched on, but nothing is plugged in
+		assert.equal(check(false, 30, true, 1), true);
 	});
 });
 

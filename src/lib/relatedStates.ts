@@ -14,6 +14,9 @@ export interface Reachability {
 export const VOLTAGE_FACTORS: Record<string, number> = { mV: 0.001, V: 1, kV: 1000 };
 export const CURRENT_FACTORS: Record<string, number> = { mA: 0.001, A: 1 };
 
+const MAX_VALUE_AGE = 7 * 24 * 3_600_000;
+const SWITCH_DELAY = 5 * 60_000; // the meter needs a moment after switching
+
 const GENERIC_ROLES = ['', 'state', 'value'];
 const INTERNAL_VOLTAGE = /batter|operating|supply/i; // supply of the electronics, not mains
 
@@ -152,6 +155,16 @@ export function isOn(value: unknown): boolean | null {
 		}
 	}
 	return null;
+}
+
+// Some devices stay online although their meter does not send anything anymore
+export function isStillValid(
+	value: { isRunning: boolean; updatedAt: number },
+	switchState: { val: unknown; lc: number } | null | undefined,
+	now: number,
+): boolean {
+	const isSwitchedOff = isOn(switchState?.val) === false && now - (switchState?.lc ?? now) > SWITCH_DELAY;
+	return now - value.updatedAt <= MAX_VALUE_AGE && !(value.isRunning && isSwitchedOff);
 }
 
 export function getSwitchValue(on: boolean, type: string | undefined, max?: number): boolean | number | string {
