@@ -94,5 +94,10 @@
 	"Consumption is slowly rising": "Consumption is slowly rising",
 	"%s kWh per day, 3 months ago %s kWh": "%s kWh per day, 3 months ago %s kWh",
 	"Data point with the current price": "Data point with the current price",
-	"Only for tariffs with a changing price. Leave it empty for a fixed price. The price per kWh above is then used for costs per year, enter your average price.": "Only for tariffs with a changing price. Leave it empty for a fixed price. The price per kWh above is then used for costs per year, enter your average price."
+	"Only for tariffs with a changing price. Leave it empty for a fixed price. The price per kWh above is then used for costs per year, enter your average price.": "Only for tariffs with a changing price. Leave it empty for a fixed price. The price per kWh above is then used for costs per year, enter your average price.",
+	"Learning is paused, the meter does not send new values": "Learning is paused, the meter does not send new values",
+	"Recorded today: %s. The day counts after midnight if it has at least %s.": "Recorded today: %s. The day counts after midnight if it has at least %s.",
+	"Last value: %s": "Last value: %s",
+	"Time of the last value": "Time of the last value",
+	"No new value since %s, check the meter": "No new value since %s, check the meter"
 }

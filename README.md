@@ -51,6 +51,8 @@ These meters are not suggested, but can still be selected in **Devices to monito
 * aliases of a meter that is already in the list, and
 * meters with a negative power, e.g. a solar system.
 
+If a meter has not sent a new value for more than 7 days, the settings show the date of its last value. Check such a meter first, the adapter cannot learn anything from it.
+
 A meter for the whole house cannot be recognized. Remove it from the selection if you only want to monitor single devices.
 
 #### New devices
@@ -68,7 +70,7 @@ The adapter records the power of each device and learns from the last 28 normal 
 | Consumption per day | **Unusually high consumption**: more than 1.5 times the highest normal day, e.g. a freezer with a broken seal |
 
 * Learning takes 7 complete days, and the device must have been used on at least 3 of them. The overview shows the progress.
-* Only days from midnight to midnight count, so the first day appears in the overview after the first full day.
+* Only days from midnight to midnight count, so the first day appears in the overview after the first full day. A day needs at least 19.2 recorded hours, the overview shows how many there are today.
 * While learning, only high consumption above 2000 W for 1 hour is reported. Standby and failures are not reported yet.
 * If a device was not used often enough within these 7 days, standby is reported at 0.5 to 15 W for 2 hours until its normal use is known.
 * Days with a warning are not learned. If the higher consumption lasts for a whole week, it becomes the new normal. A failure never becomes normal.
@@ -104,7 +106,7 @@ For tariffs whose price changes, e.g. every hour, select a data point that alway
 #### Meters that only send changes
 Some meters send nothing while the power stays the same, e.g. at a socket that is switched off. If the device has a data point that shows whether it is online, the last value stays valid as long as the device is online and its adapter is running. The adapter keeps learning and counting, and nothing is reported.
 
-The value is no longer trusted and "No new values" is reported if it is older than 7 days, or if it shows a running device although its socket is switched off. Some devices stay online although their meter has stopped sending.
+The value is no longer trusted and "No new values" is reported if it is older than 7 days, or if it shows a running device although its socket is switched off. Some devices stay online although their meter has stopped sending, e.g. a Shelly in another network whose CoAP messages do not reach ioBroker.
 
 Without such a data point the adapter cannot tell a lost meter from an unchanged value. Increase **Report missing values after** for these devices or switch it off with 0.
 
@@ -161,7 +163,7 @@ This coffee machine draws 2.4 W in standby and should be reported after 30 minut
 The tab **Overview** shows voltage, current, power, consumption, active warnings and the power curve of the last 1, 6 or 24 hours of each monitored device. Devices with a switch can be switched on and off there.
 
 * The adapter records the curve itself. It starts when a device is added.
-* Below the consumption you see the progress of the learning, later the highest normal power and consumption per day, and the usual standby with its costs per year. These costs only include the time the device is usually in standby.
+* Below the consumption you see the time of the last value and the progress of the learning, later the highest normal power and consumption per day, and the usual standby with its costs per year. These costs only include the time the device is usually in standby.
 * Only existing values are shown. Devices without any power value are only listed by name below the others.
 * If voltage, current or switch are missing, the adapter could not assign them clearly, e.g. for a plug with several sockets. Select them in the individual settings.
 * Devices without a switch only show whether they are on or off, based on their power and the limit **Off below**.
@@ -180,6 +182,7 @@ The tab **Overview** shows voltage, current, power, consumption, active warnings
 | `devices.<device>.usualStandbyPower` | Usual power in standby in W, 0 = no standby, empty until it is learned |
 | `devices.<device>.usualStandbyCostPerYear` | Costs per year of the usual standby, empty until they are learned |
 | `devices.<device>.power` | Current power in W |
+| `devices.<device>.lastValue` | Time of the last value from the meter, updated every 30 seconds |
 | `devices.<device>.standby` | Higher standby than usual, or in standby for too long |
 | `devices.<device>.failure` | Possible failure, or the socket was switched off for too long |
 | `devices.<device>.highPower` | Unusually high consumption |
@@ -226,6 +229,11 @@ on({ id: 'energy-watchdog.0.info.messages', change: 'ne' }, obj => {
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+* (stmiko) The overview shows the time of the last value, how much of today is recorded and why a device does not learn
+* (stmiko) Added the time of the last value as a state
+* (stmiko) The suggestions point out meters that have not sent anything for more than 7 days
+
 ### 0.6.1 (2026-12-29)
 * (stmiko) Old values of a device that is online are not used anymore after 7 days or if its socket is switched off
 

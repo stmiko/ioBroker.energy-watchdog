@@ -43,8 +43,8 @@ import {
 } from './lib/relatedStates';
 import { getStateUsages } from './lib/stateUsages';
 import { getTable, getTotal, type DeviceSummary, type Total } from './lib/summary';
-import { findSuggestions, formatSuggestions, type Suggestion } from './lib/suggestions';
-import { UsageLearner } from './lib/usageLearner';
+import { findSuggestions, formatSuggestions, type Reading, type Suggestion } from './lib/suggestions';
+import { MIN_HOURS, UsageLearner } from './lib/usageLearner';
 import { DAYS_TO_LEARN, getLimits, SLOT, type UsageProfile } from './lib/usageProfile';
 
 const CHECK_INTERVAL = 30_000; // rules depend on time, so check them even without new values
@@ -91,9 +91,12 @@ interface DeviceOverview {
 	switch: { id: string; onValue: ioBroker.StateValue; offValue: ioBroker.StateValue } | null;
 	warnings: string[];
 	consumption: Record<Period, Consumption>;
+	lastValue: number | null; // time
 	learning: {
 		days: number;
 		needed: number;
+		hoursToday: number;
+		hoursNeeded: number;
 		power?: number;
 		energy?: number;
 		standby?: { power: number; costPerYear: number };
@@ -132,7 +135,7 @@ interface LearnedValues {
 interface SearchResult {
 	objects: Record<string, SourceObject>;
 	sources: PowerSource[];
-	powers: Map<string, number>; // W, only meters that have sent a value
+	readings: Map<string, Reading>; // only meters that have sent a value
 }
 
 type Excess = [text: string, ...values: (string | number)[]];
@@ -402,10 +405,13 @@ class EnergyWatchdog extends utils.Adapter {
 					: null,
 			warnings: WARNINGS.filter(key => device.status?.[key]),
 			consumption: device.meter.getConsumption(),
+			lastValue: device.updatedAt ?? null,
 			learning: device.learner
 				? {
 						days: device.learner.normalDays,
 						needed: DAYS_TO_LEARN,
+						hoursToday: device.learner.hoursToday,
+						hoursNeeded: MIN_HOURS,
 						power: device.profile?.power,
 						energy: device.profile?.energy,
 						standby: this.getUsualStandby(device.profile),
@@ -435,23 +441,24 @@ class EnergyWatchdog extends utils.Adapter {
 			Object.assign(objects, await this.getForeignObjectsAsync('*', type));
 		}
 		const sources = findPowerSources(objects, this.namespace, await this.getLanguage());
-		const powers = new Map<string, number>();
+		const readings = new Map<string, Reading>();
 		for (const { value: id } of sources) {
 			const state = await this.getForeignStateAsync(id);
 			const power = state && isMeasured(id, state) ? parseValue(state.val) : undefined;
-			if (power !== undefined) {
-				powers.set(id, power * (UNIT_FACTORS[objects[id].common?.unit ?? 'W'] ?? 1));
+			if (state && power !== undefined) {
+				const factor = UNIT_FACTORS[objects[id].common?.unit ?? 'W'] ?? 1;
+				readings.set(id, { power: power * factor, updatedAt: state.ts });
 			}
 		}
-		return { objects, sources, powers };
+		return { objects, sources, readings };
 	}
 
 	// known: comma separated IDs from the settings page, they may not be saved yet
 	private async getSuggestions(message: ioBroker.MessagePayload): Promise<Suggestion[]> {
 		const known = (message as { known?: unknown } | undefined)?.known;
 		const ids = typeof known === 'string' ? known.split(',') : this.getConfiguredIds();
-		const { objects, sources, powers } = await this.searchSources();
-		return findSuggestions(sources, objects, powers, ids);
+		const { objects, sources, readings } = await this.searchSources();
+		return findSuggestions(sources, objects, readings, ids);
 	}
 
 	private getConfiguredIds(): string[] {
@@ -502,7 +509,8 @@ class EnergyWatchdog extends utils.Adapter {
 	}
 
 	private async getLanguage(): Promise<ioBroker.Languages> {
-		return (await this.getForeignObjectAsync('system.config'))?.common.language ?? 'en';
+		// empty until the setup wizard of ioBroker is finished
+		return (await this.getForeignObjectAsync('system.config'))?.common.language || 'en';
 	}
 
 	private onMessage(obj: ioBroker.Message): void {
@@ -529,11 +537,11 @@ class EnergyWatchdog extends utils.Adapter {
 				break;
 			case 'getPowerSources':
 				try {
-					const { sources, powers } = await this.searchSources();
+					const { sources, readings } = await this.searchSources();
 					// hide meters that never sent anything, but keep the ones already selected
 					respond(
 						sources.filter(
-							({ value }) => powers.has(value) || this.config.selectedPowerIds?.includes(value),
+							({ value }) => readings.has(value) || this.config.selectedPowerIds?.includes(value),
 						),
 					);
 				} catch (error) {
@@ -544,7 +552,7 @@ class EnergyWatchdog extends utils.Adapter {
 			case 'getSuggestions': {
 				const suggestions = await this.getSuggestions(obj.message);
 				const text =
-					formatSuggestions(suggestions, key => this.translate(key)) ||
+					formatSuggestions(suggestions, this.translate, await this.getLanguage(), Date.now()) ||
 					this.translate('No other suitable devices found');
 				respond({ text, suggestions, style: { whiteSpace: 'pre-line', overflowWrap: 'anywhere' } });
 				break;
@@ -728,6 +736,13 @@ class EnergyWatchdog extends utils.Adapter {
 				def: '',
 			},
 			power: this.getNumberState('Current power', 'value.power', 'W'),
+			lastValue: {
+				name: this.translateAll('Time of the last value'),
+				type: 'number',
+				role: 'value.time',
+				read: true,
+				write: false,
+			},
 			standby: indicator(WARNING_LABELS.standby),
 			failure: indicator(WARNING_LABELS.failure),
 			highPower: indicator(WARNING_LABELS.highPower),
@@ -828,6 +843,9 @@ class EnergyWatchdog extends utils.Adapter {
 		for (const device of this.devices) {
 			device.meter.advance(Date.now());
 			await this.writePeriods(device.id, device.meter.getConsumption());
+			if (device.updatedAt) {
+				await this.writeState(`${device.id}.lastValue`, device.updatedAt);
+			}
 		}
 		await this.writePeriods('total', this.getTotal().consumption);
 		await this.writeState('info.devicesJson', getTable(this.getSummaries()));

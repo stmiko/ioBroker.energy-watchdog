@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { findPowerSources, type SourceObject } from './powerSources';
-import { findSuggestions, formatSuggestions, type Suggestion } from './suggestions';
+import { findSuggestions, formatSuggestions, type Reading, type Suggestion } from './suggestions';
 
 const state = (role: string, unit?: string, common: SourceObject['common'] = {}): SourceObject => ({
 	type: 'state',
@@ -18,10 +18,12 @@ const objects: Record<string, SourceObject> = {
 	'alias.0.tv': state('value.power', 'W', { alias: { id: { read: 'shelly.0.plug2.power' } } }),
 	'0_userdata.0.sum.power': state('value.power', 'W'),
 };
+const NOW = new Date(2026, 11, 29).getTime();
+const read = (power: number): Reading => ({ power, updatedAt: NOW });
 const sources = findPowerSources(objects, 'energy-watchdog.0', 'en');
 
 function suggest(known: string[] = [], powers: Record<string, number> = {}): Suggestion[] {
-	const values = new Map(sources.map(({ value }) => [value, powers[value] ?? 80]));
+	const values = new Map(sources.map(({ value }) => [value, read(powers[value] ?? 80)]));
 	return findSuggestions(sources, objects, values, known);
 }
 
@@ -31,7 +33,7 @@ describe('suggestions', () => {
 			{
 				powerId: 'shelly.0.plug.power',
 				name: 'Fridge',
-				power: 80,
+				...read(80),
 				voltageId: 'shelly.0.plug.voltage',
 				currentId: undefined,
 				switchId: 'shelly.0.plug.on',
@@ -39,7 +41,7 @@ describe('suggestions', () => {
 			{
 				powerId: 'shelly.0.plug2.power',
 				name: 'TV',
-				power: 80,
+				...read(80),
 				voltageId: undefined,
 				currentId: undefined,
 				switchId: undefined,
@@ -61,7 +63,7 @@ describe('suggestions', () => {
 		};
 		const found = findPowerSources(calculated, 'energy-watchdog.0', 'en');
 		assert.equal(found.length, 5);
-		const values = new Map(found.map(({ value }) => [value, 80]));
+		const values = new Map(found.map(({ value }) => [value, read(80)]));
 		assert.deepEqual(findSuggestions(found, calculated, values, []), []);
 	});
 
@@ -76,17 +78,30 @@ describe('suggestions', () => {
 		const found = findSuggestions(
 			findPowerSources(alias, 'energy-watchdog.0', 'en'),
 			alias,
-			new Map([['alias.0.lamp', 5]]),
+			new Map([['alias.0.lamp', read(5)]]),
 			[],
 		);
 		assert.equal(found.length, 1);
 	});
 
 	it('shows only the data points that exist', () => {
-		const text = formatSuggestions(suggest(['shelly.0.plug2.power'], { 'shelly.0.plug.power': 85.26 }), key => key);
+		const text = formatSuggestions(
+			suggest(['shelly.0.plug2.power'], { 'shelly.0.plug.power': 85.26 }),
+			key => key,
+			'en',
+			NOW,
+		);
 		assert.equal(
 			text,
 			'Fridge (85.3 W)\nPower: shelly.0.plug.power\nVoltage: shelly.0.plug.voltage\nSwitch: shelly.0.plug.on',
 		);
+	});
+
+	it('points out meters that have stopped sending', () => {
+		const [suggestion] = suggest(['shelly.0.plug.power']);
+		const getText = (updatedAt: number): string =>
+			formatSuggestions([{ ...suggestion, updatedAt }], (key, date) => `${key} ${date ?? ''}`, 'en', NOW);
+		assert.match(getText(new Date(2024, 1, 3).getTime()), /^TV .*\nNo new value since %s.* 2\/3\/2024\n/);
+		assert.doesNotMatch(getText(NOW - 6 * 86_400_000), /No new value/);
 	});
 });

@@ -159,7 +159,7 @@ dd {
 	margin: 0 0 8px;
 	color: var(--warning);
 }
-.learning {
+.details {
 	margin: 0 0 8px;
 	font-size: 12px;
 	white-space: pre-line;
@@ -205,7 +205,7 @@ dd {
 	white-space: nowrap;
 	pointer-events: none;
 }
-.learning,
+.details,
 #skipped {
 	color: var(--text-secondary);
 }

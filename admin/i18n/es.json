@@ -94,5 +94,10 @@
 	"Consumption is slowly rising": "El consumo aumenta lentamente",
 	"%s kWh per day, 3 months ago %s kWh": "%s kWh al día, hace 3 meses %s kWh",
 	"Data point with the current price": "Punto de datos con el precio actual",
-	"Only for tariffs with a changing price. Leave it empty for a fixed price. The price per kWh above is then used for costs per year, enter your average price.": "Solo para tarifas con precio variable. Déjalo vacío si el precio es fijo. El precio por kWh de arriba se usa entonces para los costes al año, introduce ahí el precio medio."
+	"Only for tariffs with a changing price. Leave it empty for a fixed price. The price per kWh above is then used for costs per year, enter your average price.": "Solo para tarifas con precio variable. Déjalo vacío si el precio es fijo. El precio por kWh de arriba se usa entonces para los costes al año, introduce ahí el precio medio.",
+	"Learning is paused, the meter does not send new values": "Aprendizaje en pausa, el medidor no envía valores nuevos",
+	"Recorded today: %s. The day counts after midnight if it has at least %s.": "Registrado hoy: %s. El día cuenta después de medianoche si hay al menos %s.",
+	"Last value: %s": "Último valor: %s",
+	"Time of the last value": "Hora del último valor",
+	"No new value since %s, check the meter": "Sin valores nuevos desde el %s, comprueba el medidor"
 }

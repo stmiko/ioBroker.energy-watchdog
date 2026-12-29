@@ -135,6 +135,7 @@ tests.integration(path.join(__dirname, '..'), {
 				assert.equal(devices.length, 1);
 				assert.equal(devices[0].power, 42);
 				assert.equal(devices[0].voltage, null);
+				assert.ok(Date.now() - devices[0].lastValue < 60000);
 				assert.equal(devices[0].on, true);
 				assert.deepEqual(Object.keys(devices[0].consumption), ['today', 'month', 'year']);
 				// old devices are cleaned up after the first values were written
@@ -404,6 +405,7 @@ tests.integration(path.join(__dirname, '..'), {
 							getValue(`devices.0_userdata_0_${name}.${key}`),
 						),
 					);
+				assert.equal(await getValue('devices.0_userdata_0_heater.lastValue'), since);
 				assert.deepEqual(await getLearned('tv'), [120, 8, 17.52]);
 				assert.deepEqual(await getLearned('pump'), [80, 0, 0]);
 				assert.deepEqual(await getLearned('charger'), [null, null, null]);

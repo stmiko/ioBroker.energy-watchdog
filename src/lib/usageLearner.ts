@@ -5,11 +5,17 @@ type RecordedDay = UsageDay & { anomaly?: Anomaly };
 
 const MAX_DAYS = 28;
 const MIN_SLOTS = 230; // of 288 per day
+const SLOTS_PER_HOUR = 3_600_000 / SLOT;
+export const MIN_HOURS = MIN_SLOTS / SLOTS_PER_HOUR;
 const MAX_GAP = SLOT; // updates come every 30 s, a longer gap means suspend or a clock change
 const MAX_RESUME = 3_600_000;
 
 function getMidnight(ts: number): number {
 	return new Date(ts).setHours(0, 0, 0, 0);
+}
+
+function countKnown(values: UsageDay['values']): number {
+	return values.filter(value => value !== null).length;
 }
 
 function isDay(day: unknown): day is RecordedDay {
@@ -49,6 +55,10 @@ export class UsageLearner {
 
 	public get normalDays(): number {
 		return this.days.filter(day => !day.anomaly).length;
+	}
+
+	public get hoursToday(): number {
+		return countKnown(this.today.values) / SLOTS_PER_HOUR;
 	}
 
 	// ends after a week, even if the device was not used often enough for a profile
@@ -134,7 +144,7 @@ export class UsageLearner {
 		}
 		const { values, anomaly } = this.today;
 		// a day in the future comes from a wrong clock
-		if (start > this.today.start && values.filter(value => value !== null).length >= MIN_SLOTS) {
+		if (start > this.today.start && countKnown(values) >= MIN_SLOTS) {
 			// a broken device must not push the normal days out
 			if (anomaly !== 'failure') {
 				this.days.push(this.today);

@@ -254,9 +254,9 @@
 			return { period, cells };
 		});
 		const warning = element('p', 'warning');
-		const learning = element('p', 'learning');
+		const details = element('p', 'details');
 		const chart = element('div', 'chart');
-		root.append(head, values, warning, consumption, learning, chart);
+		root.append(head, values, warning, consumption, details, chart);
 		list.append(root);
 
 		const card = {
@@ -267,7 +267,7 @@
 			fields,
 			periods,
 			warning,
-			learning,
+			details,
 			chart,
 			device,
 			points: [],
@@ -282,20 +282,37 @@
 		return card;
 	}
 
-	function getLearningText(learning, currency) {
-		if (!learning) {
-			return '';
-		}
-		const { days, needed, power, energy, standby } = learning;
+	function getLearningTexts({ days, needed, hoursToday, hoursNeeded, power, energy, standby }, hasNoData, currency) {
+		const lines = [];
 		if (power !== undefined) {
-			const usual = t('Usually up to %s', `${formatPower(power)}, ${format(energy, 'kWh', 2)} / 24 h`);
-			return standby
-				? `${usual}\n${t('Usual standby: %s, %s per year', formatPower(standby.power), format(standby.costPerYear, currency, 2))}`
-				: usual;
+			lines.push(t('Usually up to %s', `${formatPower(power)}, ${format(energy, 'kWh', 2)} / 24 h`));
+			if (standby) {
+				const cost = format(standby.costPerYear, currency, 2);
+				lines.push(t('Usual standby: %s, %s per year', formatPower(standby.power), cost));
+			}
+		} else {
+			lines.push(
+				days < needed
+					? t('Learning the normal use: %s days', `${days}/${needed}`)
+					: t('Not used often enough to learn the normal use'),
+			);
 		}
-		return days < needed
-			? t('Learning the normal use: %s days', `${days}/${needed}`)
-			: t('Not used often enough to learn the normal use');
+		if (hasNoData) {
+			lines.push(t('Learning is paused, the meter does not send new values'));
+		} else if (power === undefined) {
+			const hours = [hoursToday, hoursNeeded].map(value => format(value, 'h', 1));
+			lines.push(t('Recorded today: %s. The day counts after midnight if it has at least %s.', ...hours));
+		}
+		return lines;
+	}
+
+	function getDetails({ learning, lastValue, warnings }, currency) {
+		const lines = learning ? getLearningTexts(learning, warnings.includes('noData'), currency) : [];
+		if (lastValue) {
+			const time = new Date(lastValue).toLocaleString(language, { dateStyle: 'medium', timeStyle: 'short' });
+			lines.push(t('Last value: %s', time));
+		}
+		return lines.join('\n');
 	}
 
 	function getWarningText(key, isOff, learning) {
@@ -333,8 +350,8 @@
 			.map(key => t(getWarningText(key, isOff, device.learning)))
 			.join(', ');
 		card.warning.hidden = !device.warnings.length;
-		card.learning.textContent = getLearningText(device.learning, currency);
-		card.learning.hidden = !device.learning;
+		card.details.textContent = getDetails(device, currency);
+		card.details.hidden = !card.details.textContent;
 	}
 
 	async function loadHistory(id, card) {

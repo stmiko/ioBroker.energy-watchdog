@@ -94,5 +94,10 @@
 	"Consumption is slowly rising": "Споживання поступово зростає",
 	"%s kWh per day, 3 months ago %s kWh": "%s кВт·год на день, 3 місяці тому %s кВт·год",
 	"Data point with the current price": "Точка даних із поточною ціною",
-	"Only for tariffs with a changing price. Leave it empty for a fixed price. The price per kWh above is then used for costs per year, enter your average price.": "Лише для тарифів зі змінною ціною. За фіксованої ціни залиште порожнім. Ціна за кВт·год вище тоді використовується для витрат на рік, вкажіть там середню ціну."
+	"Only for tariffs with a changing price. Leave it empty for a fixed price. The price per kWh above is then used for costs per year, enter your average price.": "Лише для тарифів зі змінною ціною. За фіксованої ціни залиште порожнім. Ціна за кВт·год вище тоді використовується для витрат на рік, вкажіть там середню ціну.",
+	"Learning is paused, the meter does not send new values": "Навчання призупинено, лічильник не надсилає нових значень",
+	"Recorded today: %s. The day counts after midnight if it has at least %s.": "Записано сьогодні: %s. День зараховується після півночі, якщо записано щонайменше %s.",
+	"Last value: %s": "Останнє значення: %s",
+	"Time of the last value": "Час останнього значення",
+	"No new value since %s, check the meter": "Немає нових значень з %s, перевірте лічильник"
 }

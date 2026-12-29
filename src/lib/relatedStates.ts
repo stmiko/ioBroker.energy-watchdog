@@ -14,7 +14,7 @@ export interface Reachability {
 export const VOLTAGE_FACTORS: Record<string, number> = { mV: 0.001, V: 1, kV: 1000 };
 export const CURRENT_FACTORS: Record<string, number> = { mA: 0.001, A: 1 };
 
-const MAX_VALUE_AGE = 7 * 24 * 3_600_000;
+export const MAX_VALUE_AGE = 7 * 24 * 3_600_000;
 const SWITCH_DELAY = 5 * 60_000; // the meter needs a moment after switching
 
 const GENERIC_ROLES = ['', 'state', 'value'];

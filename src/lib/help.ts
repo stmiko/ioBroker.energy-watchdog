@@ -16,12 +16,12 @@ unusually high or slowly rising consumption and missing values. The active warni
 Commands (sendTo energy-watchdog.0):
 - help {}: this text; answer {help, commands}
 - getPowerSources: only for the settings page
-- getSuggestions {}: metered devices that are not monitored yet; answer {text, suggestions: [{powerId, name, power (W), voltageId,
+- getSuggestions {}: metered devices that are not monitored yet; answer {text, suggestions: [{powerId, name, power (W), updatedAt (time in ms), voltageId,
   currentId, switchId}]}. The user adds them in the settings of the instance
 - addSuggestions: only for the settings page
 - getDevices {}: monitored devices with their current values; answer {language, currency, devices: [{id, name, power (W), voltage (V),
-  current (A), on, switch, warnings, learning, consumption: {today, month, year}}]}, unknown values are null. Each period has
-  {energy (kWh), cost, standbyEnergy (kWh), standbyCost}; standby is a part of energy and cost. learning: {days, needed, power, energy, standby: {power, costPerYear}} =
+  current (A), on, switch, warnings, lastValue (time in ms), learning, consumption: {today, month, year}}]}, unknown values are null. Each period has
+  {energy (kWh), cost, standbyEnergy (kWh), standbyCost}; standby is a part of energy and cost. learning: {days, needed, hoursToday, hoursNeeded, power, energy, standby: {power, costPerYear}} =
   normal days learned so far and needed, highest normal power (W) and consumption per day (kWh), usual standby (W), null = fixed limits set by the user. switch = data point that switches the device
 - getPowerHistory {id}: power of a device of the last 24 hours, id from getDevices; answer {points: [[time in ms, W], ...]},
   a value is valid until the next one
@@ -35,7 +35,7 @@ States (energy-watchdog.0.*):
 - info.messages: the active warnings as English text, one per line; info.localMessages: the same in the system language
 - info.devicesJson: JSON table of all devices for visualizations
 - total.power (W), total.today|month|year.*: all devices together, without the meters the user has excluded
-- devices.<device>.*: power (W), standby, failure, highPower, rising, noData (true = warning; failure is also true if
+- devices.<device>.*: power (W), lastValue (time in ms), standby, failure, highPower, rising, noData (true = warning; failure is also true if
   the socket was switched off for too long, see info.messages), standbyPower (W), standbyCostPerYear, status (text in the system
   language), usualPower (W), usualStandbyPower (W), usualStandbyCostPerYear (learned, null = not known yet)
 - devices.<device>.today|month|year.*: energy (kWh), cost, standbyEnergy (kWh), standbyCost, calculated from the power

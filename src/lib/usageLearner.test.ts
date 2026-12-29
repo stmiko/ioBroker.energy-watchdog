@@ -39,6 +39,20 @@ describe('UsageLearner', () => {
 		assert.ok(learn(freezer, 7).profile);
 	});
 
+	it('shows how much of today is recorded', () => {
+		const learner = new UsageLearner(undefined, T0);
+		learner.setPower(80, T0);
+		for (let minute = 1; minute <= 90; minute++) {
+			learner.advance(T0 + minute * MIN);
+		}
+		assert.equal(learner.hoursToday, 1.5);
+		learner.setPower(undefined, T0 + 90 * MIN);
+		for (let minute = 91; minute <= 180; minute++) {
+			learner.advance(T0 + minute * MIN);
+		}
+		assert.equal(learner.hoursToday, 1.5);
+	});
+
 	it('stops learning after a week, also without a profile', () => {
 		const unused: Usage = () => 0;
 		assert.equal(learn(unused, 6).isLearning, true);

@@ -94,5 +94,10 @@
 	"Consumption is slowly rising": "用电量正在缓慢上升",
 	"%s kWh per day, 3 months ago %s kWh": "每天 %s kWh，3 个月前 %s kWh",
 	"Data point with the current price": "当前电价的数据点",
-	"Only for tariffs with a changing price. Leave it empty for a fixed price. The price per kWh above is then used for costs per year, enter your average price.": "仅用于价格变动的电价方案。固定电价请留空。此时上方的每 kWh 价格用于计算每年费用，请填写平均价格。"
+	"Only for tariffs with a changing price. Leave it empty for a fixed price. The price per kWh above is then used for costs per year, enter your average price.": "仅用于价格变动的电价方案。固定电价请留空。此时上方的每 kWh 价格用于计算每年费用，请填写平均价格。",
+	"Learning is paused, the meter does not send new values": "学习已暂停，电表未发送新数值",
+	"Recorded today: %s. The day counts after midnight if it has at least %s.": "今日已记录：%s。至少记录 %s，当天才会在午夜后计入。",
+	"Last value: %s": "最后数值：%s",
+	"Time of the last value": "最后数值的时间",
+	"No new value since %s, check the meter": "自 %s 起没有新数值，请检查电表"
 }
