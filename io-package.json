@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "energy-watchdog",
-    "version": "0.6.3",
+    "version": "0.6.4",
     "news": {
+      "0.6.4": {
+        "en": "The suggested devices are easier to read and can be added to the monitored devices with one click\nSuggested devices can be ignored, they are not suggested or reported anymore",
+        "de": "Die empfohlenen Geräte sind übersichtlicher und mit einem Klick zu den Geräten hinzufügen\nVorgeschlagene Geräte können ignoriert, nicht mehr gemeldet werden",
+        "ru": "Предлагаемые устройства легче читать и могут быть добавлены к контролируемым устройствам одним щелчком мыши\nПредлагаемые устройства можно игнорировать, они больше не рекомендуются и не сообщаются",
+        "pt": "Os dispositivos sugeridos são fáceis de ler e podem ser adicionados com um clique\nDispositivos sugeridos podem ser ignorados, não são mais relatados",
+        "nl": "De voorgestelde apparaten zijn gemakkelijker te lezen en kunnen met één klik aan de bewaakte apparaten worden toegevoegd\nVoorgestelde apparaten kunnen worden genegeerd, ze worden niet meer voorgesteld of gerapporteerd",
+        "fr": "Les appareils suggérés sont plus faciles à lire et peuvent être ajoutés aux appareils surveillés en un clic\nLes appareils suggérés peuvent être ignorés, ils ne sont plus suggérés ni signalés",
+        "it": "I dispositivi suggeriti sono più facili da leggere e si aggiungono con un clic\nI dispositivi suggeriti possono essere ignorati, non più",
+        "es": "Los dispositivos sugeridos son más fáciles de leer y se pueden añadir a los monitorizados con un clic\nLos dispositivos sugeridos se pueden ignorar, ya no se sugieren ni denuncian",
+        "pl": "Sugerowane urządzenia są łatwiejsze do odczytania i można je dodać do monitorowanych urządzeń jednym kliknięciem\nSugerowane urządzenia można zignorować, nie są już sugerowane ani zgłaszane",
+        "uk": "Запропоновані пристрої легше читати і їх можна додати до контрольованих пристроїв одним клацанням миші\nЗапропоновані пристрої можна ігнорувати, вони більше не пропонуються та не повідомляються",
+        "zh-cn": "建议的设备更易于阅读，只需点击一下即可添加到受监控的设备中\n建议的设备可以忽略，不再推荐或报告它们"
+      },
       "0.6.3": {
         "en": "Added the consumption of yesterday and last month as states\nA monthly report can be sent with the messaging adapter\nStates with the value 0 or false are no longer marked as substitute values",
         "de": "Konsum von gestern und letztem Monat als Staaten\nMit dem Messaging-Adapter kann ein Monatsbericht versendet werden\nStaaten mit dem Wert 0 oder falsch gelten nicht mehr als Ersatzwerte",
@@ -80,19 +93,6 @@
         "pl": "Tryb czuwania jest zgłaszany tylko wtedy, gdy jest wyższy niż zwykle, przegląd pokazuje zwykły tryb gotowości wraz z jego kosztami rocznymi\nUrządzenia, które są online, ale wysyłają tylko zmiany, są całkowicie uczone i nie są zgłaszane jako brakujące\nNowe urządzenia są zgłaszane raz i sugerowane do monitorowania",
         "uk": "Режим очікування повідомляється лише в тому випадку, якщо він вищий, ніж зазвичай, огляд показує звичайний режим очікування з його витратами на рік\nПристрої, які перебувають в Інтернеті, але надсилають лише зміни, вивчаються повністю і не повідомляються як відсутні\nНові пристрої повідомляються один раз і пропонуються для моніторингу",
         "zh-cn": "仅在待机时间高于平时时才报告待机状态，概述显示了通常的待机状态及其每年的成本\n联机但只能发送更改的设备会被完全识别，不会报告为丢失\n新设备只报告一次，建议进行监控"
-      },
-      "0.3.1": {
-        "en": "Standby is not reported anymore while the normal use of a device is being learned",
-        "de": "Standby wird nicht mehr gemeldet, solange ein Gerät erlernt wird",
-        "ru": "Пока устройство изучается в обычном режиме, о режиме ожидания больше не сообщается.",
-        "pt": "O modo de espera não é mais relatado ao aprender o uso normal de um dispositivo",
-        "nl": "Stand-by wordt niet meer gerapporteerd terwijl het normale gebruik van een apparaat wordt geleerd",
-        "fr": "La veille n'est plus signalée pendant l'apprentissage de l'usage normal d'un appareil",
-        "it": "Lo standby non viene più segnalato mentre si impara l'uso normale di un dispositivo",
-        "es": "El modo de espera ya no se informa mientras se aprende el uso normal de un dispositivo",
-        "pl": "Tryb czuwania nie jest już zgłaszany podczas uczenia się normalnego korzystania z urządzenia",
-        "uk": "Режим очікування більше не повідомляється, поки вивчається нормальне використання пристрою",
-        "zh-cn": "在学习设备的正常使用情况时，不再报告待机状态"
       }
     },
     "titleLang": {

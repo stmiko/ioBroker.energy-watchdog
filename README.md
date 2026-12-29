@@ -235,7 +235,7 @@ on({ id: 'energy-watchdog.0.info.messages', change: 'ne' }, obj => {
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.6.4 (2026-12-29)
 * (stmiko) The suggested devices are easier to read and can be added to the monitored devices with one click
 * (stmiko) Suggested devices can be ignored, they are not suggested or reported anymore
 
