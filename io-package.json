@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "energy-watchdog",
-    "version": "0.6.1",
+    "version": "0.6.2",
     "news": {
+      "0.6.2": {
+        "en": "The overview shows the time of the last value, how much of today is recorded and why a device does not learn\nAdded the time of the last value as a state\nThe suggestions point out meters that have not sent anything for more than 7 days",
+        "de": "Die Übersicht zeigt, wann der letzte Wert war, wie viel heute erfasst wurde und warum das Gerät nicht lernt\nZeit des letzten Werts als Staat hinzugefügt\nDie Vorschläge weisen auf Zähler hin, die länger als 7 Tage nichts gesendet haben",
+        "ru": "В обзоре показано время последнего значения, сколько времени зарегистрировано за сегодняшний день и почему устройство не учится\nДобавлено время последнего значения в качестве состояния\nВ предложениях указываются счетчики, которые ничего не отправляли более 7 дней.",
+        "pt": "A visão geral mostra a hora do último valor, quanto hoje é gravado e por que o aparelho não aprende\nAdição da hora do último valor\nAs sugestões apontam medidores que não enviam nada há mais de 7 dias.",
+        "nl": "Het overzicht toont de tijd van de laatste waarde, hoeveel van vandaag is geregistreerd en waarom een apparaat niet leert\nDe tijd van de laatste waarde als status toegevoegd\nDe suggesties wijzen op meters die al meer dan 7 dagen niets hebben verzonden",
+        "fr": "L'aperçu indique l'heure de la dernière valeur, la date enregistrée et les raisons pour lesquelles un appareil n'apprend pas\nL'heure de la dernière valeur a été ajoutée\nLes suggestions indiquent que les compteurs n'ont rien envoyé depuis plus de 7 jours",
+        "it": "La panoramica mostra l'ora dell'ultimo valore, oggi e perché un dispositivo non impara\nAggiunta l'ora dell'ultimo valore\nI suggerimenti indicano contatori che non inviano nulla da più di 7 giorni",
+        "es": "El resumen muestra la hora del último valor, cuánto del día se graba y por qué el dispositivo no aprende\nAñadió la hora del último valor como estado\nLas sugerencias indican que los contadores no envían nada desde hace más de 7 días",
+        "pl": "Przegląd pokazuje czas ostatniej wartości, ile z dnia dzisiejszego jest rejestrowane i dlaczego urządzenie się nie uczy\nDodano czas ostatniej wartości jako stanu\nSugestie wskazują mierniki, które nic nie wysłały dłużej niż 7 dni",
+        "uk": "Огляд показує час останнього значення, скільки з сьогоднішнього дня записано і чому пристрій не вчиться\nДодано час останнього значення як стан\nПропозиції вказують на лічильники, які нічого не надсилали більше 7 днів",
+        "zh-cn": "概览显示了上次数值的时间、记录了今天的多少时间以及设备无法学习的原因\n将最后一个值的时间添加为状态\n建议指出，电表已经超过7天没有发送任何东西了"
+      },
       "0.6.1": {
         "en": "Old values of a device that is online are not used anymore after 7 days or if its socket is switched off",
         "de": "Alte Werte eines Geräts, das online ist, nutzt es nach 7 Tagen oder ausgeschalteter Steckdose",
@@ -80,19 +93,6 @@
         "pl": "Ustawienia sugerują odpowiednie urządzenia z ich punktami danych\nPomoc dotycząca wyboru urządzenia jest wyświetlana we wszystkich językach",
         "uk": "Налаштування пропонують відповідні пристрої з їх точками передачі даних\nДовідка щодо вибору пристрою відображається на всіх мовах",
         "zh-cn": "这些设置会建议合适的设备及其数据点\n设备选择的帮助以所有语言显示"
-      },
-      "0.2.1": {
-        "en": "No failure is reported right after switching on a socket, the time starts again",
-        "de": "Nach dem Einschalten der Steckdose wird kein Fehler gemeldet, die Zeit läuft neu",
-        "ru": "Сразу после включения розетки о сбоях не сообщается, время начинается снова",
-        "pt": "Nenhuma falha é relatada logo após ligar um soquete, o tempo recomeça",
-        "nl": "Er wordt geen storing gemeld direct na het inschakelen van een stopcontact; de tijd begint opnieuw",
-        "fr": "Aucune panne n'est signalée juste après avoir allumé une prise, le temps recommence",
-        "it": "Non si segnala alcun guasto subito dopo aver acceso una presa, l'ora ricomincia",
-        "es": "No se informa de ningún fallo justo después de conectar una toma, el tiempo vuelve a empezar",
-        "pl": "Brak awarii nie jest zgłaszany zaraz po włączeniu gniazda, czas zaczyna się od nowa",
-        "uk": "Відразу після включення розетки не повідомляється про збій, час починається знову",
-        "zh-cn": "开启插槽后没有立即报告故障，时间又开始了"
       }
     },
     "titleLang": {

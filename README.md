@@ -229,7 +229,7 @@ on({ id: 'energy-watchdog.0.info.messages', change: 'ne' }, obj => {
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.6.2 (2026-12-29)
 * (stmiko) The overview shows the time of the last value, how much of today is recorded and why a device does not learn
 * (stmiko) Added the time of the last value as a state
 * (stmiko) The suggestions point out meters that have not sent anything for more than 7 days
