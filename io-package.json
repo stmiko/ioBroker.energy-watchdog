@@ -175,6 +175,7 @@
     "noDataHours": 24,
     "notifyInstance": "",
     "notifyCleared": false,
+    "monthlyReport": false,
     "selectedPowerIds": [],
     "excludedPowerIds": [],
     "devices": []

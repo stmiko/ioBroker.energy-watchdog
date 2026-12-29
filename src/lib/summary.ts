@@ -16,11 +16,15 @@ export interface Total {
 }
 
 // excluded: e.g. the meter of the whole house, it already contains the other devices
-export function getTotal(devices: DeviceSummary[], excluded: string[]): Total {
+export function getCounted<T extends { powerId: string }>(devices: T[], excluded: string[]): T[] {
 	// the same meter can be configured twice with different names
-	const counted = [...new Map(devices.map(device => [device.powerId, device])).values()].filter(
+	return [...new Map(devices.map(device => [device.powerId, device])).values()].filter(
 		({ powerId }) => !excluded.includes(powerId),
 	);
+}
+
+export function getTotal(devices: DeviceSummary[], excluded: string[]): Total {
+	const counted = getCounted(devices, excluded);
 	const getConsumption = (period: Period): Consumption => addUp(counted.map(device => device.consumption[period]));
 	return {
 		// negative = generated (solar)

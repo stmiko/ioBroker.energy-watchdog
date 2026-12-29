@@ -99,5 +99,12 @@
 	"Recorded today: %s. The day counts after midnight if it has at least %s.": "Registado hoje: %s. O dia conta após a meia-noite se tiver pelo menos %s.",
 	"Last value: %s": "Último valor: %s",
 	"Time of the last value": "Hora do último valor",
-	"No new value since %s, check the meter": "Sem novos valores desde %s, verifique o medidor"
+	"No new value since %s, check the meter": "Sem novos valores desde %s, verifique o medidor",
+	"Yesterday": "Ontem",
+	"Last month": "Mês passado",
+	"Monthly report": "Relatório mensal",
+	"Compared with the month before: %s": "Em comparação com o mês anterior: %s",
+	"Not all devices were recorded for the whole month.": "Nem todos os dispositivos foram registados durante todo o mês.",
+	"Largest consumers": "Maiores consumidores",
+	"Send a monthly report": "Enviar relatório mensal"
 }

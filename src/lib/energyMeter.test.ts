@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { EnergyMeter, type EnergyMeterConfig } from './energyMeter';
+import { EnergyMeter, getDayKey, getMonthKey, type EnergyMeterConfig } from './energyMeter';
 
 const MIN = 60_000;
 const T0 = new Date(2026, 5, 15, 12).getTime(); // noon, local time
@@ -10,6 +10,16 @@ function run(meter: EnergyMeter, from: number, minutes: number): void {
 		meter.advance(from + minute * MIN);
 	}
 }
+
+describe('previous keys', () => {
+	it('goes back over the start of the month and the year', () => {
+		const now = new Date(2027, 0, 1, 8).getTime();
+		assert.equal(getDayKey(now, 1), '2026-12-31');
+		assert.deepEqual([getMonthKey(now, 1), getMonthKey(now, 2)], ['2026-12', '2026-11']);
+		// February has no 31st
+		assert.equal(getMonthKey(new Date(2026, 2, 31).getTime(), 1), '2026-02');
+	});
+});
 
 describe('EnergyMeter', () => {
 	it('adds up energy and costs', () => {

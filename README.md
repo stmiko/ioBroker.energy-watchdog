@@ -94,6 +94,7 @@ The learned values follow a slow change, so the adapter also compares longer per
 | Report missing values after | Hours without a new value until "No new values" is reported, for all devices. 0 switches this check off. For devices that are [online](#meters-that-only-send-changes) an unchanged value is accepted for up to 7 days. |
 | Data point with the current price | Only for tariffs with a [changing price](#changing-price), otherwise empty |
 | Send warnings with | Messaging adapter for the [notifications](#notifications), empty = off |
+| Send a monthly report | Sends the consumption of the last month on the first day of each month |
 | Also report when a warning is over | Sends a second message as soon as the condition is no longer met |
 
 #### Changing price
@@ -176,7 +177,7 @@ The tab **Overview** shows voltage, current, power, consumption, active warnings
 | `info.localMessages` | Active warnings in the language of your ioBroker system, one per line |
 | `info.devicesJson` | All devices as [table for visualizations](#visualization), updated every 30 seconds |
 | `total.power` | Current power of all devices in W |
-| `total.today.*`, `month.*`, `year.*` | [Consumption](#consumption) of all devices, with the same states as for a single device |
+| `total.today.*`, `month.*`, `year.*`, `yesterday.*`, `lastMonth.*` | [Consumption](#consumption) of all devices, with the same states as for a single device |
 | `devices.<device>.status` | Status as text: the active warning, otherwise off, standby or in use, with the progress of the learning |
 | `devices.<device>.usualPower` | Highest normal power in W, empty until it is learned |
 | `devices.<device>.usualStandbyPower` | Usual power in standby in W, 0 = no standby, empty until it is learned |
@@ -189,7 +190,7 @@ The tab **Overview** shows voltage, current, power, consumption, active warnings
 | `devices.<device>.rising` | Slowly rising consumption |
 | `devices.<device>.noData` | No new values |
 | `devices.<device>.standbyPower` | Average power in W during the reported standby, otherwise 0 |
-| `devices.<device>.today.*`, `month.*`, `year.*` | [Consumption](#consumption): `energy` (kWh), `cost`, `standbyEnergy` (kWh) and `standbyCost` |
+| `devices.<device>.today.*`, `month.*`, `year.*`, `yesterday.*`, `lastMonth.*` | [Consumption](#consumption): `energy` (kWh), `cost`, `standbyEnergy` (kWh) and `standbyCost` |
 | `devices.<device>.standbyCostPerYear` | Costs per year if the device stayed in this standby all the time, otherwise 0 |
 
 ### Visualization
@@ -202,7 +203,8 @@ The adapter adds up the power of each device to the real consumption in kWh and 
 * The costs use the price at the time of the consumption. A new price does not change the past.
 * The time while the adapter is stopped and the time with the warning "No new values" are not counted.
 * Standby is counted from the first minute, but not for devices without standby and not with fixed limits without **Detect standby**.
-* Completed days are kept for 400 days and completed months for 5 years, also for devices that are not monitored anymore. They are used to detect a slowly rising consumption.
+* Completed days are kept for 400 days and completed months for 5 years, also for devices that are not monitored anymore. They are used for `yesterday` and `lastMonth`, the monthly report and to detect a slowly rising consumption.
+* `yesterday` and `lastMonth` are empty if nothing was recorded in that time.
 * The totals add up the devices that are monitored now. If you remove a device, its consumption is no longer included.
 * The accuracy depends on how often the meter sends its power. The values can differ slightly from the counter of the meter.
 
@@ -211,6 +213,7 @@ Select your messaging adapter under **Send warnings with** in the settings to ge
 
 * Each warning is sent once, in the language of your ioBroker system.
 * With **Also report when a warning is over** you also get a message when everything is back to normal.
+* **Send a monthly report** sends the consumption, the costs, the change and the three largest consumers after 8 a.m. on the first day of each month. The first report comes when the month in which you switched it on is over. The change only includes devices that were recorded in both months.
 * If the messaging adapter is not running, the warnings are sent as soon as it was started.
 * Warnings that are already active when you set up the notifications are not sent.
 
@@ -229,6 +232,11 @@ on({ id: 'energy-watchdog.0.info.messages', change: 'ne' }, obj => {
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+* (stmiko) Added the consumption of yesterday and last month as states
+* (stmiko) A monthly report can be sent with the messaging adapter
+* (stmiko) States with the value 0 or false are no longer marked as substitute values
+
 ### 0.6.2 (2026-12-29)
 * (stmiko) The overview shows the time of the last value, how much of today is recorded and why a device does not learn
 * (stmiko) Added the time of the last value as a state

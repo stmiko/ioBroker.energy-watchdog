@@ -14,7 +14,19 @@ import {
 	type DeviceStatus,
 } from './lib/deviceMonitor';
 import { ConsumptionArchive, type Trend } from './lib/consumptionArchive';
-import { EnergyMeter, getKeys, PERIODS, round, type Consumption, type Period } from './lib/energyMeter';
+import {
+	addUp,
+	EnergyMeter,
+	FIELDS,
+	getDayKey,
+	getKeys,
+	getMonthKey,
+	PERIODS,
+	round,
+	type Consumption,
+	type Period,
+} from './lib/energyMeter';
+import { createReport } from './lib/monthlyReport';
 import { COMMANDS, HELP } from './lib/help';
 import { createMessage, getErrorMessage, getSendError, isMessenger, NotificationTracker } from './lib/notifications';
 import { PowerHistory } from './lib/powerHistory';
@@ -42,14 +54,15 @@ import {
 	type RelatedStates,
 } from './lib/relatedStates';
 import { getStateUsages } from './lib/stateUsages';
-import { getTable, getTotal, type DeviceSummary, type Total } from './lib/summary';
+import { getCounted, getTable, getTotal, type DeviceSummary, type Total } from './lib/summary';
 import { findSuggestions, formatSuggestions, type Reading, type Suggestion } from './lib/suggestions';
 import { MIN_HOURS, UsageLearner } from './lib/usageLearner';
 import { DAYS_TO_LEARN, getLimits, SLOT, type UsageProfile } from './lib/usageProfile';
 
 const CHECK_INTERVAL = 30_000; // rules depend on time, so check them even without new values
 const SAVE_INTERVAL = 10 * 60_000;
-const NEW_DEVICES_INTERVAL = 3_600_000;
+const REPORT_INTERVAL = 3_600_000;
+const REPORT_HOUR = 8; // nobody wants a message at midnight
 const SEND_TIMEOUT = 60_000;
 const SEARCH_CACHE = 10_000; // the settings page asks several times in a row
 
@@ -57,6 +70,7 @@ const HISTORY_FILE = 'history.json';
 const CONSUMPTION_FILE = 'consumption.json';
 const USAGE_FILE = 'usage.json';
 const ARCHIVE_FILE = 'archive.json';
+const REPORT_FILE = 'report.json';
 const SUGGESTIONS_FILE = 'suggestions.json';
 const USAGE_SAVE_INTERVAL = 3_600_000; // the largest file
 
@@ -66,7 +80,16 @@ const KEEP_NAME = { preserve: { common: ['name'] } };
 // until the normal use is known, a failure cannot be detected yet
 const START_LIMITS = { checkStandby: true, checkFailure: false, checkHighPower: true, ...DEFAULT_LIMITS };
 
-const PERIOD_LABELS: Record<Period, string> = { today: 'Today', month: 'This month', year: 'This year' };
+const PAST_PERIODS = ['yesterday', 'lastMonth'] as const;
+type PastPeriod = (typeof PAST_PERIODS)[number];
+
+const PERIOD_LABELS: Record<Period | PastPeriod, string> = {
+	today: 'Today',
+	month: 'This month',
+	year: 'This year',
+	yesterday: 'Yesterday',
+	lastMonth: 'Last month',
+};
 
 const WARNINGS = ['standby', 'failure', 'highPower', 'rising', 'noData'] as const;
 
@@ -243,8 +266,12 @@ class EnergyWatchdog extends utils.Adapter {
 			this.runSafely(this.writeConsumption());
 		}, CHECK_INTERVAL);
 		this.setInterval(() => this.runSafely(this.saveData(false)), SAVE_INTERVAL);
-		this.runSafely(this.reportNewDevices());
-		this.setInterval(() => this.runSafely(this.reportNewDevices()), NEW_DEVICES_INTERVAL);
+		const report = (): void => {
+			this.runSafely(this.reportNewDevices());
+			this.runSafely(this.reportMonth());
+		};
+		report();
+		this.setInterval(report, REPORT_INTERVAL);
 	}
 
 	private async createDefaultConfig(powerId: string): Promise<DeviceConfig> {
@@ -461,6 +488,36 @@ class EnergyWatchdog extends utils.Adapter {
 		return findSuggestions(sources, objects, readings, ids);
 	}
 
+	private async reportMonth(): Promise<void> {
+		const instance = this.config.notifyInstance;
+		if (!this.config.monthlyReport || !isMessenger(instance)) {
+			return;
+		}
+		const now = Date.now();
+		const lastMonth = getMonthKey(now, 1);
+		const { month } = await this.loadFile(REPORT_FILE);
+		if (month === lastMonth) {
+			return;
+		}
+		// not right after switching it on, only when the next month is over
+		if (month) {
+			if (new Date(now).getHours() < REPORT_HOUR || !(await this.isAlive(instance))) {
+				return;
+			}
+			const devices = this.getCountedDevices().map(({ name, archive }) => ({
+				name,
+				current: archive.getMonth(lastMonth),
+				before: archive.getMonth(getMonthKey(now, 2)),
+			}));
+			const language = await this.getLanguage();
+			const report = createReport(devices, { language, currency: this.currency, translate: this.translate });
+			if (report) {
+				await this.sendOrWarn(instance, report);
+			}
+		}
+		await this.saveFile(REPORT_FILE, { month: lastMonth });
+	}
+
 	private getConfiguredIds(): string[] {
 		return [...(this.config.selectedPowerIds ?? []), ...(this.config.devices ?? []).map(({ powerId }) => powerId)];
 	}
@@ -483,12 +540,7 @@ class EnergyWatchdog extends utils.Adapter {
 					`${name} (${Math.round(power * 10) / 10} W)`,
 				),
 			);
-			const error = await this.sendNotification(instance, lines.join('\n'));
-			if (error) {
-				this.log.warn(
-					`Cannot report new devices with ${instance}: ${error}. Please check its settings and log.`,
-				);
-			}
+			await this.sendOrWarn(instance, lines.join('\n'));
 		}
 		for (const { name, powerId } of added) {
 			this.log.info(`New device found: ${name} (${powerId}). It can be added in the settings.`);
@@ -769,7 +821,7 @@ class EnergyWatchdog extends utils.Adapter {
 			standbyEnergy: this.getNumberState('Standby consumption', 'value.energy.consumed', 'kWh'),
 			standbyCost: this.getNumberState('Standby costs', 'value', this.currency),
 		};
-		for (const period of PERIODS) {
+		for (const period of [...PERIODS, ...PAST_PERIODS]) {
 			const name = this.translateAll(PERIOD_LABELS[period]);
 			await this.extendObject(`${id}.${period}`, { type: 'channel', common: { name }, native: {} }, KEEP_NAME);
 			await this.createStates(`${id}.${period}`, fields);
@@ -836,33 +888,53 @@ class EnergyWatchdog extends utils.Adapter {
 		device.monitor.update(power, state.ts, since);
 		device.meter.setPower(power, Date.now());
 		device.learner?.setPower(power, Date.now());
-		await this.setStateChangedAsync(`${device.id}.power`, power, true);
+		await this.writeState(`${device.id}.power`, power);
 	}
 
 	private async writeConsumption(): Promise<void> {
 		for (const device of this.devices) {
 			device.meter.advance(Date.now());
 			await this.writePeriods(device.id, device.meter.getConsumption());
+			await this.writePeriods(device.id, this.getPast([device]));
 			if (device.updatedAt) {
 				await this.writeState(`${device.id}.lastValue`, device.updatedAt);
 			}
 		}
 		await this.writePeriods('total', this.getTotal().consumption);
+		await this.writePeriods('total', this.getPast(this.getCountedDevices()));
 		await this.writeState('info.devicesJson', getTable(this.getSummaries()));
 	}
 
-	private async writePeriods(id: string, consumption: Record<Period, Consumption>): Promise<void> {
-		for (const period of PERIODS) {
-			for (const [key, val] of Object.entries(consumption[period])) {
-				await this.writeState(`${id}.${period}.${key}`, val);
+	private async writePeriods(id: string, periods: Record<string, Consumption | undefined>): Promise<void> {
+		for (const [period, consumption] of Object.entries(periods)) {
+			for (const field of FIELDS) {
+				await this.writeState(`${id}.${period}.${field}`, consumption?.[field] ?? null);
 			}
 		}
+	}
+
+	// undefined = not recorded
+	private getPast(devices: MonitoredDevice[]): Record<PastPeriod, Consumption | undefined> {
+		const now = Date.now();
+		const sum = (entries: (Consumption | undefined)[]): Consumption | undefined => {
+			const recorded = entries.filter(entry => entry !== undefined);
+			return recorded.length ? addUp(recorded) : undefined;
+		};
+		return {
+			yesterday: sum(devices.map(({ archive }) => archive.getDay(getDayKey(now, 1)))),
+			lastMonth: sum(devices.map(({ archive }) => archive.getMonth(getMonthKey(now, 1)))),
+		};
+	}
+
+	private getCountedDevices(): MonitoredDevice[] {
+		return getCounted(this.devices, this.config.excludedPowerIds ?? []);
 	}
 
 	// spares the database access if nothing has changed
 	private async writeState(id: string, val: ioBroker.StateValue): Promise<void> {
 		if (this.written.get(id) !== val) {
-			await this.setStateChangedAsync(id, val, true);
+			// q: the default value is marked as a substitute, even if the real value is the same
+			await this.setStateChangedAsync(id, { val, ack: true, q: 0 });
 			this.written.set(id, val);
 		}
 	}
@@ -966,14 +1038,10 @@ class EnergyWatchdog extends utils.Adapter {
 				} else if (!status[key] && previous?.[key]) {
 					this.log.info(`${device.name}: ${key} warning cleared`);
 				}
-				if (status[key] !== previous?.[key]) {
-					await this.setStateChangedAsync(`${device.id}.${key}`, status[key], true);
-				}
+				await this.writeState(`${device.id}.${key}`, status[key]);
 			}
-			if (status.standbyPower !== previous?.standbyPower) {
-				await this.setStateChangedAsync(`${device.id}.standbyPower`, status.standbyPower, true);
-				await this.setStateChangedAsync(`${device.id}.standbyCostPerYear`, cost, true);
-			}
+			await this.writeState(`${device.id}.standbyPower`, status.standbyPower);
+			await this.writeState(`${device.id}.standbyCostPerYear`, cost);
 			await this.writeState(`${device.id}.status`, this.getStatusText(device));
 			for (const [key, val] of Object.entries(this.getLearnedValues(device))) {
 				await this.writeState(`${device.id}.${key}`, val);
@@ -1105,10 +1173,7 @@ class EnergyWatchdog extends utils.Adapter {
 			this.messengerMissing = false;
 			// confirm first, otherwise a missing answer would resend forever
 			this.notifications.confirm(changes);
-			const error = await this.sendNotification(instance, lines.join('\n'));
-			if (error) {
-				this.log.warn(`Cannot send warnings with ${instance}: ${error}. Please check its settings and log.`);
-			}
+			await this.sendOrWarn(instance, lines.join('\n'));
 		} finally {
 			this.notifying = false;
 		}
@@ -1116,6 +1181,13 @@ class EnergyWatchdog extends utils.Adapter {
 
 	private async isAlive(instance: string): Promise<boolean> {
 		return (await this.getForeignStateAsync(`system.adapter.${instance}.alive`))?.val === true;
+	}
+
+	private async sendOrWarn(instance: string, text: string): Promise<void> {
+		const error = await this.sendNotification(instance, text);
+		if (error) {
+			this.log.warn(`Cannot send a message with ${instance}: ${error}. Please check its settings and log.`);
+		}
 	}
 
 	// returns the error text, undefined = sent

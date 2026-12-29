@@ -52,6 +52,14 @@ export class ConsumptionArchive {
 		return { days: this.days, months: this.months };
 	}
 
+	public getDay(key: string): StoredConsumption | undefined {
+		return this.days.find(day => day.key === key);
+	}
+
+	public getMonth(key: string): StoredConsumption | undefined {
+		return this.months.find(month => month.key === key);
+	}
+
 	// today: e.g. "2026-12-28". Returns nothing if the consumption does not rise.
 	public getRise(today: string): Trend | undefined {
 		const recent = this.getAverage(today, 0);

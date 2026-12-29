@@ -13,7 +13,7 @@ export interface StoredConsumption extends Consumption {
 	hours?: number; // with a known power, missing in old files
 }
 
-const FIELDS = ['energy', 'cost', 'standbyEnergy', 'standbyCost'] as const;
+export const FIELDS = ['energy', 'cost', 'standbyEnergy', 'standbyCost'] as const;
 const HOUR = 3_600_000;
 const KWH = 1000 * HOUR; // W * ms
 const MAX_GAP = 5 * 60_000; // updates come every 30 s, a longer gap means suspend or a clock change
@@ -29,6 +29,16 @@ export function getKeys(ts: number): Record<Period, string> {
 	const year = String(date.getFullYear());
 	const month = `${year}-${String(date.getMonth() + 1).padStart(2, '0')}`;
 	return { today: `${month}-${String(date.getDate()).padStart(2, '0')}`, month, year };
+}
+
+export function getDayKey(now: number, daysAgo: number): string {
+	const date = new Date(now);
+	return getKeys(new Date(date.getFullYear(), date.getMonth(), date.getDate() - daysAgo).getTime()).today;
+}
+
+export function getMonthKey(now: number, monthsAgo: number): string {
+	const date = new Date(now);
+	return getKeys(new Date(date.getFullYear(), date.getMonth() - monthsAgo).getTime()).month;
 }
 
 function startPeriod(key: string): StoredConsumption {

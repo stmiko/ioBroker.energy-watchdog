@@ -38,7 +38,7 @@ States (energy-watchdog.0.*):
 - devices.<device>.*: power (W), lastValue (time in ms), standby, failure, highPower, rising, noData (true = warning; failure is also true if
   the socket was switched off for too long, see info.messages), standbyPower (W), standbyCostPerYear, status (text in the system
   language), usualPower (W), usualStandbyPower (W), usualStandbyCostPerYear (learned, null = not known yet)
-- devices.<device>.today|month|year.*: energy (kWh), cost, standbyEnergy (kWh), standbyCost, calculated from the power
+- devices.<device>.today|month|year|yesterday|lastMonth.*: energy (kWh), cost, standbyEnergy (kWh), standbyCost, calculated from the power
 
 Notes:
 - Show the names of the devices, not the IDs.

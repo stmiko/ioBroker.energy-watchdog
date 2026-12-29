@@ -229,6 +229,17 @@
 					"lg": 4,
 					"xl": 4
 				},
+				"monthlyReport": {
+					"type": "checkbox",
+					"label": "Send a monthly report",
+					"default": false,
+					"hidden": "!data.notifyInstance",
+					"xs": 12,
+					"sm": 4,
+					"md": 4,
+					"lg": 4,
+					"xl": 4
+				},
 				"_testNotification": {
 					"type": "sendTo",
 					"label": "Send test message",

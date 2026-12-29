@@ -99,5 +99,12 @@
 	"Recorded today: %s. The day counts after midnight if it has at least %s.": "Записано сьогодні: %s. День зараховується після півночі, якщо записано щонайменше %s.",
 	"Last value: %s": "Останнє значення: %s",
 	"Time of the last value": "Час останнього значення",
-	"No new value since %s, check the meter": "Немає нових значень з %s, перевірте лічильник"
+	"No new value since %s, check the meter": "Немає нових значень з %s, перевірте лічильник",
+	"Yesterday": "Вчора",
+	"Last month": "Минулий місяць",
+	"Monthly report": "Звіт за місяць",
+	"Compared with the month before: %s": "Порівняно з попереднім місяцем: %s",
+	"Not all devices were recorded for the whole month.": "Не всі пристрої записувалися весь місяць.",
+	"Largest consumers": "Найбільші споживачі",
+	"Send a monthly report": "Надсилати звіт за місяць"
 }

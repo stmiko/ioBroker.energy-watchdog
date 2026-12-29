@@ -99,5 +99,12 @@
 	"Recorded today: %s. The day counts after midnight if it has at least %s.": "Recorded today: %s. The day counts after midnight if it has at least %s.",
 	"Last value: %s": "Last value: %s",
 	"Time of the last value": "Time of the last value",
-	"No new value since %s, check the meter": "No new value since %s, check the meter"
+	"No new value since %s, check the meter": "No new value since %s, check the meter",
+	"Yesterday": "Yesterday",
+	"Last month": "Last month",
+	"Monthly report": "Monthly report",
+	"Compared with the month before: %s": "Compared with the month before: %s",
+	"Not all devices were recorded for the whole month.": "Not all devices were recorded for the whole month.",
+	"Largest consumers": "Largest consumers",
+	"Send a monthly report": "Send a monthly report"
 }

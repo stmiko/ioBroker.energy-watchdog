@@ -99,5 +99,12 @@
 	"Recorded today: %s. The day counts after midnight if it has at least %s.": "今日已记录：%s。至少记录 %s，当天才会在午夜后计入。",
 	"Last value: %s": "最后数值：%s",
 	"Time of the last value": "最后数值的时间",
-	"No new value since %s, check the meter": "自 %s 起没有新数值，请检查电表"
+	"No new value since %s, check the meter": "自 %s 起没有新数值，请检查电表",
+	"Yesterday": "昨天",
+	"Last month": "上个月",
+	"Monthly report": "月度报告",
+	"Compared with the month before: %s": "与前一个月相比：%s",
+	"Not all devices were recorded for the whole month.": "并非所有设备都记录了整个月。",
+	"Largest consumers": "用电量最大的设备",
+	"Send a monthly report": "发送月度报告"
 }

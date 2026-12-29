@@ -99,5 +99,12 @@
 	"Recorded today: %s. The day counts after midnight if it has at least %s.": "Vandaag geregistreerd: %s. De dag telt na middernacht mee bij minstens %s.",
 	"Last value: %s": "Laatste waarde: %s",
 	"Time of the last value": "Tijdstip van de laatste waarde",
-	"No new value since %s, check the meter": "Geen nieuwe waarde sinds %s, controleer de meter"
+	"No new value since %s, check the meter": "Geen nieuwe waarde sinds %s, controleer de meter",
+	"Yesterday": "Gisteren",
+	"Last month": "Vorige maand",
+	"Monthly report": "Maandrapport",
+	"Compared with the month before: %s": "Vergeleken met de maand ervoor: %s",
+	"Not all devices were recorded for the whole month.": "Niet alle apparaten zijn de hele maand geregistreerd.",
+	"Largest consumers": "Grootste verbruikers",
+	"Send a monthly report": "Maandrapport verzenden"
 }

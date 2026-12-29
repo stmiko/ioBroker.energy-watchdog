@@ -291,6 +291,9 @@ tests.integration(path.join(__dirname, '..'), {
 				);
 				// the pump needs more every week
 				const today = new Date();
+				const lastMonth = new Date(Date.UTC(today.getFullYear(), today.getMonth() - 1))
+					.toISOString()
+					.slice(0, 7);
 				const archivedDays = Array.from({ length: 130 }, (_value, index) => ({
 					key: new Date(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate() - 130 + index))
 						.toISOString()
@@ -303,7 +306,9 @@ tests.integration(path.join(__dirname, '..'), {
 				}));
 				await writeFile(
 					path.join(directory, 'archive.json'),
-					JSON.stringify({ [pumpId]: { days: archivedDays, months: [] } }),
+					JSON.stringify({
+						[pumpId]: { days: archivedDays, months: [{ ...archivedDays[0], key: lastMonth, energy: 24 }] },
+					}),
 				);
 
 				const priceId = '0_userdata.0.price';
@@ -406,6 +411,18 @@ tests.integration(path.join(__dirname, '..'), {
 						),
 					);
 				assert.equal(await getValue('devices.0_userdata_0_heater.lastValue'), since);
+				for (const parent of ['devices.0_userdata_0_pump', 'total']) {
+					assert.equal(await getValue(`${parent}.yesterday.energy`), 0.8);
+					assert.equal(await getValue(`${parent}.lastMonth.energy`), 24);
+				}
+				assert.equal(await getValue('devices.0_userdata_0_charger.yesterday.energy'), null);
+				// 0 and false are real values, not only the defaults
+				for (const key of ['failure', 'standbyPower', 'today.energy']) {
+					const state = await harness.states.getStateAsync(
+						`energy-watchdog.0.devices.test_0_Lamp_power.${key}`,
+					);
+					assert.deepEqual([key, Number(state.val), state.q], [key, 0, 0]);
+				}
 				assert.deepEqual(await getLearned('tv'), [120, 8, 17.52]);
 				assert.deepEqual(await getLearned('pump'), [80, 0, 0]);
 				assert.deepEqual(await getLearned('charger'), [null, null, null]);
