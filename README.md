@@ -232,7 +232,7 @@ on({ id: 'energy-watchdog.0.info.messages', change: 'ne' }, obj => {
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.6.3 (2026-12-29)
 * (stmiko) Added the consumption of yesterday and last month as states
 * (stmiko) A monthly report can be sent with the messaging adapter
 * (stmiko) States with the value 0 or false are no longer marked as substitute values

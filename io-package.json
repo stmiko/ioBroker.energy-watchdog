@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "energy-watchdog",
-    "version": "0.6.2",
+    "version": "0.6.3",
     "news": {
+      "0.6.3": {
+        "en": "Added the consumption of yesterday and last month as states\nA monthly report can be sent with the messaging adapter\nStates with the value 0 or false are no longer marked as substitute values",
+        "de": "Konsum von gestern und letztem Monat als Staaten\nMit dem Messaging-Adapter kann ein Monatsbericht versendet werden\nStaaten mit dem Wert 0 oder falsch gelten nicht mehr als Ersatzwerte",
+        "ru": "Добавлено потребление за вчерашний и прошлый месяц в виде штатов\nЕжемесячный отчет можно отправлять с помощью адаптера обмена сообщениями\nСостояния со значением 0 или false больше не помечаются как замещающие значения",
+        "pt": "Adicionou o consumo de ontem e do mês passado como diz\nUm relatório mensal pode ser enviado com o SMS\nEstados com valor 0 ou falso não são mais marcados como substitutos",
+        "nl": "Het verbruik van gisteren en vorige maand toegevoegd, zoals aangegeven\nMet de berichtenadapter kan een maandelijks rapport worden verzonden\nStaten met de waarde 0 of false zijn niet langer gemarkeerd als vervangende waarden",
+        "fr": "A ajouté la consommation d'hier et du mois dernier\nUn rapport mensuel peut être envoyé via la messagerie\nLes états marqués par 0 ou faux ne sont plus marqués comme valeurs de substitution",
+        "it": "Aggiunti i consumi di ieri e del mese scorso come Stati\nÈ possibile inviare un report mensile con l'adattatore\nGli stati con valore 0 o falso non sono più indicati come sostitutivi",
+        "es": "Añadió el consumo de ayer y del mes pasado como estados\nPuede enviar un informe mensual con el adaptador de mensajería\nLos estados con el valor 0 o falso ya no se marcan como valores sustitutos",
+        "pl": "Dodano zużycie wczorajszego i zeszłego miesiąca jako stany\nMiesięczny raport można wysyłać za pomocą karty do przesyłania wiadomości\nStany z wartością 0 lub false nie są już oznaczane jako wartości zastępcze",
+        "uk": "Додано споживання вчорашнього та минулого місяця як штатів\nЩомісячний звіт можна надсилати за допомогою адаптера обміну повідомленнями\nСтани зі значенням 0 або false більше не позначаються як значення заміни",
+        "zh-cn": "将昨天和上个月的消费量添加为州\n可以使用消息适配器发送月度报告\n值为 0 或 false 的状态不再标记为替代值"
+      },
       "0.6.2": {
         "en": "The overview shows the time of the last value, how much of today is recorded and why a device does not learn\nAdded the time of the last value as a state\nThe suggestions point out meters that have not sent anything for more than 7 days",
         "de": "Die Übersicht zeigt, wann der letzte Wert war, wie viel heute erfasst wurde und warum das Gerät nicht lernt\nZeit des letzten Werts als Staat hinzugefügt\nDie Vorschläge weisen auf Zähler hin, die länger als 7 Tage nichts gesendet haben",
@@ -80,19 +93,6 @@
         "pl": "Tryb czuwania nie jest już zgłaszany podczas uczenia się normalnego korzystania z urządzenia",
         "uk": "Режим очікування більше не повідомляється, поки вивчається нормальне використання пристрою",
         "zh-cn": "在学习设备的正常使用情况时，不再报告待机状态"
-      },
-      "0.3.0": {
-        "en": "The settings suggest suitable devices with their data points\nThe help for the device selection is shown in all languages",
-        "de": "Die Einstellungen schlagen passende Geräte mit Datenpunkten vor\nDie Hilfe zur Geräteauswahl ist in allen Sprachen",
-        "ru": "Настройки предлагают подходящие устройства с их точками данных\nСправка по выбору устройства отображается на всех языках",
-        "pt": "Os ajustes sugerem dispositivos com seus pontos de dados\nA ajuda para selecionar aparelhos é em todos os idiomas",
-        "nl": "De instellingen suggereren geschikte apparaten met hun datapunten\nDe hulp bij de keuze van het apparaat wordt in alle talen weergegeven",
-        "fr": "Les paramètres suggèrent des appareils adaptés à leurs points de données\nL'aide au choix de l'appareil est disponible dans toutes les langues",
-        "it": "Le impostazioni suggeriscono dispositivi adatti con dati\nL'aiuto per la scelta del dispositivo è in tutte le lingue",
-        "es": "Los ajustes sugieren dispositivos adecuados con sus puntos de datos\nLa ayuda para seleccionar el dispositivo está en todos los idiomas",
-        "pl": "Ustawienia sugerują odpowiednie urządzenia z ich punktami danych\nPomoc dotycząca wyboru urządzenia jest wyświetlana we wszystkich językach",
-        "uk": "Налаштування пропонують відповідні пристрої з їх точками передачі даних\nДовідка щодо вибору пристрою відображається на всіх мовах",
-        "zh-cn": "这些设置会建议合适的设备及其数据点\n设备选择的帮助以所有语言显示"
       }
     },
     "titleLang": {
